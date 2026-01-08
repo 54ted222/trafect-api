@@ -1,0 +1,66 @@
+import { LoginUserCommand } from '../../application/login.command';
+import { ReturnCode } from '../../../common/application/return-code';
+import { Exception } from '../../../common/application/exception';
+import { makeLoginCommand, makeLoginDeps } from '../mocks/login.mocks';
+import * as bcrypt from 'bcrypt';
+
+jest.mock('bcrypt', () => ({
+  compare: jest.fn(),
+}));
+
+describe('LoginUserCommand', () => {
+  it('logs in user with valid credentials', async () => {
+    const deps = makeLoginDeps({
+      findByEmail: jest.fn().mockResolvedValue({
+        id: 'user-id',
+        email: 'user@example.com',
+        auth: { password: 'hashed-password' },
+      }),
+    });
+    (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+
+    const command = new LoginUserCommand(deps.findUserByEmailRepo);
+    const result = await command.execute(makeLoginCommand());
+
+    expect(result.metadata.code).toBe(ReturnCode.Success);
+    expect(result.payload).toEqual({ userId: 'user-id', email: 'user@example.com' });
+  });
+
+  it('throws when email not found', async () => {
+    const deps = makeLoginDeps({
+      findByEmail: jest.fn().mockResolvedValue(null),
+    });
+
+    const command = new LoginUserCommand(deps.findUserByEmailRepo);
+    await expect(command.execute(makeLoginCommand())).rejects.toMatchObject({
+      code: ReturnCode.UserInvalidEmail,
+    });
+  });
+
+  it('throws when password is invalid', async () => {
+    const deps = makeLoginDeps({
+      findByEmail: jest.fn().mockResolvedValue({
+        id: 'user-id',
+        email: 'user@example.com',
+        auth: { password: 'hashed-password' },
+      }),
+    });
+    (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+
+    const command = new LoginUserCommand(deps.findUserByEmailRepo);
+    await expect(command.execute(makeLoginCommand())).rejects.toMatchObject({
+      code: ReturnCode.UserInvalidPassword,
+    });
+  });
+
+  it('wraps unexpected errors', async () => {
+    const deps = makeLoginDeps({
+      findByEmail: jest.fn().mockRejectedValue(new Error('db down')),
+    });
+
+    const command = new LoginUserCommand(deps.findUserByEmailRepo);
+    const error = await command.execute(makeLoginCommand()).catch((err) => err);
+    expect(error).toBeInstanceOf(Exception);
+    expect(error).toMatchObject({ code: ReturnCode.ServerError });
+  });
+});

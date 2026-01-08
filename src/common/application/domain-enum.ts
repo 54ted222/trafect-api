@@ -1,5 +1,6 @@
 export enum DomainCommand {
   User_Register = 'command.user.register',
+  User_Login = 'command.user.login',
 }
 
 export enum DomainEvent {

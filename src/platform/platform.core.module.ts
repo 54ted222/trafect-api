@@ -15,6 +15,7 @@ import { CreateUserEventStoreRepo } from './infrastructure/create-user-event-sto
 
 // Application
 import { RegisterUserCommand } from './application/register.command';
+import { LoginUserCommand } from './application/login.command';
 
 @Module({
   imports: [
@@ -38,10 +39,12 @@ import { RegisterUserCommand } from './application/register.command';
     IEventPublisher,
     // Application Layer
     RegisterUserCommand,
+    LoginUserCommand,
   ],
   exports: [
     // 暴露給其他模組使用的服務
     RegisterUserCommand,
+    LoginUserCommand,
     FindUserByEmailRepo,
     IEventPublisher,
   ],
