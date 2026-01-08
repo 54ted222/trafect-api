@@ -76,10 +76,13 @@ src
    1. 遵守 kebab-case 命名規範、單數形式。
    2. 遵守 one file, one model, multiple class 原則，每個檔案只包含一個模型完整定義。
 
-- `module-name.core.module.ts`：負責組裝本模組，匯出對外接口(Facade)，提供給其他模組使用，引入基礎設施層、領域層、應用層、外部模組等相關依賴
-- `module-name.restful.module.ts`：負責處理 HTTP 請求，引入 entrypoint 的相關 controller 與 module-name.core.module.ts
-- `module-name.consumer.module.ts`：負責處理事件消費，引入 entrypoint 的相關 consumer 與 module-name.core.module.ts
-- `module-name.scheduler.module.ts`：負責處理定時任務，引入 entrypoint 的相關 cronjob 與 module-name.core.module.ts
+3. 模組檔案說明：
+   - `module-name.core.module.ts`：負責組裝本模組，匯出對外接口(Facade)，提供給其他模組使用，引入基礎設施層、領域層、應用層、外部模組等相關依賴
+   - `module-name.restful.module.ts`：負責處理 HTTP 請求，引入 entrypoint 的相關 controller 與 module-name.core.module.ts
+   - `module-name.consumer.module.ts`：負責處理事件消費，引入 entrypoint 的相關 consumer 與 module-name.core.module.ts
+   - `module-name.scheduler.module.ts`：負責處理定時任務，引入 entrypoint 的相關 cronjob 與 module-name.core.module.ts
+
+4. 模組目錄結構範例：
 
 ```
 module-name
@@ -142,6 +145,7 @@ module-name
 12. command-handler, controller, query-handler 接收的dto 和 事件發布的事件 dto 都必須是 BaseType 結構
 13. 所有的時間格式都必須使用 ISO 8601 標準格式
 14. 優先使用 `throw oops(msg: string, code?: ReturnCode, httpStatus?: number)` 來丟出自訂例外
+15. 每個模組只可以存取自己的 enity，禁止跨模組存取 entity，如果需要存取其他模組的資料，必須透過引入其他模組提供的 facade.ts 來存取
 
 ## Dto 基本框架
 
