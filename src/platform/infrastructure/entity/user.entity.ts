@@ -40,7 +40,7 @@ export class UserDocument extends Document {
 export const UserSchema = SchemaFactory.createForClass(UserDocument);
 
 // 建立索引
-UserSchema.index({ email: 1 }, { unique: true });
-UserSchema.index({ status: 1 });
-UserSchema.index({ 'auth.provider': 1 });
-UserSchema.index({ createdAt: -1 });
+// UserSchema.index({ email: 1 }, { unique: true });
+// UserSchema.index({ status: 1 });
+// UserSchema.index({ 'auth.provider': 1 });
+// UserSchema.index({ createdAt: -1 });

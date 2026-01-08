@@ -4,9 +4,11 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { APP_FILTER } from '@nestjs/core';
 import { HttpCommonExceptionFilter } from '../common/infrastructure/http-common-exception.filter';
+import { PlatformCoreModule } from '../platform/platform.core.module';
 
 @Module({
   imports: [
+    PlatformCoreModule,
     // 環境變數配置
     ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env' }),
     // MongoDB 連線

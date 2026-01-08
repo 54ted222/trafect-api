@@ -3,14 +3,19 @@ import { DomainEvent } from '../../../common/application/domain-enum';
 import { ReturnCode } from '../../../common/application/return-code';
 import { Exception } from '../../../common/application/exception';
 import { makeRegisterCommand, makeRegisterDeps } from '../mocks/register.mocks';
+import * as crypto from 'crypto';
 
 jest.mock('bcrypt', () => ({
   hash: jest.fn().mockResolvedValue('hashed-password'),
 }));
 
-jest.mock('uuid', () => ({
-  v4: () => 'event-id',
-}));
+beforeEach(() => {
+  jest.spyOn(crypto, 'randomUUID').mockReturnValue('event-id');
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
 
 describe('RegisterUserCommand', () => {
   it('creates user, stores event, and publishes event', async () => {

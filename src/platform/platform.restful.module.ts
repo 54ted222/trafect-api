@@ -1,13 +1,11 @@
 import { Module } from '@nestjs/common';
 
-// Core Module
-import { UserCoreModule } from './user.core.module';
-
 // Entrypoint
 import { RegisterController } from './entrypoint/register.controller';
+import { PlatformCoreModule } from './platform.core.module';
 
 @Module({
-  imports: [UserCoreModule],
+  imports: [PlatformCoreModule],
   controllers: [RegisterController],
 })
-export class UserRestfulModule {}
+export class PlatformRestfulModule {}

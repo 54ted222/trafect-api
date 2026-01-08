@@ -46,4 +46,4 @@ import { RegisterUserCommand } from './application/register.command';
     IEventPublisher,
   ],
 })
-export class UserCoreModule {}
+export class PlatformCoreModule {}

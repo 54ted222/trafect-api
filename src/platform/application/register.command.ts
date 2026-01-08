@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 import { ClientSession } from 'mongoose';
 
 import { IBaseUseCase, BaseType } from '../../common/application/base-type';
@@ -116,7 +116,7 @@ export class RegisterUserCommand implements IBaseUseCase {
             timestamp: new Date().toISOString(),
             type: 'event',
             name: DomainEvent.User_Registered,
-            eventId: uuidv4(),
+            eventId: randomUUID(),
           },
           payload: {
             userId: user.id,
@@ -139,8 +139,7 @@ export class RegisterUserCommand implements IBaseUseCase {
           timestamp: new Date().toISOString(),
           type: 'result',
           executionTimeMs,
-          code: ReturnCode.UserCreated,
-          message: '使用者註冊成功',
+          code: ReturnCode.Success,
         },
         payload: {
           userId: user.id,

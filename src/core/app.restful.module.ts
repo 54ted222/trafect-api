@@ -1,12 +1,12 @@
 import { Logger, Module } from '@nestjs/common';
 import { INestApplication } from '@nestjs/common';
 import { AppCoreModule } from './app.core.module';
-import { UserRestfulModule } from '../user/user.restful.module';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { PlatformRestfulModule } from '../platform/platform.restful.module';
 
 @Module({
-  imports: [AppCoreModule, UserRestfulModule],
+  imports: [AppCoreModule, PlatformRestfulModule],
 })
 export class AppRestfulModule {
   static async setupSwagger(app: INestApplication): Promise<void> {

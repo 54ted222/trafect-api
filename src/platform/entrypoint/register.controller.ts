@@ -9,7 +9,7 @@ import {
   ApiProperty,
   ApiPropertyOptional,
 } from '@nestjs/swagger';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 
 import { DomainCommand } from '../../common/application/domain-enum';
 
@@ -68,7 +68,7 @@ export class RegisterController {
     // 建立 command
     const commandDto: RegisterCommandDto = {
       metadata: {
-        requestId: requestId ?? uuidv4(),
+        requestId: requestId ?? randomUUID(),
         timestamp: timestamp ?? new Date().toISOString(),
         type: 'command',
         name: DomainCommand.User_Register,

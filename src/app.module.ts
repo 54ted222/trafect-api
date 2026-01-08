@@ -5,9 +5,9 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { PlatformRestfulModule } from './platform/platform.restful.module';
 
 // User Module
-import { UserRestfulModule } from './user/user.restful.module';
 
 @Module({
   imports: [
@@ -27,7 +27,7 @@ import { UserRestfulModule } from './user/user.restful.module';
     // 事件模組
     EventEmitterModule.forRoot(),
     // User 模組
-    UserRestfulModule,
+    PlatformRestfulModule,
   ],
   controllers: [AppController],
   providers: [AppService],
