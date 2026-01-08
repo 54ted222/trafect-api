@@ -7,7 +7,7 @@
   "id": "",
   "email": "", // unique
   "auth": {
-    "provider": "google", // password | google
+    "provider": ["password", "google"], // password | google
     "password": ""
   },
   "profile": {
@@ -16,8 +16,7 @@
     "nickName": "",
     "avatarUrl": ""
   },
-  "status": "active", // active | inactive | banned
-  "roles": [""] // reference to Role.id
+  "status": "active" // active | inactive | banned
 }
 ```
 
