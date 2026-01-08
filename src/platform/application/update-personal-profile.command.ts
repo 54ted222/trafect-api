@@ -12,7 +12,7 @@ import { UpdateUserProfileRepo } from '../infrastructure/update-user-profile.rep
 import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-event-store.repo';
 
 // Command Payload
-export type UpdatePersonalInfoCommandPayload = {
+export type UpdatePersonalProfileCommandPayload = {
   userId: string;
   phone?: string;
   nickName?: string;
@@ -20,14 +20,14 @@ export type UpdatePersonalInfoCommandPayload = {
 };
 
 // Command DTO
-export class UpdatePersonalInfoCommandDto implements BaseType {
+export class UpdatePersonalProfileCommandDto implements BaseType {
   metadata: {
     requestId: string;
     timestamp: string;
     type: 'command';
     name: DomainCommand.User_UpdateProfile;
   };
-  payload: UpdatePersonalInfoCommandPayload;
+  payload: UpdatePersonalProfileCommandPayload;
 }
 
 // Event Payload
@@ -53,7 +53,7 @@ export class UserProfileUpdatedEventDto implements BaseType {
 }
 
 // Result Payload
-export type UpdatePersonalInfoResultPayload = {
+export type UpdatePersonalProfileResultPayload = {
   userId: string;
   profile?: {
     phone?: string;
@@ -63,7 +63,7 @@ export type UpdatePersonalInfoResultPayload = {
 };
 
 // Result DTO
-export class UpdatePersonalInfoResultDto implements BaseType {
+export class UpdatePersonalProfileResultDto implements BaseType {
   metadata: {
     requestId: string;
     timestamp: string;
@@ -73,11 +73,11 @@ export class UpdatePersonalInfoResultDto implements BaseType {
     message?: string;
     systemMessage?: string;
   };
-  payload: UpdatePersonalInfoResultPayload;
+  payload: UpdatePersonalProfileResultPayload;
 }
 
 @Injectable()
-export class UpdatePersonalInfoCommand implements IBaseUseCase {
+export class UpdatePersonalProfileCommand implements IBaseUseCase {
   constructor(
     private readonly updateUserProfileRepo: UpdateUserProfileRepo,
     private readonly createPlatformEventStoreRepo: CreatePlatformEventStoreRepo,
@@ -85,13 +85,13 @@ export class UpdatePersonalInfoCommand implements IBaseUseCase {
     private readonly eventPublisher: IEventPublisher,
   ) {}
 
-  async execute(command: UpdatePersonalInfoCommandDto): Promise<UpdatePersonalInfoResultDto> {
+  async execute(command: UpdatePersonalProfileCommandDto): Promise<UpdatePersonalProfileResultDto> {
     const startTime = Date.now();
 
     try {
       const { phone, nickName, avatarUrl } = command.payload;
       if (phone === undefined && nickName === undefined && avatarUrl === undefined) {
-        throw oops('沒有可更新的個人資訊', ReturnCode.ClientError, 400);
+        throw oops('沒有可更新的個人檔案', ReturnCode.ClientError, 400);
       }
 
       const { user, event } = await this.unitOfWork.execute(async (session) => {
@@ -150,7 +150,7 @@ export class UpdatePersonalInfoCommand implements IBaseUseCase {
       if (error instanceof Error && 'code' in error) {
         throw error;
       }
-      throw oops('更新個人資訊失敗', ReturnCode.ServerError, 500);
+      throw oops('更新個人檔案失敗', ReturnCode.ServerError, 500);
     }
   }
 }

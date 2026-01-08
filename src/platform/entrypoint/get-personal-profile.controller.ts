@@ -8,18 +8,18 @@ import { ReturnCode } from '../../common/application/return-code';
 import { oops } from '../../common/application/exception';
 import { JwtAuthGuard, JwtAuthPayload } from '../../common/entrypoint/jwt-auth.guard';
 
-import { GetPersonalInfoQuery, GetPersonalInfoQueryDto } from '../application/get-personal-info.query';
+import { GetPersonalProfileQuery, GetPersonalProfileQueryDto } from '../application/get-personal-profile.query';
 
 @ApiTags('personal')
 @Controller()
 export class GetPersonalProfileController {
-  constructor(private readonly query: GetPersonalInfoQuery) {}
+  constructor(private readonly query: GetPersonalProfileQuery) {}
 
-  @ApiOperation({ summary: 'Get personal info by userId' })
+  @ApiOperation({ summary: 'Get personal profile by userId' })
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-request-id', required: false })
   @ApiHeader({ name: 'x-timestamp', required: false })
-  @ApiResponse({ status: 200, description: 'Personal info fetched successfully' })
+  @ApiResponse({ status: 200, description: 'Personal profile fetched successfully' })
   @ApiResponse({ status: 404, description: 'User not found' })
   @Get('v1/personal/profile')
   @UseGuards(JwtAuthGuard)
@@ -34,7 +34,7 @@ export class GetPersonalProfileController {
       throw oops('Unauthorized', ReturnCode.ClientError, 401);
     }
 
-    const queryDto: GetPersonalInfoQueryDto = {
+    const queryDto: GetPersonalProfileQueryDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
         timestamp: timestamp ?? new Date().toISOString(),

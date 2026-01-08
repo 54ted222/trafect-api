@@ -21,8 +21,8 @@ import { UpdateUserProfileRepo } from './infrastructure/update-user-profile.repo
 // Application
 import { RegisterUserCommand } from './application/register.command';
 import { LoginUserCommand } from './application/login.command';
-import { GetPersonalInfoQuery } from './application/get-personal-info.query';
-import { UpdatePersonalInfoCommand } from './application/update-personal-info.command';
+import { GetPersonalProfileQuery } from './application/get-personal-profile.query';
+import { UpdatePersonalProfileCommand } from './application/update-personal-profile.command';
 
 @Module({
   imports: [
@@ -49,15 +49,15 @@ import { UpdatePersonalInfoCommand } from './application/update-personal-info.co
     // Application Layer
     RegisterUserCommand,
     LoginUserCommand,
-    GetPersonalInfoQuery,
-    UpdatePersonalInfoCommand,
+    GetPersonalProfileQuery,
+    UpdatePersonalProfileCommand,
   ],
   exports: [
     // 暴露給其他模組使用的服務
     RegisterUserCommand,
     LoginUserCommand,
-    GetPersonalInfoQuery,
-    UpdatePersonalInfoCommand,
+    GetPersonalProfileQuery,
+    UpdatePersonalProfileCommand,
     FindUserByEmailRepo,
     FindUserByIdRepo,
     IEventPublisher,

@@ -17,9 +17,9 @@ import { ReturnCode } from '../../common/application/return-code';
 import { oops } from '../../common/application/exception';
 import { JwtAuthGuard, JwtAuthPayload } from '../../common/entrypoint/jwt-auth.guard';
 
-import { UpdatePersonalInfoCommand, UpdatePersonalInfoCommandDto } from '../application/update-personal-info.command';
+import { UpdatePersonalProfileCommand, UpdatePersonalProfileCommandDto } from '../application/update-personal-profile.command';
 
-class UpdatePersonalInfoPayload {
+class UpdatePersonalProfilePayload {
   @ApiPropertyOptional({ example: '+886912345678' })
   @IsOptional()
   @IsString()
@@ -39,14 +39,14 @@ class UpdatePersonalInfoPayload {
 @ApiTags('personal')
 @Controller()
 export class UpdatePersonalProfileController {
-  constructor(private readonly command: UpdatePersonalInfoCommand) {}
+  constructor(private readonly command: UpdatePersonalProfileCommand) {}
 
-  @ApiOperation({ summary: 'Update personal info by userId' })
+  @ApiOperation({ summary: 'Update personal profile by userId' })
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-request-id', required: false })
   @ApiHeader({ name: 'x-timestamp', required: false })
-  @ApiBody({ type: UpdatePersonalInfoPayload })
-  @ApiResponse({ status: 200, description: 'Personal info updated successfully' })
+  @ApiBody({ type: UpdatePersonalProfilePayload })
+  @ApiResponse({ status: 200, description: 'Personal profile updated successfully' })
   @ApiResponse({ status: 400, description: 'Validation failed' })
   @ApiResponse({ status: 404, description: 'User not found' })
   @Patch('v1/personal/profile')
@@ -56,14 +56,14 @@ export class UpdatePersonalProfileController {
     @Headers('x-request-id') requestId: string,
     @Headers('x-timestamp') timestamp: string,
     @Req() request: Request & { user?: JwtAuthPayload },
-    @Body() body: UpdatePersonalInfoPayload,
+    @Body() body: UpdatePersonalProfilePayload,
   ) {
     const tokenUserId = request.user?.sub ?? request.user?.userId;
     if (!tokenUserId) {
       throw oops('Unauthorized', ReturnCode.ClientError, 401);
     }
 
-    const commandDto: UpdatePersonalInfoCommandDto = {
+    const commandDto: UpdatePersonalProfileCommandDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
         timestamp: timestamp ?? new Date().toISOString(),

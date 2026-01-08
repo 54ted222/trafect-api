@@ -8,23 +8,23 @@ import { oops } from '../../common/application/exception';
 import { FindUserByIdRepo } from '../infrastructure/find-user-by-id.repo';
 
 // Query Payload
-export type GetPersonalInfoQueryPayload = {
+export type GetPersonalProfileQueryPayload = {
   userId: string;
 };
 
 // Query DTO
-export class GetPersonalInfoQueryDto implements BaseType {
+export class GetPersonalProfileQueryDto implements BaseType {
   metadata: {
     requestId: string;
     timestamp: string;
     type: 'query';
     name: DomainQuery.User_Profile;
   };
-  payload: GetPersonalInfoQueryPayload;
+  payload: GetPersonalProfileQueryPayload;
 }
 
 // Result Payload
-export type GetPersonalInfoResultPayload = {
+export type GetPersonalProfileResultPayload = {
   userId: string;
   email: string;
   profile?: {
@@ -36,7 +36,7 @@ export type GetPersonalInfoResultPayload = {
 };
 
 // Result DTO
-export class GetPersonalInfoResultDto implements BaseType {
+export class GetPersonalProfileResultDto implements BaseType {
   metadata: {
     requestId: string;
     timestamp: string;
@@ -46,14 +46,14 @@ export class GetPersonalInfoResultDto implements BaseType {
     message?: string;
     systemMessage?: string;
   };
-  payload: GetPersonalInfoResultPayload;
+  payload: GetPersonalProfileResultPayload;
 }
 
 @Injectable()
-export class GetPersonalInfoQuery implements IBaseUseCase {
+export class GetPersonalProfileQuery implements IBaseUseCase {
   constructor(private readonly findUserByIdRepo: FindUserByIdRepo) {}
 
-  async execute(query: GetPersonalInfoQueryDto): Promise<GetPersonalInfoResultDto> {
+  async execute(query: GetPersonalProfileQueryDto): Promise<GetPersonalProfileResultDto> {
     const startTime = Date.now();
 
     try {
@@ -82,7 +82,7 @@ export class GetPersonalInfoQuery implements IBaseUseCase {
       if (error instanceof Error && 'code' in error) {
         throw error;
       }
-      throw oops('查詢個人資訊失敗', ReturnCode.ServerError, 500);
+      throw oops('查詢個人檔案失敗', ReturnCode.ServerError, 500);
     }
   }
 }
