@@ -4,6 +4,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 
 import { IUnitOfWork } from '../common/application/unit-of-work';
 import { MongooseUnitOfWork } from '../common/infrastructure/mongoose-unit-of-work';
+import { IEventPublisher } from '../common/application/event-publisher';
 
 // Infrastructure
 import { UserDocument, UserSchema } from './infrastructure/entity/user.entity';
@@ -34,6 +35,7 @@ import { RegisterUserCommand } from './application/register.command';
       provide: IUnitOfWork,
       useClass: MongooseUnitOfWork,
     },
+    IEventPublisher,
     // Application Layer
     RegisterUserCommand,
   ],
@@ -41,6 +43,7 @@ import { RegisterUserCommand } from './application/register.command';
     // 暴露給其他模組使用的服務
     RegisterUserCommand,
     FindUserByEmailRepo,
+    IEventPublisher,
   ],
 })
 export class UserCoreModule {}

@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { EventEmitter2 } from '@nestjs/event-emitter';
 import * as bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
 import { ClientSession } from 'mongoose';
@@ -80,7 +79,6 @@ export class RegisterUserCommand implements IBaseUseCase {
     private readonly createUserRepo: CreateUserRepo,
     private readonly createUserEventStoreRepo: CreateUserEventStoreRepo,
     private readonly unitOfWork: IUnitOfWork,
-    private readonly eventEmitter: EventEmitter2,
     private readonly eventPublisher: IEventPublisher,
   ) {}
 

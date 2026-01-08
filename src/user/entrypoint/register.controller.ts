@@ -1,5 +1,14 @@
 import { Body, Controller, Post, Headers, UsePipes, ValidationPipe } from '@nestjs/common';
 import { IsEmail, IsNotEmpty, IsOptional, IsString, MinLength } from 'class-validator';
+import {
+  ApiBody,
+  ApiHeader,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+  ApiProperty,
+  ApiPropertyOptional,
+} from '@nestjs/swagger';
 import { v4 as uuidv4 } from 'uuid';
 
 import { DomainCommand } from '../../common/application/domain-enum';
@@ -9,34 +18,46 @@ import { RegisterUserCommand, RegisterCommandDto } from '../application/register
 //  定義 {Action}CommandPayload
 class RegisterRequestPayload {
   // 使用 class-validator 進行驗證
+  @ApiProperty({ example: 'user@example.com' })
   @IsEmail()
   @IsNotEmpty()
   email: string;
 
+  @ApiProperty({ example: 'secret123' })
   @IsString()
   @IsNotEmpty()
   @MinLength(6)
   password: string;
 
+  @ApiPropertyOptional({ example: '+886912345678' })
   @IsOptional()
   @IsString()
   phone?: string;
 
+  @ApiPropertyOptional({ example: 'Ted' })
   @IsOptional()
   @IsString()
   nickName?: string;
 
+  @ApiPropertyOptional({ example: 'https://example.com/avatar.png' })
   @IsOptional()
   @IsString()
   avatarUrl?: string;
 }
 
 // 定義 Controller，不要在 Controller 定義 path 參數
+@ApiTags('users')
 @Controller()
 export class RegisterController {
   // 注入 Command
   constructor(private readonly command: RegisterUserCommand) {}
 
+  @ApiOperation({ summary: 'Register a new user' })
+  @ApiHeader({ name: 'x-request-id', required: false })
+  @ApiHeader({ name: 'x-timestamp', required: false })
+  @ApiBody({ type: RegisterRequestPayload })
+  @ApiResponse({ status: 201, description: 'User registered successfully' })
+  @ApiResponse({ status: 400, description: 'Validation failed' })
   @Post('v1/users/register') //  完整的 endpoint path
   @UsePipes(new ValidationPipe({ transform: true })) // 使用 ValidationPipe 進行驗證和轉換
   async execute(
