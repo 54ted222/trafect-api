@@ -1,27 +1,23 @@
-import { Body, Controller, Headers, Param, Patch, UseGuards, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Headers, Patch, Req, UseGuards, UsePipes, ValidationPipe } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiBody,
   ApiHeader,
   ApiOperation,
-  ApiParam,
   ApiResponse,
   ApiTags,
   ApiPropertyOptional,
 } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsOptional, IsString } from 'class-validator';
 import { randomUUID } from 'crypto';
+import { Request } from 'express';
 
 import { DomainCommand } from '../../common/application/domain-enum';
-import { JwtAuthGuard } from '../../common/entrypoint/jwt-auth.guard';
+import { ReturnCode } from '../../common/application/return-code';
+import { oops } from '../../common/application/exception';
+import { JwtAuthGuard, JwtAuthPayload } from '../../common/entrypoint/jwt-auth.guard';
 
 import { UpdatePersonalInfoCommand, UpdatePersonalInfoCommandDto } from '../application/update-personal-info.command';
-
-class PersonalInfoParams {
-  @IsString()
-  @IsNotEmpty()
-  userId: string;
-}
 
 class UpdatePersonalInfoPayload {
   @ApiPropertyOptional({ example: '+886912345678' })
@@ -42,27 +38,31 @@ class UpdatePersonalInfoPayload {
 
 @ApiTags('personal')
 @Controller()
-export class UpdatePersonalInfoController {
+export class UpdatePersonalProfileController {
   constructor(private readonly command: UpdatePersonalInfoCommand) {}
 
   @ApiOperation({ summary: 'Update personal info by userId' })
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-request-id', required: false })
   @ApiHeader({ name: 'x-timestamp', required: false })
-  @ApiParam({ name: 'userId', required: true })
   @ApiBody({ type: UpdatePersonalInfoPayload })
   @ApiResponse({ status: 200, description: 'Personal info updated successfully' })
   @ApiResponse({ status: 400, description: 'Validation failed' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  @Patch('v1/personal/:userId')
+  @Patch('v1/personal/profile')
   @UseGuards(JwtAuthGuard)
   @UsePipes(new ValidationPipe({ transform: true }))
   async execute(
     @Headers('x-request-id') requestId: string,
     @Headers('x-timestamp') timestamp: string,
-    @Param() params: PersonalInfoParams,
+    @Req() request: Request & { user?: JwtAuthPayload },
     @Body() body: UpdatePersonalInfoPayload,
   ) {
+    const tokenUserId = request.user?.sub ?? request.user?.userId;
+    if (!tokenUserId) {
+      throw oops('Unauthorized', ReturnCode.ClientError, 401);
+    }
+
     const commandDto: UpdatePersonalInfoCommandDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
@@ -71,7 +71,7 @@ export class UpdatePersonalInfoController {
         name: DomainCommand.User_UpdateProfile,
       },
       payload: {
-        userId: params.userId,
+        userId: tokenUserId,
         ...body,
       },
     };

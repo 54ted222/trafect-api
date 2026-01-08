@@ -2,13 +2,17 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
 import { SignJWT } from 'jose';
+import { randomUUID } from 'crypto';
 
 import { IBaseUseCase, BaseType } from '../../common/application/base-type';
-import { DomainCommand } from '../../common/application/domain-enum';
+import { DomainCommand, DomainEvent } from '../../common/application/domain-enum';
 import { ReturnCode } from '../../common/application/return-code';
 import { oops } from '../../common/application/exception';
 
 import { FindUserByEmailRepo } from '../infrastructure/find-user-by-email.repo';
+import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-event-store.repo';
+import { IEventPublisher } from '../../common/application/event-publisher';
+import { IUnitOfWork } from '../../common/application/unit-of-work';
 
 // Command Payload
 export type LoginCommandPayload = {
@@ -34,6 +38,24 @@ export type LoginResultPayload = {
   token: string;
 };
 
+// Event Payload
+export type UserLoggedInEventPayload = {
+  userId: string;
+  email: string;
+};
+
+// Event DTO
+export class UserLoggedInEventDto implements BaseType {
+  metadata: {
+    requestId: string;
+    timestamp: string;
+    type: 'event';
+    name: DomainEvent.User_LoggedIn;
+    eventId: string;
+  };
+  payload: UserLoggedInEventPayload;
+}
+
 // Result DTO
 export class LoginResultDto implements BaseType {
   metadata: {
@@ -53,6 +75,9 @@ export class LoginUserCommand implements IBaseUseCase {
   constructor(
     private readonly findUserByEmailRepo: FindUserByEmailRepo,
     private readonly configService: ConfigService,
+    private readonly createPlatformEventStoreRepo: CreatePlatformEventStoreRepo,
+    private readonly unitOfWork: IUnitOfWork,
+    private readonly eventPublisher: IEventPublisher,
   ) {}
 
   async execute(command: LoginCommandDto): Promise<LoginResultDto> {
@@ -89,6 +114,28 @@ export class LoginUserCommand implements IBaseUseCase {
         .setIssuedAt()
         .setExpirationTime(expiresIn)
         .sign(new TextEncoder().encode(secret));
+
+      const event = await this.unitOfWork.execute(async (session) => {
+        const event: UserLoggedInEventDto = {
+          metadata: {
+            requestId: command.metadata.requestId,
+            timestamp: new Date().toISOString(),
+            type: 'event',
+            name: DomainEvent.User_LoggedIn,
+            eventId: randomUUID(),
+          },
+          payload: {
+            userId: user.id,
+            email: user.email,
+          },
+        };
+
+        await this.createPlatformEventStoreRepo.create(event, session);
+
+        return event;
+      });
+
+      await this.eventPublisher.publishOne(event);
 
       return {
         metadata: {

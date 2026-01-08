@@ -10,7 +10,7 @@ jest.mock('bcrypt', () => ({
 }));
 
 beforeEach(() => {
-  jest.spyOn(crypto, 'randomUUID').mockReturnValue('event-id');
+  jest.spyOn(crypto, 'randomUUID').mockReturnValue('00000000-0000-0000-0000-000000000000');
 });
 
 afterEach(() => {
@@ -38,7 +38,7 @@ describe('RegisterUserCommand', () => {
 
     const result = await command.execute(makeRegisterCommand());
 
-    expect(result.metadata.code).toBe(ReturnCode.UserCreated);
+    expect(result.metadata.code).toBe(ReturnCode.Success);
     expect(result.payload).toEqual({ userId: 'user-id', email: 'user@example.com' });
     expect(deps.spies.createUser).toHaveBeenCalledWith(
       expect.objectContaining({

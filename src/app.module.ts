@@ -20,7 +20,7 @@ import { PlatformRestfulModule } from './platform/platform.restful.module';
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
-        uri: configService.get<string>('MONGODB_URI') || 'mongodb://localhost:27017/trafect',
+        uri: configService.get<string>('MONGODB_URI') ?? 'mongodb://localhost:27017/trafect',
       }),
       inject: [ConfigService],
     }),

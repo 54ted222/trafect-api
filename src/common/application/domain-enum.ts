@@ -7,6 +7,7 @@ export enum DomainCommand {
 export enum DomainEvent {
   User_Registered = 'event.user.registered',
   User_ProfileUpdated = 'event.user.profile_updated',
+  User_LoggedIn = 'event.user.logged_in',
 }
 
 export enum DomainQuery {

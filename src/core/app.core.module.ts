@@ -15,7 +15,8 @@ import { PlatformCoreModule } from '../platform/platform.core.module';
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
-        uri: configService.get<string>('MONGODB_URI') || 'mongodb://localhost:27017/trafect',
+        uri: configService.get<string>('MONGODB_URI') ?? 'mongodb://localhost:27017',
+        dbName: configService.get<string>('MONGODB_DB_NAME') ?? 'trafect',
       }),
       inject: [ConfigService],
     }),

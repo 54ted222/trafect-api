@@ -4,6 +4,16 @@ import { Exception } from '../../../common/application/exception';
 import { makeLoginCommand, makeLoginDeps } from '../mocks/login.mocks';
 import * as bcrypt from 'bcrypt';
 
+jest.mock('jose', () => ({
+  SignJWT: jest.fn().mockImplementation(() => ({
+    setProtectedHeader: jest.fn().mockReturnThis(),
+    setSubject: jest.fn().mockReturnThis(),
+    setIssuedAt: jest.fn().mockReturnThis(),
+    setExpirationTime: jest.fn().mockReturnThis(),
+    sign: jest.fn().mockResolvedValue('mock-token'),
+  })),
+}));
+
 jest.mock('bcrypt', () => ({
   compare: jest.fn(),
 }));
@@ -20,13 +30,21 @@ describe('LoginUserCommand', () => {
     });
     (bcrypt.compare as jest.Mock).mockResolvedValue(true);
 
-    const command = new LoginUserCommand(deps.findUserByEmailRepo, deps.configService);
+    const command = new LoginUserCommand(
+      deps.findUserByEmailRepo,
+      deps.configService,
+      deps.createPlatformEventStoreRepo,
+      deps.unitOfWork,
+      deps.eventPublisher,
+    );
     const result = await command.execute(makeLoginCommand());
 
     expect(result.metadata.code).toBe(ReturnCode.Success);
     expect(result.payload.userId).toBe('user-id');
     expect(result.payload.email).toBe('user@example.com');
     expect(result.payload.token).toEqual(expect.any(String));
+    expect(deps.spies.createEventStore).toHaveBeenCalledTimes(1);
+    expect(deps.spies.publishOne).toHaveBeenCalledTimes(1);
   });
 
   it('throws when email not found', async () => {
@@ -35,10 +53,17 @@ describe('LoginUserCommand', () => {
       config: { JWT_SECRET: 'test-secret' },
     });
 
-    const command = new LoginUserCommand(deps.findUserByEmailRepo, deps.configService);
+    const command = new LoginUserCommand(
+      deps.findUserByEmailRepo,
+      deps.configService,
+      deps.createPlatformEventStoreRepo,
+      deps.unitOfWork,
+      deps.eventPublisher,
+    );
     await expect(command.execute(makeLoginCommand())).rejects.toMatchObject({
       code: ReturnCode.UserInvalidEmail,
     });
+    expect(deps.spies.createEventStore).not.toHaveBeenCalled();
   });
 
   it('throws when password is invalid', async () => {
@@ -52,10 +77,17 @@ describe('LoginUserCommand', () => {
     });
     (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
-    const command = new LoginUserCommand(deps.findUserByEmailRepo, deps.configService);
+    const command = new LoginUserCommand(
+      deps.findUserByEmailRepo,
+      deps.configService,
+      deps.createPlatformEventStoreRepo,
+      deps.unitOfWork,
+      deps.eventPublisher,
+    );
     await expect(command.execute(makeLoginCommand())).rejects.toMatchObject({
       code: ReturnCode.UserInvalidPassword,
     });
+    expect(deps.spies.createEventStore).not.toHaveBeenCalled();
   });
 
   it('wraps unexpected errors', async () => {
@@ -64,9 +96,16 @@ describe('LoginUserCommand', () => {
       config: { JWT_SECRET: 'test-secret' },
     });
 
-    const command = new LoginUserCommand(deps.findUserByEmailRepo, deps.configService);
+    const command = new LoginUserCommand(
+      deps.findUserByEmailRepo,
+      deps.configService,
+      deps.createPlatformEventStoreRepo,
+      deps.unitOfWork,
+      deps.eventPublisher,
+    );
     const error = await command.execute(makeLoginCommand()).catch((err) => err);
     expect(error).toBeInstanceOf(Exception);
     expect(error).toMatchObject({ code: ReturnCode.ServerError });
+    expect(deps.spies.createEventStore).not.toHaveBeenCalled();
   });
 });

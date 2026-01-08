@@ -17,6 +17,7 @@ export class UserDocument extends Document {
   auth: UserAuth;
 
   @Prop({
+    _id: false,
     type: {
       phone: { type: String, required: false },
       nickName: { type: String, required: false },

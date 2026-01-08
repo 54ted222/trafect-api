@@ -6,7 +6,7 @@ import { jwtVerify, JWTPayload } from 'jose';
 import { oops } from '../application/exception';
 import { ReturnCode } from '../application/return-code';
 
-interface JwtAuthPayload extends JWTPayload {
+export interface JwtAuthPayload extends JWTPayload {
   sub?: string;
   userId?: string;
 }

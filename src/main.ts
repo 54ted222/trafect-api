@@ -7,7 +7,7 @@ import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
-  const runType = (process.env.RUN_TYPE || 'restful').toLowerCase();
+  const runType = (process.env.RUN_TYPE ?? 'restful').toLowerCase();
 
   Logger.log(`Application starting with run type: ${runType}`);
 
