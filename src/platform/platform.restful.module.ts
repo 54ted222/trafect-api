@@ -10,12 +10,7 @@ import { JwtAuthGuard } from '../common/entrypoint/jwt-auth.guard';
 
 @Module({
   imports: [PlatformCoreModule],
-  controllers: [
-    RegisterController,
-    LoginController,
-    GetPersonalProfileController,
-    UpdatePersonalProfileController,
-  ],
+  controllers: [RegisterController, LoginController, GetPersonalProfileController, UpdatePersonalProfileController],
   providers: [JwtAuthGuard],
 })
 export class PlatformRestfulModule {}
