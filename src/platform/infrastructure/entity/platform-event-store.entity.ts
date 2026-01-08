@@ -2,8 +2,8 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
 import { DomainEvent } from '../../../common/application/domain-enum';
 
-@Schema({ collection: 'user_event_store', timestamps: true })
-export class UserEventStoreDocument extends Document {
+@Schema({ collection: 'platform_event_store', timestamps: true })
+export class PlatformEventStoreDocument extends Document {
   // {
   //     requestId: { type: String, required: true },
   //     timestamp: { type: String, required: true },
@@ -33,10 +33,10 @@ export class UserEventStoreDocument extends Document {
   updatedAt: Date;
 }
 
-export const UserEventStoreSchema = SchemaFactory.createForClass(UserEventStoreDocument);
+export const PlatformEventStoreSchema = SchemaFactory.createForClass(PlatformEventStoreDocument);
 
 // 建立索引
-UserEventStoreSchema.index({ 'metadata.eventId': 1 }, { unique: true });
-UserEventStoreSchema.index({ 'metadata.name': 1 });
-UserEventStoreSchema.index({ 'metadata.timestamp': -1 });
-UserEventStoreSchema.index({ createdAt: -1 });
+PlatformEventStoreSchema.index({ 'metadata.eventId': 1 }, { unique: true });
+PlatformEventStoreSchema.index({ 'metadata.name': 1 });
+PlatformEventStoreSchema.index({ 'metadata.timestamp': -1 });
+PlatformEventStoreSchema.index({ createdAt: -1 });

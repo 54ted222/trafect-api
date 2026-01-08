@@ -31,7 +31,7 @@ describe('RegisterUserCommand', () => {
     const command = new RegisterUserCommand(
       deps.findUserByEmailRepo,
       deps.createUserRepo,
-      deps.createUserEventStoreRepo,
+      deps.createPlatformEventStoreRepo,
       deps.unitOfWork,
       deps.eventPublisher,
     );
@@ -79,7 +79,7 @@ describe('RegisterUserCommand', () => {
     const command = new RegisterUserCommand(
       deps.findUserByEmailRepo,
       deps.createUserRepo,
-      deps.createUserEventStoreRepo,
+      deps.createPlatformEventStoreRepo,
       deps.unitOfWork,
       deps.eventPublisher,
     );
@@ -100,7 +100,7 @@ describe('RegisterUserCommand', () => {
     const command = new RegisterUserCommand(
       deps.findUserByEmailRepo,
       deps.createUserRepo,
-      deps.createUserEventStoreRepo,
+      deps.createPlatformEventStoreRepo,
       deps.unitOfWork,
       deps.eventPublisher,
     );

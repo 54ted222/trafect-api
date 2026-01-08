@@ -4,7 +4,7 @@ import { RegisterCommandDto } from '../../application/register.command';
 import { DomainCommand } from '../../../common/application/domain-enum';
 import { FindUserByEmailRepo } from '../../infrastructure/find-user-by-email.repo';
 import { CreateUserRepo } from '../../infrastructure/create-user.repo';
-import { CreateUserEventStoreRepo } from '../../infrastructure/create-user-event-store.repo';
+import { CreatePlatformEventStoreRepo } from '../../infrastructure/create-platform-event-store.repo';
 import { IUnitOfWork } from '../../../common/application/unit-of-work';
 import { IEventPublisher } from '../../../common/application/event-publisher';
 
@@ -48,7 +48,7 @@ export const makeRegisterDeps = (overrides?: {
   return {
     findUserByEmailRepo: { findByEmail } as unknown as FindUserByEmailRepo,
     createUserRepo: { create: createUser } as unknown as CreateUserRepo,
-    createUserEventStoreRepo: { create: createEventStore } as unknown as CreateUserEventStoreRepo,
+    createPlatformEventStoreRepo: { create: createEventStore } as unknown as CreatePlatformEventStoreRepo,
     eventPublisher: { publishOne } as unknown as IEventPublisher,
     unitOfWork,
     spies: { findByEmail, createUser, createEventStore, publishOne },

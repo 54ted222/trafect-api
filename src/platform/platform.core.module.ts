@@ -8,10 +8,13 @@ import { IEventPublisher } from '../common/application/event-publisher';
 
 // Infrastructure
 import { UserDocument, UserSchema } from './infrastructure/entity/user.entity';
-import { UserEventStoreDocument, UserEventStoreSchema } from './infrastructure/entity/user-event-store.entity';
+import {
+  PlatformEventStoreDocument,
+  PlatformEventStoreSchema,
+} from './infrastructure/entity/platform-event-store.entity';
 import { FindUserByEmailRepo } from './infrastructure/find-user-by-email.repo';
 import { CreateUserRepo } from './infrastructure/create-user.repo';
-import { CreateUserEventStoreRepo } from './infrastructure/create-user-event-store.repo';
+import { CreatePlatformEventStoreRepo } from './infrastructure/create-platform-event-store.repo';
 
 // Application
 import { RegisterUserCommand } from './application/register.command';
@@ -22,7 +25,7 @@ import { LoginUserCommand } from './application/login.command';
     // 引入 Mongoose 模型
     MongooseModule.forFeature([
       { name: UserDocument.name, schema: UserSchema },
-      { name: UserEventStoreDocument.name, schema: UserEventStoreSchema },
+      { name: PlatformEventStoreDocument.name, schema: PlatformEventStoreSchema },
     ]),
     // 引入事件模組
     EventEmitterModule.forRoot(),
@@ -31,7 +34,7 @@ import { LoginUserCommand } from './application/login.command';
     // Infrastructure Layer
     FindUserByEmailRepo,
     CreateUserRepo,
-    CreateUserEventStoreRepo,
+    CreatePlatformEventStoreRepo,
     {
       provide: IUnitOfWork,
       useClass: MongooseUnitOfWork,

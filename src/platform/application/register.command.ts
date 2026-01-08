@@ -11,7 +11,7 @@ import { IUnitOfWork } from '../../common/application/unit-of-work';
 
 import { FindUserByEmailRepo } from '../infrastructure/find-user-by-email.repo';
 import { CreateUserRepo } from '../infrastructure/create-user.repo';
-import { CreateUserEventStoreRepo } from '../infrastructure/create-user-event-store.repo';
+import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-event-store.repo';
 import { IEventPublisher } from '../../common/application/event-publisher';
 
 // Command Payload
@@ -77,7 +77,7 @@ export class RegisterUserCommand implements IBaseUseCase {
   constructor(
     private readonly findUserByEmailRepo: FindUserByEmailRepo,
     private readonly createUserRepo: CreateUserRepo,
-    private readonly createUserEventStoreRepo: CreateUserEventStoreRepo,
+    private readonly createPlatformEventStoreRepo: CreatePlatformEventStoreRepo,
     private readonly unitOfWork: IUnitOfWork,
     private readonly eventPublisher: IEventPublisher,
   ) {}
@@ -124,7 +124,7 @@ export class RegisterUserCommand implements IBaseUseCase {
           },
         };
 
-        await this.createUserEventStoreRepo.create(event, session);
+        await this.createPlatformEventStoreRepo.create(event, session);
 
         return { user, event };
       });
