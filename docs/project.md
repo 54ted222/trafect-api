@@ -107,3 +107,5 @@ module-name
 		 ├── (action-name).repository.ts # 資料庫存取庫
 		 └── (action-name).client.ts # 外部 API 客戶端
 ```
+
+## Dto 基本框架
