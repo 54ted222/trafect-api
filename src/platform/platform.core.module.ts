@@ -15,10 +15,14 @@ import {
 import { FindUserByEmailRepo } from './infrastructure/find-user-by-email.repo';
 import { CreateUserRepo } from './infrastructure/create-user.repo';
 import { CreatePlatformEventStoreRepo } from './infrastructure/create-platform-event-store.repo';
+import { FindUserByIdRepo } from './infrastructure/find-user-by-id.repo';
+import { UpdateUserProfileRepo } from './infrastructure/update-user-profile.repo';
 
 // Application
 import { RegisterUserCommand } from './application/register.command';
 import { LoginUserCommand } from './application/login.command';
+import { GetPersonalInfoQuery } from './application/get-personal-info.query';
+import { UpdatePersonalInfoCommand } from './application/update-personal-info.command';
 
 @Module({
   imports: [
@@ -35,6 +39,8 @@ import { LoginUserCommand } from './application/login.command';
     FindUserByEmailRepo,
     CreateUserRepo,
     CreatePlatformEventStoreRepo,
+    FindUserByIdRepo,
+    UpdateUserProfileRepo,
     {
       provide: IUnitOfWork,
       useClass: MongooseUnitOfWork,
@@ -43,12 +49,17 @@ import { LoginUserCommand } from './application/login.command';
     // Application Layer
     RegisterUserCommand,
     LoginUserCommand,
+    GetPersonalInfoQuery,
+    UpdatePersonalInfoCommand,
   ],
   exports: [
     // 暴露給其他模組使用的服務
     RegisterUserCommand,
     LoginUserCommand,
+    GetPersonalInfoQuery,
+    UpdatePersonalInfoCommand,
     FindUserByEmailRepo,
+    FindUserByIdRepo,
     IEventPublisher,
   ],
 })

@@ -11,4 +11,5 @@ export enum ReturnCode {
   UserInvalidEmail = 'user.invalid_email', // 無效的 Email
   UserInvalidPassword = 'user.invalid_password', // 無效的密碼
   UserCreated = 'user.created', // 使用者已建立
+  UserNotFound = 'user.not_found', // 使用者不存在
 }

@@ -1,6 +1,7 @@
 import { LoginCommandDto } from '../../application/login.command';
 import { DomainCommand } from '../../../common/application/domain-enum';
 import { FindUserByEmailRepo } from '../../infrastructure/find-user-by-email.repo';
+import { ConfigService } from '@nestjs/config';
 
 export const makeLoginCommand = (overrides?: Partial<LoginCommandDto>): LoginCommandDto => ({
   metadata: {
@@ -16,11 +17,14 @@ export const makeLoginCommand = (overrides?: Partial<LoginCommandDto>): LoginCom
   ...overrides,
 });
 
-export const makeLoginDeps = (overrides?: { findByEmail?: jest.Mock }) => {
+export const makeLoginDeps = (overrides?: { findByEmail?: jest.Mock; config?: Record<string, string> }) => {
   const findByEmail = overrides?.findByEmail ?? jest.fn().mockResolvedValue(null);
+  const config = overrides?.config ?? {};
+  const get = jest.fn((key: string) => config[key]);
 
   return {
     findUserByEmailRepo: { findByEmail } as unknown as FindUserByEmailRepo,
-    spies: { findByEmail },
+    configService: { get } as unknown as ConfigService,
+    spies: { findByEmail, get },
   };
 };

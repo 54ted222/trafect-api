@@ -23,6 +23,7 @@ export class AppRestfulModule {
         .setTitle(swaggerTitle)
         .setDescription(swaggerDescription)
         .setVersion(swaggerVersion)
+        .addBearerAuth()
         .build();
       const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
       SwaggerModule.setup(swaggerPath, app, swaggerDocument);

@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
+import { SignJWT } from 'jose';
 
 import { IBaseUseCase, BaseType } from '../../common/application/base-type';
 import { DomainCommand } from '../../common/application/domain-enum';
@@ -29,6 +31,7 @@ export class LoginCommandDto implements BaseType {
 export type LoginResultPayload = {
   userId: string;
   email: string;
+  token: string;
 };
 
 // Result DTO
@@ -47,7 +50,10 @@ export class LoginResultDto implements BaseType {
 
 @Injectable()
 export class LoginUserCommand implements IBaseUseCase {
-  constructor(private readonly findUserByEmailRepo: FindUserByEmailRepo) {}
+  constructor(
+    private readonly findUserByEmailRepo: FindUserByEmailRepo,
+    private readonly configService: ConfigService,
+  ) {}
 
   async execute(command: LoginCommandDto): Promise<LoginResultDto> {
     const startTime = Date.now();
@@ -68,6 +74,22 @@ export class LoginUserCommand implements IBaseUseCase {
       }
 
       const executionTimeMs = Date.now() - startTime;
+      const secret = this.configService.get<string>('JWT_SECRET');
+      if (!secret) {
+        throw oops('JWT_SECRET 未設定', ReturnCode.ServerError, 500);
+      }
+
+      const expiresIn = this.configService.get<string>('JWT_EXPIRES_IN') ?? '1h';
+      const token = await new SignJWT({
+        email: user.email,
+        userId: user.id,
+      })
+        .setProtectedHeader({ alg: 'HS256' })
+        .setSubject(user.id)
+        .setIssuedAt()
+        .setExpirationTime(expiresIn)
+        .sign(new TextEncoder().encode(secret));
+
       return {
         metadata: {
           requestId: command.metadata.requestId,
@@ -79,6 +101,7 @@ export class LoginUserCommand implements IBaseUseCase {
         payload: {
           userId: user.id,
           email: user.email,
+          token,
         },
       };
     } catch (error) {
