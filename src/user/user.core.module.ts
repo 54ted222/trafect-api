@@ -1,0 +1,46 @@
+import { Module } from '@nestjs/common';
+import { MongooseModule } from '@nestjs/mongoose';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+
+import { IUnitOfWork } from '../common/application/unit-of-work';
+import { MongooseUnitOfWork } from '../common/infrastructure/mongoose-unit-of-work';
+
+// Infrastructure
+import { UserDocument, UserSchema } from './infrastructure/entity/user.entity';
+import { UserEventStoreDocument, UserEventStoreSchema } from './infrastructure/entity/user-event-store.entity';
+import { FindUserByEmailRepo } from './infrastructure/find-user-by-email.repo';
+import { CreateUserRepo } from './infrastructure/create-user.repo';
+import { CreateUserEventStoreRepo } from './infrastructure/create-user-event-store.repo';
+
+// Application
+import { RegisterUserCommand } from './application/register.command';
+
+@Module({
+  imports: [
+    // 引入 Mongoose 模型
+    MongooseModule.forFeature([
+      { name: UserDocument.name, schema: UserSchema },
+      { name: UserEventStoreDocument.name, schema: UserEventStoreSchema },
+    ]),
+    // 引入事件模組
+    EventEmitterModule.forRoot(),
+  ],
+  providers: [
+    // Infrastructure Layer
+    FindUserByEmailRepo,
+    CreateUserRepo,
+    CreateUserEventStoreRepo,
+    {
+      provide: IUnitOfWork,
+      useClass: MongooseUnitOfWork,
+    },
+    // Application Layer
+    RegisterUserCommand,
+  ],
+  exports: [
+    // 暴露給其他模組使用的服務
+    RegisterUserCommand,
+    FindUserByEmailRepo,
+  ],
+})
+export class UserCoreModule {}
