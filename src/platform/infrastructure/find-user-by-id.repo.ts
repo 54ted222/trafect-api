@@ -1,32 +1,32 @@
 import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 
-import { UserDocument } from './entity/user.entity';
+import { UserEntity } from './entity/user.entity';
 import { UserModel } from '../domain/user.model';
 
 @Injectable()
 export class FindUserByIdRepo {
   constructor(
-    @InjectModel(UserDocument.name)
-    private readonly userModel: Model<UserDocument>,
+    @InjectRepository(UserEntity)
+    private readonly userRepo: Repository<UserEntity>,
   ) {}
 
   async findById(userId: string): Promise<UserModel | null> {
-    const doc = await this.userModel.findById(userId).exec();
-    if (!doc) {
+    const entity = await this.userRepo.findOne({ where: { id: userId } });
+    if (!entity) {
       return null;
     }
-    return this.toModel(doc);
+    return this.toModel(entity);
   }
 
-  private toModel(doc: UserDocument): UserModel {
+  private toModel(entity: UserEntity): UserModel {
     return {
-      id: doc._id.toString(),
-      email: doc.email,
-      auth: doc.auth,
-      profile: doc.profile,
-      status: doc.status,
+      id: entity.id,
+      email: entity.email,
+      auth: entity.auth,
+      profile: entity.profile,
+      status: entity.status,
     };
   }
 }

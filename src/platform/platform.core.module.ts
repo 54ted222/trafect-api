@@ -1,17 +1,14 @@
 import { Module } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 
 import { IUnitOfWork } from '../common/application/unit-of-work';
-import { MongooseUnitOfWork } from '../common/infrastructure/mongoose-unit-of-work';
+import { TypeOrmUnitOfWork } from '../common/infrastructure/typeorm-unit-of-work';
 import { IEventPublisher } from '../common/application/event-publisher';
 
 // Infrastructure
-import { UserDocument, UserSchema } from './infrastructure/entity/user.entity';
-import {
-  PlatformEventStoreDocument,
-  PlatformEventStoreSchema,
-} from './infrastructure/entity/platform-event-store.entity';
+import { UserEntity } from './infrastructure/entity/user.entity';
+import { PlatformEventStoreEntity } from './infrastructure/entity/platform-event-store.entity';
 import { FindUserByEmailRepo } from './infrastructure/find-user-by-email.repo';
 import { CreateUserRepo } from './infrastructure/create-user.repo';
 import { CreatePlatformEventStoreRepo } from './infrastructure/create-platform-event-store.repo';
@@ -26,11 +23,8 @@ import { UpdatePersonalProfileCommand } from './application/update-personal-prof
 
 @Module({
   imports: [
-    // 引入 Mongoose 模型
-    MongooseModule.forFeature([
-      { name: UserDocument.name, schema: UserSchema },
-      { name: PlatformEventStoreDocument.name, schema: PlatformEventStoreSchema },
-    ]),
+    // 引入 TypeORM Entities
+    TypeOrmModule.forFeature([UserEntity, PlatformEventStoreEntity]),
     // 引入事件模組
     EventEmitterModule.forRoot(),
   ],
@@ -43,7 +37,7 @@ import { UpdatePersonalProfileCommand } from './application/update-personal-prof
     UpdateUserProfileRepo,
     {
       provide: IUnitOfWork,
-      useClass: MongooseUnitOfWork,
+      useClass: TypeOrmUnitOfWork,
     },
     IEventPublisher,
     // Application Layer

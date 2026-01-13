@@ -1,15 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { ClientSession, Model } from 'mongoose';
+import { InjectRepository } from '@nestjs/typeorm';
+import { EntityManager, Repository } from 'typeorm';
 
-import { PlatformEventStoreDocument } from './entity/platform-event-store.entity';
+import { PlatformEventStoreEntity } from './entity/platform-event-store.entity';
+import { DomainEvent } from '../../common/application/domain-enum';
 
 export type CreatePlatformEventStoreInput = {
   metadata: {
     requestId: string;
     timestamp: string;
     type: 'event';
-    name: string;
+    name: DomainEvent;
     eventId: string;
   };
   payload: unknown;
@@ -18,16 +19,20 @@ export type CreatePlatformEventStoreInput = {
 @Injectable()
 export class CreatePlatformEventStoreRepo {
   constructor(
-    @InjectModel(PlatformEventStoreDocument.name)
-    private readonly platformEventStoreModel: Model<PlatformEventStoreDocument>,
+    @InjectRepository(PlatformEventStoreEntity)
+    private readonly platformEventStoreRepo: Repository<PlatformEventStoreEntity>,
   ) {}
 
-  async create(input: CreatePlatformEventStoreInput, session?: ClientSession): Promise<void> {
-    const doc = new this.platformEventStoreModel({
-      metadata: input.metadata,
+  async create(input: CreatePlatformEventStoreInput, manager?: EntityManager): Promise<void> {
+    const repo = manager ? manager.getRepository(PlatformEventStoreEntity) : this.platformEventStoreRepo;
+    const entity = repo.create({
+      requestId: input.metadata.requestId,
+      eventId: input.metadata.eventId,
+      eventName: input.metadata.name,
+      eventTimestamp: new Date(input.metadata.timestamp),
       payload: input.payload,
     });
 
-    await doc.save({ session });
+    await repo.save(entity);
   }
 }

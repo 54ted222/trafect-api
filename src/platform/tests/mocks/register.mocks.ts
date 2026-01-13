@@ -1,4 +1,4 @@
-import { ClientSession } from 'mongoose';
+import { EntityManager } from 'typeorm';
 
 import { RegisterCommandDto } from '../../application/register.command';
 import { DomainCommand } from '../../../common/application/domain-enum';
@@ -25,11 +25,11 @@ export const makeRegisterCommand = (overrides?: Partial<RegisterCommandDto>): Re
   ...overrides,
 });
 
-export const makeUnitOfWork = (): IUnitOfWork & { session: ClientSession } => {
-  const session = {} as ClientSession;
+export const makeUnitOfWork = (): IUnitOfWork & { session: EntityManager } => {
+  const session = {} as EntityManager;
   return {
     session,
-    execute: jest.fn(async (work: (session: ClientSession) => Promise<any>) => work(session)),
+    execute: jest.fn(async (work: (session: EntityManager) => Promise<any>) => work(session)),
   };
 };
 

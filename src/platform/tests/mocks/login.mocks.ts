@@ -5,7 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import { CreatePlatformEventStoreRepo } from '../../infrastructure/create-platform-event-store.repo';
 import { IEventPublisher } from '../../../common/application/event-publisher';
 import { IUnitOfWork } from '../../../common/application/unit-of-work';
-import { ClientSession } from 'mongoose';
+import { EntityManager } from 'typeorm';
 
 export const makeLoginCommand = (overrides?: Partial<LoginCommandDto>): LoginCommandDto => ({
   metadata: {
@@ -21,11 +21,11 @@ export const makeLoginCommand = (overrides?: Partial<LoginCommandDto>): LoginCom
   ...overrides,
 });
 
-export const makeUnitOfWork = (): IUnitOfWork & { session: ClientSession } => {
-  const session = {} as ClientSession;
+export const makeUnitOfWork = (): IUnitOfWork & { session: EntityManager } => {
+  const session = {} as EntityManager;
   return {
     session,
-    execute: jest.fn(async (work: (session: ClientSession) => Promise<any>) => work(session)),
+    execute: jest.fn(async (work: (session: EntityManager) => Promise<any>) => work(session)),
   };
 };
 

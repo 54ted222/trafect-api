@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';
-import { ClientSession } from 'mongoose';
+import { EntityManager } from 'typeorm';
 
 import { IBaseUseCase, BaseType } from '../../common/application/base-type';
 import { DomainCommand, DomainEvent } from '../../common/application/domain-enum';
@@ -96,7 +96,7 @@ export class RegisterUserCommand implements IBaseUseCase {
       const hashedPassword = await bcrypt.hash(command.payload.password, 10);
 
       // 3. 在事務中創建用戶並收集事件
-      const { user, event } = await this.unitOfWork.execute(async (session: ClientSession) => {
+      const { user, event } = await this.unitOfWork.execute(async (manager: EntityManager) => {
         // 創建用戶
         const user = await this.createUserRepo.create(
           {
@@ -106,7 +106,7 @@ export class RegisterUserCommand implements IBaseUseCase {
             nickName: command.payload.nickName,
             avatarUrl: command.payload.avatarUrl,
           },
-          session,
+          manager,
         );
 
         // 4. 發布領域事件
@@ -124,7 +124,7 @@ export class RegisterUserCommand implements IBaseUseCase {
           },
         };
 
-        await this.createPlatformEventStoreRepo.create(event, session);
+        await this.createPlatformEventStoreRepo.create(event, manager);
 
         return { user, event };
       });

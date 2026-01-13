@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
 import { SignJWT } from 'jose';
 import { randomUUID } from 'crypto';
+import { EntityManager } from 'typeorm';
 
 import { IBaseUseCase, BaseType } from '../../common/application/base-type';
 import { DomainCommand, DomainEvent } from '../../common/application/domain-enum';
@@ -115,7 +116,7 @@ export class LoginUserCommand implements IBaseUseCase {
         .setExpirationTime(expiresIn)
         .sign(new TextEncoder().encode(secret));
 
-      const event = await this.unitOfWork.execute(async (session) => {
+      const event = await this.unitOfWork.execute(async (manager: EntityManager) => {
         const event: UserLoggedInEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
@@ -130,7 +131,7 @@ export class LoginUserCommand implements IBaseUseCase {
           },
         };
 
-        await this.createPlatformEventStoreRepo.create(event, session);
+        await this.createPlatformEventStoreRepo.create(event, manager);
 
         return event;
       });

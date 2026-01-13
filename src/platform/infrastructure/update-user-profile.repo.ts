@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { ClientSession, Model } from 'mongoose';
+import { InjectRepository } from '@nestjs/typeorm';
+import { EntityManager, Repository } from 'typeorm';
 
-import { UserDocument } from './entity/user.entity';
-import { UserModel } from '../domain/user.model';
+import { UserEntity } from './entity/user.entity';
+import { UserModel, UserProfile } from '../domain/user.model';
 
 export type UpdateUserProfileInput = {
   userId: string;
@@ -17,43 +17,53 @@ export type UpdateUserProfileInput = {
 @Injectable()
 export class UpdateUserProfileRepo {
   constructor(
-    @InjectModel(UserDocument.name)
-    private readonly userModel: Model<UserDocument>,
+    @InjectRepository(UserEntity)
+    private readonly userRepo: Repository<UserEntity>,
   ) {}
 
-  async updateProfile(input: UpdateUserProfileInput, session?: ClientSession): Promise<UserModel | null> {
-    const update: Record<string, string | null> = {};
+  async updateProfile(input: UpdateUserProfileInput, manager?: EntityManager): Promise<UserModel | null> {
+    const repo = manager ? manager.getRepository(UserEntity) : this.userRepo;
+    const user = await repo.findOne({ where: { id: input.userId } });
+
+    if (!user) {
+      return null;
+    }
+
+    const nextProfile: UserProfile = {
+      ...(user.profile ?? {}),
+    };
+    let hasUpdate = false;
 
     if (input.profile.phone !== undefined) {
-      update['profile.phone'] = input.profile.phone;
+      nextProfile.phone = input.profile.phone;
+      hasUpdate = true;
     }
     if (input.profile.nickName !== undefined) {
-      update['profile.nickName'] = input.profile.nickName;
+      nextProfile.nickName = input.profile.nickName;
+      hasUpdate = true;
     }
     if (input.profile.avatarUrl !== undefined) {
-      update['profile.avatarUrl'] = input.profile.avatarUrl;
+      nextProfile.avatarUrl = input.profile.avatarUrl;
+      hasUpdate = true;
     }
 
-    if (Object.keys(update).length === 0) {
+    if (!hasUpdate) {
       return null;
     }
 
-    const doc = await this.userModel.findByIdAndUpdate(input.userId, { $set: update }, { new: true, session }).exec();
+    user.profile = nextProfile;
+    const saved = await repo.save(user);
 
-    if (!doc) {
-      return null;
-    }
-
-    return this.toModel(doc);
+    return this.toModel(saved);
   }
 
-  private toModel(doc: UserDocument): UserModel {
+  private toModel(entity: UserEntity): UserModel {
     return {
-      id: doc._id.toString(),
-      email: doc.email,
-      auth: doc.auth,
-      profile: doc.profile,
-      status: doc.status,
+      id: entity.id,
+      email: entity.email,
+      auth: entity.auth,
+      profile: entity.profile,
+      status: entity.status,
     };
   }
 }

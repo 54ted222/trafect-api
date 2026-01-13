@@ -1,47 +1,28 @@
-import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document } from 'mongoose';
+import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import { UserAuth, UserProfile, UserStatus } from '../../domain/user.model';
 
-@Schema({ collection: 'users', timestamps: true })
-export class UserDocument extends Document {
-  @Prop({ required: true, unique: true })
+@Entity({ name: 'users' })
+@Index('users_email_idx', ['email'], { unique: true })
+@Index('users_status_idx', ['status'])
+export class UserEntity {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ unique: true })
   email: string;
 
-  @Prop({
-    type: {
-      provider: [{ type: String, enum: ['password', 'google'] }],
-      password: { type: String, required: false },
-    },
-    required: true,
-  })
+  @Column({ type: 'jsonb' })
   auth: UserAuth;
 
-  @Prop({
-    _id: false,
-    type: {
-      phone: { type: String, required: false },
-      nickName: { type: String, required: false },
-      avatarUrl: { type: String, required: false },
-    },
-    required: false,
-    default: {},
-  })
-  profile: UserProfile;
+  @Column({ type: 'jsonb', nullable: true })
+  profile?: UserProfile;
 
-  @Prop({ required: true, enum: ['active', 'banned'], default: 'active' })
+  @Column({ type: 'enum', enum: UserStatus, default: UserStatus.Active })
   status: UserStatus;
 
-  @Prop()
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @Prop()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 }
-
-export const UserSchema = SchemaFactory.createForClass(UserDocument);
-
-// 建立索引
-// UserSchema.index({ email: 1 }, { unique: true });
-// UserSchema.index({ status: 1 });
-// UserSchema.index({ 'auth.provider': 1 });
-// UserSchema.index({ createdAt: -1 });

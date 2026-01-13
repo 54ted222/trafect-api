@@ -1,42 +1,32 @@
-import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document } from 'mongoose';
+import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import { DomainEvent } from '../../../common/application/domain-enum';
 
-@Schema({ collection: 'platform_event_store', timestamps: true })
-export class PlatformEventStoreDocument extends Document {
-  // {
-  //     requestId: { type: String, required: true },
-  //     timestamp: { type: String, required: true },
-  //     type: { type: String, required: true },
-  //     name: { type: String, required: true, enum: Object.values(DomainEvent) },
-  //     eventId: { type: String, required: true, unique: true },
-  //   }
-  @Prop({
-    type: Object,
-    required: true,
-  })
-  metadata: {
-    requestId: string;
-    timestamp: string;
-    type: 'event';
-    name: DomainEvent;
-    eventId: string;
-  };
+@Entity({ name: 'platform_event_store' })
+@Index('platform_event_store_event_name_idx', ['eventName'])
+@Index('platform_event_store_event_timestamp_idx', ['eventTimestamp'])
+@Index('platform_event_store_created_at_idx', ['createdAt'])
+export class PlatformEventStoreEntity {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-  @Prop({ type: Object, required: true })
-  payload: any;
+  @Column({ name: 'request_id' })
+  requestId: string;
 
-  @Prop()
+  @Column({ name: 'event_id', unique: true })
+  eventId: string;
+
+  @Column({ name: 'event_name', type: 'enum', enum: DomainEvent })
+  eventName: DomainEvent;
+
+  @Column({ name: 'event_timestamp', type: 'timestamptz' })
+  eventTimestamp: Date;
+
+  @Column({ type: 'jsonb' })
+  payload: unknown;
+
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @Prop()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 }
-
-export const PlatformEventStoreSchema = SchemaFactory.createForClass(PlatformEventStoreDocument);
-
-// 建立索引
-PlatformEventStoreSchema.index({ 'metadata.eventId': 1 }, { unique: true });
-PlatformEventStoreSchema.index({ 'metadata.name': 1 });
-PlatformEventStoreSchema.index({ 'metadata.timestamp': -1 });
-PlatformEventStoreSchema.index({ createdAt: -1 });

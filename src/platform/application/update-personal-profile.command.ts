@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
+import { EntityManager } from 'typeorm';
 
 import { IBaseUseCase, BaseType } from '../../common/application/base-type';
 import { DomainCommand, DomainEvent } from '../../common/application/domain-enum';
@@ -94,7 +95,7 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
         throw oops('沒有可更新的個人檔案', ReturnCode.ClientError, 400);
       }
 
-      const { user, event } = await this.unitOfWork.execute(async (session) => {
+      const { user, event } = await this.unitOfWork.execute(async (manager: EntityManager) => {
         const user = await this.updateUserProfileRepo.updateProfile(
           {
             userId: command.payload.userId,
@@ -104,7 +105,7 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
               avatarUrl,
             },
           },
-          session,
+          manager,
         );
 
         if (!user) {
@@ -125,7 +126,7 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
           },
         };
 
-        await this.createPlatformEventStoreRepo.create(event, session);
+        await this.createPlatformEventStoreRepo.create(event, manager);
 
         return { user, event };
       });

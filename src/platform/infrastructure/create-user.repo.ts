@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model, ClientSession } from 'mongoose';
+import { InjectRepository } from '@nestjs/typeorm';
+import { EntityManager, Repository } from 'typeorm';
 
-import { UserDocument } from './entity/user.entity';
+import { UserEntity } from './entity/user.entity';
 import { UserModel, AuthProvider, UserStatus } from '../domain/user.model';
 
 export type CreateUserInput = {
@@ -16,12 +16,13 @@ export type CreateUserInput = {
 @Injectable()
 export class CreateUserRepo {
   constructor(
-    @InjectModel(UserDocument.name)
-    private readonly userModel: Model<UserDocument>,
+    @InjectRepository(UserEntity)
+    private readonly userRepo: Repository<UserEntity>,
   ) {}
 
-  async create(input: CreateUserInput, session?: ClientSession): Promise<UserModel> {
-    const doc = new this.userModel({
+  async create(input: CreateUserInput, manager?: EntityManager): Promise<UserModel> {
+    const repo = manager ? manager.getRepository(UserEntity) : this.userRepo;
+    const entity = repo.create({
       email: input.email.toLowerCase(),
       auth: {
         provider: [AuthProvider.Password],
@@ -35,17 +36,17 @@ export class CreateUserRepo {
       status: UserStatus.Active,
     });
 
-    const savedDoc = await doc.save({ session });
-    return this.toModel(savedDoc);
+    const savedEntity = await repo.save(entity);
+    return this.toModel(savedEntity);
   }
 
-  private toModel(doc: UserDocument): UserModel {
+  private toModel(entity: UserEntity): UserModel {
     return {
-      id: doc._id.toString(),
-      email: doc.email,
-      auth: doc.auth,
-      profile: doc.profile,
-      status: doc.status,
+      id: entity.id,
+      email: entity.email,
+      auth: entity.auth,
+      profile: entity.profile,
+      status: entity.status,
     };
   }
 }
