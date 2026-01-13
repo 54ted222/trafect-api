@@ -25,11 +25,13 @@ export class CreatePlatformEventStoreRepo {
 
   async create(input: CreatePlatformEventStoreInput, manager?: EntityManager): Promise<void> {
     const repo = manager ? manager.getRepository(PlatformEventStoreEntity) : this.platformEventStoreRepo;
+
     const entity = repo.create({
+      id: input.metadata.eventId,
       requestId: input.metadata.requestId,
-      eventId: input.metadata.eventId,
       eventName: input.metadata.name,
       eventTimestamp: new Date(input.metadata.timestamp),
+      metadata: input.metadata,
       payload: input.payload,
     });
 

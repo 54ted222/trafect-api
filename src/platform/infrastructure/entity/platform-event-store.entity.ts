@@ -12,14 +12,14 @@ export class PlatformEventStoreEntity {
   @Column({ name: 'request_id' })
   requestId: string;
 
-  @Column({ name: 'event_id', unique: true })
-  eventId: string;
-
   @Column({ name: 'event_name', type: 'enum', enum: DomainEvent })
   eventName: DomainEvent;
 
   @Column({ name: 'event_timestamp', type: 'timestamptz' })
   eventTimestamp: Date;
+
+  @Column({ type: 'jsonb' })
+  metadata: unknown;
 
   @Column({ type: 'jsonb' })
   payload: unknown;
