@@ -2,6 +2,7 @@ import { DataSource } from 'typeorm';
 
 console.log('NODE_ENV: ', process.env.NODE_ENV);
 console.log('MIGRATION_FAKE: ', process.env.MIGRATION_FAKE);
+console.log('POSTGRES_DB: ', process.env.POSTGRES_DB);
 
 const allowFakeMigrations = (process.env.MIGRATION_FAKE ?? '').toLowerCase() === 'true';
 
@@ -24,9 +25,9 @@ const dataSource = process.env.DATABASE_URL
       ...baseConfig,
       host: process.env.POSTGRES_HOST ?? 'localhost',
       port: Number(process.env.POSTGRES_PORT ?? 5432),
-      username: process.env.POSTGRES_USER ?? 'trafect',
-      password: process.env.POSTGRES_PASSWORD ?? 'trafect',
-      database: process.env.POSTGRES_DB ?? 'trafect',
+      username: process.env.POSTGRES_USER ?? '',
+      password: process.env.POSTGRES_PASSWORD ?? '',
+      database: process.env.POSTGRES_DB ?? '',
     });
 
 export default dataSource;

@@ -17,7 +17,7 @@ export class UserEntity {
   @Column({ type: 'jsonb', nullable: true })
   profile?: UserProfile;
 
-  @Column({ type: 'enum', enum: UserStatus, default: UserStatus.Active })
+  @Column({ type: 'varchar', default: UserStatus.Active })
   status: UserStatus;
 
   @CreateDateColumn({ name: 'created_at' })

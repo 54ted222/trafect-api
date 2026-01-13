@@ -158,6 +158,7 @@ module-name
     - Name: 使用 PascalCase 命名法, 通常為實體名稱或表名稱
     - field: 使用 camelCase 命名法，若有多個欄位則以底線(\_)分隔，通常為欄位名稱
     - example: `pk_User_id`, `uk_Order_orderNumber`, `idx_Product_categoryId_price`
+17. 盡量不要使用 db ENUM 型別，改用 VARCHAR 並在程式中做驗證
 
 ## Dto 基本框架
 

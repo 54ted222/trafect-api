@@ -12,7 +12,7 @@ export class PlatformEventStoreEntity {
   @Column({ name: 'request_id' })
   requestId: string;
 
-  @Column({ name: 'event_name', type: 'enum', enum: DomainEvent })
+  @Column({ name: 'event_name', type: 'varchar' })
   eventName: DomainEvent;
 
   @Column({ name: 'event_timestamp', type: 'timestamptz' })

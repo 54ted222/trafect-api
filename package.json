@@ -19,10 +19,11 @@
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "migrate": "node -r dotenv/config -r ts-node/register -r tsconfig-paths/register ./node_modules/typeorm/cli.js -d src/core/database/data-source.ts",
-    "migrate:run": "npm migrate migration:run",
+    "migrate:run": "npm run migrate migration:run",
     "migrate:revert": "yarn migrate migration:revert",
     "migrate:generate": "yarn migrate migration:generate src/migrations/$0",
-    "migrate:create": "yarn typeorm migration:create src/migrations/$0"
+    "migrate:create": "yarn typeorm migration:create src/migrations/$0",
+    "migrate:create:fake": "yarn typeorm migration:create src/migrations/fake/$0"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
