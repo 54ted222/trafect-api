@@ -113,8 +113,9 @@ module-name
  |   └── (action-name).usecase.ts # 共用的業務邏輯
  ├── domain # 可選，領域層
  |   ├── (model-name).event.ts # 領域事件
- |   ├── (model-name).model.ts # 聚合根模型
+ |   ├── (model-name).model.ts # 聚合根資料模型
  |   ├── (action-name).action.ts # 聚合根模型的行為
+ |   ├── (action-name).service.ts # 領域服務
  |   └── *.value.ts # 值物件
  └── infrastructure # 基礎設施層
      ├── entitys
