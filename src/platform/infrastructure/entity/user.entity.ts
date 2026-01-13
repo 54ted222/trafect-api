@@ -1,4 +1,12 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+  VersionColumn,
+} from 'typeorm';
 import { UserAuth, UserProfile, UserStatus } from '../../domain/user.model';
 
 @Entity({ name: 'users' })
@@ -17,8 +25,14 @@ export class UserEntity {
   @Column({ type: 'jsonb', nullable: true })
   profile?: UserProfile;
 
+  @Column({ name: 'nick_name', type: 'varchar', nullable: true })
+  nickName?: string;
+
   @Column({ type: 'varchar', default: UserStatus.Active })
   status: UserStatus;
+
+  @VersionColumn({ name: 'version', type: 'int' })
+  version: number;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

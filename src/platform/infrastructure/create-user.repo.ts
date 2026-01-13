@@ -30,9 +30,9 @@ export class CreateUserRepo {
       },
       profile: {
         phone: input.phone,
-        nickName: input.nickName,
         avatarUrl: input.avatarUrl,
       },
+      nickName: input.nickName,
       status: UserStatus.Active,
     });
 
@@ -46,7 +46,9 @@ export class CreateUserRepo {
       email: entity.email,
       auth: entity.auth,
       profile: entity.profile,
+      nickName: entity.nickName,
       status: entity.status,
+      version: entity.version,
     };
   }
 }

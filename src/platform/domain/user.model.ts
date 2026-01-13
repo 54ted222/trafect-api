@@ -4,7 +4,9 @@ export interface UserModel {
   email: string;
   auth: UserAuth;
   profile?: UserProfile;
+  nickName?: string;
   status: UserStatus;
+  version: number;
 }
 
 // Auth 信息介面
@@ -16,7 +18,6 @@ export interface UserAuth {
 // Profile 信息介面
 export interface UserProfile {
   phone?: string;
-  nickName?: string;
   avatarUrl?: string;
 }
 

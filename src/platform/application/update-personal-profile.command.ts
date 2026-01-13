@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
-import { EntityManager } from 'typeorm';
+import { EntityManager, OptimisticLockVersionMismatchError } from 'typeorm';
 
 import { IBaseUseCase, BaseType } from '../../common/application/base-type';
 import { DomainCommand, DomainEvent } from '../../common/application/domain-enum';
@@ -15,6 +15,7 @@ import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-
 // Command Payload
 export type UpdatePersonalProfileCommandPayload = {
   userId: string;
+  version: number;
   phone?: string;
   nickName?: string;
   avatarUrl?: string;
@@ -34,9 +35,10 @@ export class UpdatePersonalProfileCommandDto implements BaseType {
 // Event Payload
 export type UserProfileUpdatedEventPayload = {
   userId: string;
+  nickName?: string;
+  version: number;
   profile?: {
     phone?: string;
-    nickName?: string;
     avatarUrl?: string;
   };
 };
@@ -56,9 +58,10 @@ export class UserProfileUpdatedEventDto implements BaseType {
 // Result Payload
 export type UpdatePersonalProfileResultPayload = {
   userId: string;
+  nickName?: string;
+  version: number;
   profile?: {
     phone?: string;
-    nickName?: string;
     avatarUrl?: string;
   };
 };
@@ -90,7 +93,7 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
     const startTime = Date.now();
 
     try {
-      const { phone, nickName, avatarUrl } = command.payload;
+      const { phone, nickName, avatarUrl, version } = command.payload;
       if (phone === undefined && nickName === undefined && avatarUrl === undefined) {
         throw oops('沒有可更新的個人檔案', ReturnCode.ClientError, 400);
       }
@@ -99,9 +102,10 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
         const user = await this.updateUserProfileRepo.updateProfile(
           {
             userId: command.payload.userId,
+            version,
+            nickName,
             profile: {
               phone,
-              nickName,
               avatarUrl,
             },
           },
@@ -122,6 +126,8 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
           },
           payload: {
             userId: user.id,
+            nickName: user.nickName,
+            version: user.version,
             profile: user.profile,
           },
         };
@@ -144,10 +150,15 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
         },
         payload: {
           userId: user.id,
+          nickName: user.nickName,
+          version: user.version,
           profile: user.profile,
         },
       };
     } catch (error) {
+      if (error instanceof OptimisticLockVersionMismatchError) {
+        throw oops('資料已更新，請重新載入', ReturnCode.ClientError, 409);
+      }
       if (error instanceof Error && 'code' in error) {
         throw error;
       }

@@ -25,9 +25,9 @@ export class FakeUser1768288378963 implements MigrationInterface {
           provider: [AuthProvider.Password],
           password: password.value,
         },
+        nickName: `${firstName} ${lastName}`,
         profile: {
           phone: faker.phone.number(),
-          nickName: `${firstName} ${lastName}`,
           avatarUrl: faker.image.avatar(),
         },
         status: faker.helpers.arrayElement([UserStatus.Active, UserStatus.Active, UserStatus.Banned]),

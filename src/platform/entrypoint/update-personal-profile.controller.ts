@@ -7,8 +7,9 @@ import {
   ApiResponse,
   ApiTags,
   ApiPropertyOptional,
+  ApiProperty,
 } from '@nestjs/swagger';
-import { IsOptional, IsString } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { randomUUID } from 'crypto';
 import { Request } from 'express';
 
@@ -22,6 +23,11 @@ import {
 } from '../application/update-personal-profile.command';
 
 class UpdatePersonalProfilePayload {
+  @ApiProperty({ example: 1 })
+  @IsInt()
+  @IsNotEmpty()
+  version: number;
+
   @ApiPropertyOptional({ example: '+886912345678' })
   @IsOptional()
   @IsString()

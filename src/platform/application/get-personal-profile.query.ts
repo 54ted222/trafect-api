@@ -27,9 +27,10 @@ export class GetPersonalProfileQueryDto implements BaseType {
 export type GetPersonalProfileResultPayload = {
   userId: string;
   email: string;
+  nickName?: string;
+  version: number;
   profile?: {
     phone?: string;
-    nickName?: string;
     avatarUrl?: string;
   };
   status: string;
@@ -74,6 +75,8 @@ export class GetPersonalProfileQuery implements IBaseUseCase {
         payload: {
           userId: user.id,
           email: user.email,
+          nickName: user.nickName,
+          version: user.version,
           profile: user.profile,
           status: user.status,
         },

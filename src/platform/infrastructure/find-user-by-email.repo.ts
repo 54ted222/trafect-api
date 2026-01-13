@@ -26,7 +26,9 @@ export class FindUserByEmailRepo {
       email: entity.email,
       auth: entity.auth,
       profile: entity.profile,
+      nickName: entity.nickName,
       status: entity.status,
+      version: entity.version,
     };
   }
 }

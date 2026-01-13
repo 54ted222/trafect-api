@@ -7,9 +7,10 @@ import { UserModel, UserProfile } from '../domain/user.model';
 
 export type UpdateUserProfileInput = {
   userId: string;
+  version: number;
+  nickName?: string;
   profile: {
     phone?: string;
-    nickName?: string;
     avatarUrl?: string;
   };
 };
@@ -23,7 +24,10 @@ export class UpdateUserProfileRepo {
 
   async updateProfile(input: UpdateUserProfileInput, manager?: EntityManager): Promise<UserModel | null> {
     const repo = manager ? manager.getRepository(UserEntity) : this.userRepo;
-    const user = await repo.findOne({ where: { id: input.userId } });
+    const user = await repo.findOne({
+      where: { id: input.userId },
+      lock: { mode: 'optimistic', version: input.version },
+    });
 
     if (!user) {
       return null;
@@ -33,17 +37,20 @@ export class UpdateUserProfileRepo {
       ...(user.profile ?? {}),
     };
     let hasUpdate = false;
+    let hasProfileUpdate = false;
 
     if (input.profile.phone !== undefined) {
       nextProfile.phone = input.profile.phone;
       hasUpdate = true;
-    }
-    if (input.profile.nickName !== undefined) {
-      nextProfile.nickName = input.profile.nickName;
-      hasUpdate = true;
+      hasProfileUpdate = true;
     }
     if (input.profile.avatarUrl !== undefined) {
       nextProfile.avatarUrl = input.profile.avatarUrl;
+      hasUpdate = true;
+      hasProfileUpdate = true;
+    }
+    if (input.nickName !== undefined) {
+      user.nickName = input.nickName;
       hasUpdate = true;
     }
 
@@ -51,7 +58,9 @@ export class UpdateUserProfileRepo {
       return null;
     }
 
-    user.profile = nextProfile;
+    if (hasProfileUpdate) {
+      user.profile = nextProfile;
+    }
     const saved = await repo.save(user);
 
     return this.toModel(saved);
@@ -63,7 +72,9 @@ export class UpdateUserProfileRepo {
       email: entity.email,
       auth: entity.auth,
       profile: entity.profile,
+      nickName: entity.nickName,
       status: entity.status,
+      version: entity.version,
     };
   }
 }
