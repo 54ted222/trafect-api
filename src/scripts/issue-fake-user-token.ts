@@ -68,8 +68,18 @@ const signToken = async (user: UserEntity) => {
 };
 
 const updateSwaggerAuthToken = async (token: string) => {
-  const envPath = resolve(process.cwd(), '.env');
-  const content = await readFile(envPath, 'utf8');
-  const nextContent = content.replace(/^SWAGGER_AUTH_TOKEN=.*$/m, `SWAGGER_AUTH_TOKEN=${token}`);
-  await writeFile(envPath, nextContent, 'utf8');
+  try {
+    const envPath = resolve(process.cwd(), '.env');
+    const content = await readFile(envPath, 'utf8');
+
+    if (!content.includes('SWAGGER_AUTH_TOKEN=')) {
+      return;
+    }
+
+    const nextContent = content.replace(/^SWAGGER_AUTH_TOKEN=.*$/m, `SWAGGER_AUTH_TOKEN=${token}`);
+    await writeFile(envPath, nextContent, 'utf8');
+  } catch (error) {
+    console.log('Failed to update SWAGGER_AUTH_TOKEN in .env file:', error);
+    return;
+  }
 };
