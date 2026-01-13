@@ -6,9 +6,7 @@ import { PlatformEventStoreEntity } from '../../platform/infrastructure/entity/p
 import { UserEntity } from '../../platform/infrastructure/entity/user.entity';
 import { UserPassword } from '../../platform/domain/password.value';
 
-export class FakerUser1768278176395 implements MigrationInterface {
-  name = 'FakerUser1768278176395';
-
+export class FakeUser1768288378963 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     // if (!this.shouldRun()) {
     //   return;
