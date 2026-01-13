@@ -2,9 +2,9 @@ import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, Update
 import { DomainEvent } from '../../../common/application/domain-enum';
 
 @Entity({ name: 'platform_event_store' })
-@Index('platform_event_store_event_name_idx', ['eventName'])
-@Index('platform_event_store_event_timestamp_idx', ['eventTimestamp'])
-@Index('platform_event_store_created_at_idx', ['createdAt'])
+@Index('idx_PlatformEventStore_eventName', ['eventName'])
+@Index('idx_PlatformEventStore_eventTimestamp', ['eventTimestamp'])
+@Index('idx_PlatformEventStore_createdAt', ['createdAt'])
 export class PlatformEventStoreEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;

@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';
 import { EntityManager } from 'typeorm';
 
@@ -13,6 +12,7 @@ import { FindUserByEmailRepo } from '../infrastructure/find-user-by-email.repo';
 import { CreateUserRepo } from '../infrastructure/create-user.repo';
 import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-event-store.repo';
 import { IEventPublisher } from '../../common/application/event-publisher';
+import { UserPassword } from '../domain/password.value';
 
 // Command Payload
 export type RegisterCommandPayload = {
@@ -93,14 +93,14 @@ export class RegisterUserCommand implements IBaseUseCase {
       }
 
       // 2. 密碼加密
-      const hashedPassword = await bcrypt.hash(command.payload.password, 10);
+      const hashedPassword = await UserPassword.hash(command.payload.password);
 
       // 3. 在事務中創建用戶並收集事件
       const { user, event } = await this.unitOfWork.execute(async (manager: EntityManager) => {
         // 創建用戶
         const user = await this.createUserRepo.create(
           {
-            password: hashedPassword,
+            password: hashedPassword.value,
             email: command.payload.email,
             phone: command.payload.phone,
             nickName: command.payload.nickName,

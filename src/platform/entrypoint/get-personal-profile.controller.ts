@@ -6,7 +6,7 @@ import { Request } from 'express';
 import { DomainQuery } from '../../common/application/domain-enum';
 import { ReturnCode } from '../../common/application/return-code';
 import { oops } from '../../common/application/exception';
-import { JwtAuthGuard, JwtAuthPayload } from '../../common/entrypoint/jwt-auth.guard';
+import { JwtAuthGuard } from '../../common/entrypoint/jwt-auth.guard';
 
 import { GetPersonalProfileQuery, GetPersonalProfileQueryDto } from '../application/get-personal-profile.query';
 
@@ -27,9 +27,9 @@ export class GetPersonalProfileController {
   async execute(
     @Headers('x-request-id') requestId: string,
     @Headers('x-timestamp') timestamp: string,
-    @Req() request: Request & { user?: JwtAuthPayload },
+    @Req() request: Request & { userId?: string },
   ) {
-    const tokenUserId = request.user?.sub ?? request.user?.userId;
+    const tokenUserId = request.userId;
     if (!tokenUserId) {
       throw oops('Unauthorized', ReturnCode.ClientError, 401);
     }

@@ -15,13 +15,13 @@ import { PlatformCoreModule } from '../platform/platform.core.module';
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => {
-        const databaseUrl = configService.get<string>('DATABASE_URL');
         const baseConfig = {
           type: 'postgres' as const,
           autoLoadEntities: true,
           synchronize: configService.get<string>('TYPEORM_SYNC') === 'true',
         };
 
+        const databaseUrl = configService.get<string>('DATABASE_URL');
         if (databaseUrl) {
           return {
             ...baseConfig,

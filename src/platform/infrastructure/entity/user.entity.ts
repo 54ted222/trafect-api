@@ -2,8 +2,8 @@ import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, Update
 import { UserAuth, UserProfile, UserStatus } from '../../domain/user.model';
 
 @Entity({ name: 'users' })
-@Index('users_email_idx', ['email'], { unique: true })
-@Index('users_status_idx', ['status'])
+@Index('uk_User_email', ['email'], { unique: true })
+@Index('idx_User_status', ['status'])
 export class UserEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;

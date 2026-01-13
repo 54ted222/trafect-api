@@ -1,19 +1,13 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { Request } from 'express';
-import { jwtVerify, JWTPayload } from 'jose';
 
 import { oops } from '../application/exception';
+import { JwtToken } from '../application/jwt-token';
 import { ReturnCode } from '../application/return-code';
-
-export interface JwtAuthPayload extends JWTPayload {
-  sub?: string;
-  userId?: string;
-}
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
-  constructor(private readonly configService: ConfigService) {}
+  constructor(private readonly jwtToken: JwtToken) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>();
@@ -28,16 +22,8 @@ export class JwtAuthGuard implements CanActivate {
       throw oops('未授權', ReturnCode.ClientError, 401);
     }
 
-    const secret = this.configService.get<string>('JWT_SECRET');
-    if (!secret) {
-      throw oops('JWT_SECRET 未設定', ReturnCode.ServerError, 500);
-    }
-
     try {
-      const secretKey = new TextEncoder().encode(secret);
-      const { payload } = await jwtVerify<JwtAuthPayload>(token, secretKey, {
-        algorithms: ['HS256'],
-      });
+      const payload = await this.jwtToken.verify(token);
       const tokenUserId = payload.sub ?? payload.userId;
       if (!tokenUserId) {
         throw oops('Token 無效', ReturnCode.ClientError, 401);
@@ -48,7 +34,7 @@ export class JwtAuthGuard implements CanActivate {
         throw oops('無權限', ReturnCode.ClientError, 403);
       }
 
-      (request as Request & { user?: JwtAuthPayload }).user = payload;
+      (request as Request & { userId?: string }).userId = tokenUserId;
       return true;
     } catch (error) {
       if (error instanceof Error && 'code' in error) {

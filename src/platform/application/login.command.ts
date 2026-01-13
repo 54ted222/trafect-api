@@ -1,7 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import * as bcrypt from 'bcrypt';
-import { SignJWT } from 'jose';
 import { randomUUID } from 'crypto';
 import { EntityManager } from 'typeorm';
 
@@ -14,6 +12,8 @@ import { FindUserByEmailRepo } from '../infrastructure/find-user-by-email.repo';
 import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-event-store.repo';
 import { IEventPublisher } from '../../common/application/event-publisher';
 import { IUnitOfWork } from '../../common/application/unit-of-work';
+import { UserPassword } from '../domain/password.value';
+import { JwtToken } from '../../common/application/jwt-token';
 
 // Command Payload
 export type LoginCommandPayload = {
@@ -79,6 +79,7 @@ export class LoginUserCommand implements IBaseUseCase {
     private readonly createPlatformEventStoreRepo: CreatePlatformEventStoreRepo,
     private readonly unitOfWork: IUnitOfWork,
     private readonly eventPublisher: IEventPublisher,
+    private readonly jwtToken: JwtToken,
   ) {}
 
   async execute(command: LoginCommandDto): Promise<LoginResultDto> {
@@ -94,27 +95,20 @@ export class LoginUserCommand implements IBaseUseCase {
         throw oops('無效的密碼', ReturnCode.UserInvalidPassword, 400);
       }
 
-      const isMatch = await bcrypt.compare(command.payload.password, user.auth.password);
+      const isMatch = await UserPassword.verify(command.payload.password, user.auth.password);
       if (!isMatch) {
         throw oops('無效的密碼', ReturnCode.UserInvalidPassword, 400);
       }
 
       const executionTimeMs = Date.now() - startTime;
-      const secret = this.configService.get<string>('JWT_SECRET');
-      if (!secret) {
-        throw oops('JWT_SECRET 未設定', ReturnCode.ServerError, 500);
-      }
-
       const expiresIn = this.configService.get<string>('JWT_EXPIRES_IN') ?? '1h';
-      const token = await new SignJWT({
-        email: user.email,
-        userId: user.id,
-      })
-        .setProtectedHeader({ alg: 'HS256' })
-        .setSubject(user.id)
-        .setIssuedAt()
-        .setExpirationTime(expiresIn)
-        .sign(new TextEncoder().encode(secret));
+      const token = await this.jwtToken.sign(
+        {
+          email: user.email,
+          userId: user.id,
+        },
+        { subject: user.id, expiresIn },
+      );
 
       const event = await this.unitOfWork.execute(async (manager: EntityManager) => {
         const event: UserLoggedInEventDto = {

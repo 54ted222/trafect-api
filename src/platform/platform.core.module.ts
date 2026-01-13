@@ -5,6 +5,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 import { IUnitOfWork } from '../common/application/unit-of-work';
 import { TypeOrmUnitOfWork } from '../common/infrastructure/typeorm-unit-of-work';
 import { IEventPublisher } from '../common/application/event-publisher';
+import { JwtToken } from '../common/application/jwt-token';
 
 // Infrastructure
 import { UserEntity } from './infrastructure/entity/user.entity';
@@ -40,6 +41,7 @@ import { UpdatePersonalProfileCommand } from './application/update-personal-prof
       useClass: TypeOrmUnitOfWork,
     },
     IEventPublisher,
+    JwtToken,
     // Application Layer
     RegisterUserCommand,
     LoginUserCommand,
@@ -55,6 +57,7 @@ import { UpdatePersonalProfileCommand } from './application/update-personal-prof
     FindUserByEmailRepo,
     FindUserByIdRepo,
     IEventPublisher,
+    JwtToken,
   ],
 })
 export class PlatformCoreModule {}

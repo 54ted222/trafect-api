@@ -15,9 +15,11 @@ import { Request } from 'express';
 import { DomainCommand } from '../../common/application/domain-enum';
 import { ReturnCode } from '../../common/application/return-code';
 import { oops } from '../../common/application/exception';
-import { JwtAuthGuard, JwtAuthPayload } from '../../common/entrypoint/jwt-auth.guard';
-
-import { UpdatePersonalProfileCommand, UpdatePersonalProfileCommandDto } from '../application/update-personal-profile.command';
+import { JwtAuthGuard } from '../../common/entrypoint/jwt-auth.guard';
+import {
+  UpdatePersonalProfileCommand,
+  UpdatePersonalProfileCommandDto,
+} from '../application/update-personal-profile.command';
 
 class UpdatePersonalProfilePayload {
   @ApiPropertyOptional({ example: '+886912345678' })
@@ -55,10 +57,10 @@ export class UpdatePersonalProfileController {
   async execute(
     @Headers('x-request-id') requestId: string,
     @Headers('x-timestamp') timestamp: string,
-    @Req() request: Request & { user?: JwtAuthPayload },
+    @Req() request: Request & { userId?: string },
     @Body() body: UpdatePersonalProfilePayload,
   ) {
-    const tokenUserId = request.user?.sub ?? request.user?.userId;
+    const tokenUserId = request.userId;
     if (!tokenUserId) {
       throw oops('Unauthorized', ReturnCode.ClientError, 401);
     }

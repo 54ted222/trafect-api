@@ -48,6 +48,12 @@ src
 │   ├── domain
 │   ├── entrypoint
 │   └── infrastructure
+├── migrations
+|   ├── fake # 假資料遷移檔案
+│   │   └── {timestamp}-fake-{fake-name}.ts # 假資料, 測試用, 需判斷環境 NODE_ENV, MIGRATION_FAkE
+│   ├── {timestamp}-init.ts # 初始結構
+│   ├── {timestamp}-schema-{description}.ts # 結構
+│   └── {timestamp}-data-{description}.ts # 資料
 ├── common # 共用模組，提供給其他模組使用的共用功能
 │   ├── shared # 共用程式碼
 │   ├── application
@@ -152,7 +158,6 @@ module-name
     - Name: 使用 PascalCase 命名法, 通常為實體名稱或表名稱
     - field: 使用 camelCase 命名法，若有多個欄位則以底線(\_)分隔，通常為欄位名稱
     - example: `pk_User_id`, `uk_Order_orderNumber`, `idx_Product_categoryId_price`
-17.
 
 ## Dto 基本框架
 
