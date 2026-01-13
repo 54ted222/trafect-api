@@ -161,6 +161,7 @@ module-name
     - example: `pk_User_id`, `uk_Order_orderNumber`, `idx_Product_categoryId_price`
 17. 盡量不要使用 db ENUM 型別，改用 VARCHAR 並在程式中做驗證
 18. 資料庫操作優先使用樂觀鎖定 (Optimistic Locking) 機制與相關檢查(version 欄位)
+19. `.env.example` 必須包含所有環境變數，並提供適當的預設值或說明
 
 ## Dto 基本框架
 

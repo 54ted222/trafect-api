@@ -18,6 +18,7 @@ export class AppRestfulModule {
       const swaggerDescription = 'API documentation';
       const swaggerVersion = '1.0';
       const swaggerPath = configService.get<string>('SWAGGER_PATH') ?? '/develop/swagger';
+      const swaggerAuthToken = configService.get<string>('SWAGGER_AUTH_TOKEN') ?? '';
 
       const swaggerConfig = new DocumentBuilder()
         .setTitle(swaggerTitle)
@@ -26,7 +27,36 @@ export class AppRestfulModule {
         .addBearerAuth()
         .build();
       const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
-      SwaggerModule.setup(swaggerPath, app, swaggerDocument);
+      const swaggerOptions = {
+        swaggerOptions: {
+          persistAuthorization: true,
+        },
+        customJsStr: swaggerAuthToken
+          ? `
+            (() => {
+              const token = ${JSON.stringify(swaggerAuthToken)};
+              if (!token) {
+                return;
+              }
+              const applyAuth = () => {
+                try {
+                  if (window.ui && window.ui.preauthorizeApiKey) {
+                    window.ui.preauthorizeApiKey('bearer', token);
+                  }
+                } catch (error) {
+                  // ignore
+                }
+              };
+              if (document.readyState === 'complete') {
+                applyAuth();
+              } else {
+                window.addEventListener('load', applyAuth);
+              }
+            })();
+          `
+          : undefined,
+      };
+      SwaggerModule.setup(swaggerPath, app, swaggerDocument, swaggerOptions);
       Logger.log(`Swagger is available at: http://localhost:${process.env.PORT ?? 3000}${swaggerPath}`);
     }
   }

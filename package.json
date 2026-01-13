@@ -23,7 +23,8 @@
     "migrate:revert": "yarn migrate migration:revert",
     "migrate:generate": "yarn migrate migration:generate src/migrations/$0",
     "migrate:create": "yarn typeorm migration:create src/migrations/$0",
-    "migrate:create:fake": "yarn typeorm migration:create src/migrations/fake/$0"
+    "migrate:create:fake": "yarn typeorm migration:create src/migrations/fake/$0",
+    "generate:token": "node -r dotenv/config -r ts-node/register -r tsconfig-paths/register  src/scripts/issue-fake-user-token.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
