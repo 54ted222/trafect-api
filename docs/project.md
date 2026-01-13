@@ -146,6 +146,13 @@ module-name
 13. 所有的時間格式都必須使用 ISO 8601 標準格式
 14. 優先使用 `throw oops(msg: string, code?: ReturnCode, httpStatus?: number)` 來丟出自訂例外
 15. 每個模組只可以存取自己的 enity，禁止跨模組存取 entity，如果需要存取其他模組的資料，必須透過引入其他模組提供的 facade.ts 來存取
+16. db 其他資源
+    - 命名規範：`{type}_{Name}_{field1}_{field2}_...`
+    - type: pk (primary key), uk (unique key), idx (index), chk (check constraint), seq (sequence), trg (trigger), fk (foreign key), fn (function), sp (stored procedure)
+    - Name: 使用 PascalCase 命名法, 通常為實體名稱或表名稱
+    - field: 使用 camelCase 命名法，若有多個欄位則以底線(\_)分隔，通常為欄位名稱
+    - example: `pk_User_id`, `uk_Order_orderNumber`, `idx_Product_categoryId_price`
+17.
 
 ## Dto 基本框架
 
