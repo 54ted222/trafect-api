@@ -5,7 +5,7 @@ import { DomainCommand } from '../../../common/application/domain-enum';
 import { FindUserByEmailRepo } from '../../infrastructure/find-user-by-email.repo';
 import { CreateUserRepo } from '../../infrastructure/create-user.repo';
 import { CreatePlatformEventStoreRepo } from '../../infrastructure/create-platform-event-store.repo';
-import { IUnitOfWork } from '../../../common/application/unit-of-work';
+import { UnitOfWork } from '../../../common/application/unit-of-work';
 import { IEventPublisher } from '../../../common/application/event-publisher';
 
 export const makeRegisterCommand = (overrides?: Partial<RegisterCommandDto>): RegisterCommandDto => ({
@@ -25,7 +25,7 @@ export const makeRegisterCommand = (overrides?: Partial<RegisterCommandDto>): Re
   ...overrides,
 });
 
-export const makeUnitOfWork = (): IUnitOfWork & { session: EntityManager } => {
+export const makeUnitOfWork = (): UnitOfWork & { session: EntityManager } => {
   const session = {} as EntityManager;
   return {
     session,

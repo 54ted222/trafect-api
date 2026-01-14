@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 
-import { IUnitOfWork } from '../common/application/unit-of-work';
+import { UnitOfWork } from '../common/application/unit-of-work';
 import { TypeOrmUnitOfWork } from '../common/infrastructure/typeorm-unit-of-work';
 import { IEventPublisher } from '../common/application/event-publisher';
 import { JwtToken } from '../common/application/jwt-token';
@@ -78,7 +78,7 @@ const merchantPartnerUseCases = [AddMerchantPartnerCommand, RemoveMerchantPartne
     ...merchantUseCases,
     ...merchantPartnerUseCases,
     // common services
-    { provide: IUnitOfWork, useClass: TypeOrmUnitOfWork },
+    { provide: UnitOfWork, useClass: TypeOrmUnitOfWork },
     IEventPublisher,
     JwtToken,
   ],

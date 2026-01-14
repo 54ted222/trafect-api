@@ -4,7 +4,7 @@ import { FindUserByEmailRepo } from '../../infrastructure/find-user-by-email.rep
 import { ConfigService } from '@nestjs/config';
 import { CreatePlatformEventStoreRepo } from '../../infrastructure/create-platform-event-store.repo';
 import { IEventPublisher } from '../../../common/application/event-publisher';
-import { IUnitOfWork } from '../../../common/application/unit-of-work';
+import { UnitOfWork } from '../../../common/application/unit-of-work';
 import { EntityManager } from 'typeorm';
 
 export const makeLoginCommand = (overrides?: Partial<LoginCommandDto>): LoginCommandDto => ({
@@ -21,7 +21,7 @@ export const makeLoginCommand = (overrides?: Partial<LoginCommandDto>): LoginCom
   ...overrides,
 });
 
-export const makeUnitOfWork = (): IUnitOfWork & { session: EntityManager } => {
+export const makeUnitOfWork = (): UnitOfWork & { session: EntityManager } => {
   const session = {} as EntityManager;
   return {
     session,

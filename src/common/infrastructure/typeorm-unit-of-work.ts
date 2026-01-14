@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DataSource, EntityManager } from 'typeorm';
-import { IUnitOfWork } from '../../common/application/unit-of-work';
+import { UnitOfWork } from '../../common/application/unit-of-work';
 
 @Injectable()
-export class TypeOrmUnitOfWork extends IUnitOfWork {
+export class TypeOrmUnitOfWork extends UnitOfWork {
   private readonly useTransactions: boolean;
 
   constructor(

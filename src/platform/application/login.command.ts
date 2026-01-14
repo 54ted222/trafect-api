@@ -11,7 +11,7 @@ import { oops } from '../../common/application/exception';
 import { FindUserByEmailRepo } from '../infrastructure/find-user-by-email.repo';
 import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-event-store.repo';
 import { IEventPublisher } from '../../common/application/event-publisher';
-import { IUnitOfWork } from '../../common/application/unit-of-work';
+import { UnitOfWork } from '../../common/application/unit-of-work';
 import { UserPassword } from '../domain/password.value';
 import { JwtToken } from '../../common/application/jwt-token';
 
@@ -84,7 +84,7 @@ export class LoginUserCommand implements IBaseUseCase {
     private readonly findUserByEmailRepo: FindUserByEmailRepo,
     private readonly configService: ConfigService,
     private readonly createPlatformEventStoreRepo: CreatePlatformEventStoreRepo,
-    private readonly unitOfWork: IUnitOfWork,
+    private readonly unitOfWork: UnitOfWork,
     private readonly eventPublisher: IEventPublisher,
     private readonly jwtToken: JwtToken,
   ) {}

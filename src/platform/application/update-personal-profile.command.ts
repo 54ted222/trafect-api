@@ -6,7 +6,7 @@ import { IBaseUseCase, BaseType } from '../../common/application/base-type';
 import { DomainCommand, DomainEvent } from '../../common/application/domain-enum';
 import { ReturnCode } from '../../common/application/return-code';
 import { oops } from '../../common/application/exception';
-import { IUnitOfWork } from '../../common/application/unit-of-work';
+import { UnitOfWork } from '../../common/application/unit-of-work';
 import { IEventPublisher } from '../../common/application/event-publisher';
 
 import { UpdateUserProfileRepo } from '../infrastructure/update-user-profile.repo';
@@ -92,7 +92,7 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
   constructor(
     private readonly updateUserProfileRepo: UpdateUserProfileRepo,
     private readonly createPlatformEventStoreRepo: CreatePlatformEventStoreRepo,
-    private readonly unitOfWork: IUnitOfWork,
+    private readonly unitOfWork: UnitOfWork,
     private readonly eventPublisher: IEventPublisher,
   ) {}
 

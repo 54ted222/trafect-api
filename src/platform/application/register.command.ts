@@ -6,7 +6,7 @@ import { IBaseUseCase, BaseType } from '../../common/application/base-type';
 import { DomainCommand, DomainEvent } from '../../common/application/domain-enum';
 import { ReturnCode } from '../../common/application/return-code';
 import { oops } from '../../common/application/exception';
-import { IUnitOfWork } from '../../common/application/unit-of-work';
+import { UnitOfWork } from '../../common/application/unit-of-work';
 
 import { FindUserByEmailRepo } from '../infrastructure/find-user-by-email.repo';
 import { CreateUserRepo } from '../infrastructure/create-user.repo';
@@ -85,7 +85,7 @@ export class RegisterUserCommand implements IBaseUseCase {
     private readonly findUserByEmailRepo: FindUserByEmailRepo,
     private readonly createUserRepo: CreateUserRepo,
     private readonly createPlatformEventStoreRepo: CreatePlatformEventStoreRepo,
-    private readonly unitOfWork: IUnitOfWork,
+    private readonly unitOfWork: UnitOfWork,
     private readonly eventPublisher: IEventPublisher,
   ) {}
 

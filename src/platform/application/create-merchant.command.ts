@@ -6,7 +6,7 @@ import { BaseType, IBaseUseCase } from '../../common/application/base-type';
 import { DomainCommand, DomainEvent } from '../../common/application/domain-enum';
 import { ReturnCode } from '../../common/application/return-code';
 import { oops } from '../../common/application/exception';
-import { IUnitOfWork } from '../../common/application/unit-of-work';
+import { UnitOfWork } from '../../common/application/unit-of-work';
 import { IEventPublisher } from '../../common/application/event-publisher';
 
 import { CreateMerchantRepo } from '../infrastructure/create-merchant.repo';
@@ -82,7 +82,7 @@ export class CreateMerchantCommand implements IBaseUseCase {
     private readonly createMerchantRepo: CreateMerchantRepo,
     private readonly createMerchantPartnerRepo: CreateMerchantPartnerRepo,
     private readonly createPlatformEventStoreRepo: CreatePlatformEventStoreRepo,
-    private readonly unitOfWork: IUnitOfWork,
+    private readonly unitOfWork: UnitOfWork,
     private readonly eventPublisher: IEventPublisher,
   ) {}
 
