@@ -43,7 +43,6 @@ export class FakeUser1768288378963 implements MigrationInterface {
       const name = faker.helpers.arrayElement(Object.values(DomainEvent));
       const timestamp = faker.date.recent({ days: 10 });
       return {
-        id: eventId,
         requestId,
         eventName: name,
         eventTimestamp: timestamp,
