@@ -12,14 +12,25 @@ export class BaseType {
 
 export type IBaseMetadata = {
   requestId: string;
-  timestamp: string;
+  timestamp: Date;
 } & IBaseMetadataType;
 
 type IBaseMetadataType =
   | { type: 'request' }
-  | { type: 'event'; name: DomainEvent; eventId: string }
   | { type: 'command'; name: DomainCommand }
   | { type: 'query'; name: DomainQuery }
+  | {
+      type: 'event';
+      name: DomainEvent;
+      uuid: string;
+      idempotencyKey?: string;
+      streamType: string;
+      streamId: string;
+      version: number;
+      correlationId?: string;
+      causationId?: string;
+      createdAt: Date;
+    }
   | {
       type: 'result';
       executionTimeMs: number;

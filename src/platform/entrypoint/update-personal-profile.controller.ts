@@ -12,6 +12,7 @@ import {
 import { IsInt, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { randomUUID } from 'crypto';
 import { Request } from 'express';
+import dayjs from 'dayjs';
 
 import { DomainCommand } from '../../common/application/domain-enum';
 import { ReturnCode } from '../../common/application/return-code';
@@ -65,6 +66,7 @@ export class UpdatePersonalProfileController {
     @Req() request: Request & { userId?: number },
     @Body() body: UpdatePersonalProfilePayload,
   ) {
+    const requestTimestamp = timestamp ? dayjs(timestamp).toDate() : new Date();
     const tokenUserId = request.userId;
     if (!tokenUserId) {
       throw oops('Unauthorized', ReturnCode.ClientError, 401);
@@ -73,7 +75,7 @@ export class UpdatePersonalProfileController {
     const commandDto: UpdatePersonalProfileCommandDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
-        timestamp: timestamp ?? new Date().toISOString(),
+        timestamp: requestTimestamp,
         type: 'command',
         name: DomainCommand.User_UpdateProfile,
       },

@@ -1,22 +1,44 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Check, Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { DomainEvent } from '../../../common/application/domain-enum';
 
 @Entity({ name: 'PlatformEventStore' })
-@Index('idx_PlatformEventStore_eventName', ['eventName'])
-@Index('idx_PlatformEventStore_eventTimestamp', ['eventTimestamp'])
+@Check('chk_PlatformEventStore_version', '"version" >= 1')
+@Index('uk_PlatformEventStore_streamType_streamId_version', ['streamType', 'streamId', 'version'], { unique: true })
+@Index('uk_PlatformEventStore_streamType_streamId_idempotencyKey', ['streamType', 'streamId', 'idempotencyKey'], {
+  unique: true,
+  where: '"idempotencyKey" IS NOT NULL',
+})
 @Index('idx_PlatformEventStore_createdAt', ['createdAt'])
+@Index('idx_PlatformEventStore_correlationId_id', ['correlationId', 'id'], {
+  where: '"correlationId" IS NOT NULL',
+})
 export class PlatformEventStoreEntity {
   @PrimaryGeneratedColumn('increment')
   id: number;
 
-  @Column({ name: 'requestId' })
-  requestId: string;
+  @Column({ type: 'uuid', default: () => 'gen_random_uuid()' })
+  uuid: string;
 
-  @Column({ name: 'eventName', type: 'varchar' })
-  eventName: DomainEvent;
+  @Column({ type: 'text', nullable: true })
+  idempotencyKey?: string | null;
 
-  @Column({ name: 'eventTimestamp', type: 'timestamptz' })
-  eventTimestamp: Date;
+  @Column({ type: 'varchar' })
+  name: DomainEvent;
+
+  @Column({ type: 'varchar' })
+  streamType: string;
+
+  @Column({ type: 'text' })
+  streamId: string;
+
+  @Column({ type: 'bigint' })
+  version: number;
+
+  @Column({ type: 'uuid', nullable: true })
+  correlationId?: string | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  causationId?: string | null;
 
   @Column({ type: 'jsonb' })
   metadata: unknown;
@@ -24,9 +46,6 @@ export class PlatformEventStoreEntity {
   @Column({ type: 'jsonb' })
   payload: unknown;
 
-  @CreateDateColumn({ name: 'createdAt' })
+  @Column({ name: 'createdAt', type: 'timestamptz', default: () => 'now()' })
   createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updatedAt' })
-  updatedAt: Date;
 }

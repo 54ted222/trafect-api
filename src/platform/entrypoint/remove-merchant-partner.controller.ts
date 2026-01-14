@@ -4,6 +4,7 @@ import { Type } from 'class-transformer';
 import { IsInt, IsNotEmpty, Min } from 'class-validator';
 import { randomUUID } from 'crypto';
 import { Request } from 'express';
+import dayjs from 'dayjs';
 
 import { DomainCommand } from '../../common/application/domain-enum';
 import { ReturnCode } from '../../common/application/return-code';
@@ -49,6 +50,7 @@ export class RemoveMerchantPartnerController {
     @Req() request: Request & { userId?: number },
     @Query() query: RemoveMerchantPartnerQuery,
   ) {
+    const requestTimestamp = timestamp ? dayjs(timestamp).toDate() : new Date();
     const tokenUserId = request.userId;
     if (!tokenUserId) {
       throw oops('Unauthorized', ReturnCode.ClientError, 401);
@@ -57,7 +59,7 @@ export class RemoveMerchantPartnerController {
     const commandDto: RemoveMerchantPartnerCommandDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
-        timestamp: timestamp ?? new Date().toISOString(),
+        timestamp: requestTimestamp,
         type: 'command',
         name: DomainCommand.Merchant_RemovePartner,
       },

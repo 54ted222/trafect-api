@@ -25,6 +25,7 @@ describe('LoginUserCommand', () => {
         id: 1,
         email: 'user@example.com',
         auth: { password: 'hashed-password' },
+        version: 1,
       }),
       config: { JWT_SECRET: 'test-secret', JWT_EXPIRES_IN: '1h' },
     });
@@ -72,6 +73,7 @@ describe('LoginUserCommand', () => {
         id: 1,
         email: 'user@example.com',
         auth: { password: 'hashed-password' },
+        version: 1,
       }),
       config: { JWT_SECRET: 'test-secret' },
     });

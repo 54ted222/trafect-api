@@ -25,7 +25,7 @@ export type LoginCommandPayload = {
 export class LoginCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'command';
     name: DomainCommand.User_Login;
   };
@@ -49,10 +49,17 @@ export type UserLoggedInEventPayload = {
 export class UserLoggedInEventDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'event';
     name: DomainEvent.User_LoggedIn;
-    eventId: string;
+    uuid: string;
+    idempotencyKey?: string;
+    streamType: string;
+    streamId: string;
+    version: number;
+    correlationId?: string;
+    causationId?: string;
+    createdAt: Date;
   };
   payload: UserLoggedInEventPayload;
 }
@@ -61,7 +68,7 @@ export class UserLoggedInEventDto implements BaseType {
 export class LoginResultDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -111,13 +118,19 @@ export class LoginUserCommand implements IBaseUseCase {
       );
 
       const event = await this.unitOfWork.execute(async (manager: EntityManager) => {
+        const createdAt = new Date();
         const event: UserLoggedInEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
-            timestamp: new Date().toISOString(),
+            timestamp: createdAt,
             type: 'event',
             name: DomainEvent.User_LoggedIn,
-            eventId: randomUUID(),
+            uuid: randomUUID(),
+            streamType: 'User',
+            streamId: String(user.id),
+            version: user.version,
+            correlationId: command.metadata.requestId,
+            createdAt,
           },
           payload: {
             userId: user.id,
@@ -135,7 +148,7 @@ export class LoginUserCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          timestamp: new Date().toISOString(),
+          timestamp: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

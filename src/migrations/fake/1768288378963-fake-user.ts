@@ -38,25 +38,28 @@ export class FakeUser1768288378963 implements MigrationInterface {
 
     const eventsCount = 24;
     const events = Array.from({ length: eventsCount }, () => {
-      const eventId = faker.string.uuid();
       const requestId = `faker-${faker.string.uuid()}`;
+      const uuid = faker.string.uuid();
       const name = faker.helpers.arrayElement(Object.values(DomainEvent));
       const timestamp = faker.date.recent({ days: 10 });
       return {
-        requestId,
-        eventName: name,
-        eventTimestamp: timestamp,
+        uuid,
+        name,
+        streamType: 'User',
+        streamId: String(faker.number.int({ min: 1, max: 10000 })),
+        version: faker.number.int({ min: 1, max: 10 }),
+        correlationId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        causationId: faker.helpers.arrayElement([faker.string.uuid(), null]),
         metadata: {
           requestId,
           timestamp: timestamp.toISOString(),
           type: 'event',
-          name,
-          eventId,
         },
         payload: {
           userId: faker.number.int({ min: 1, max: 10000 }),
           note: faker.lorem.sentence(),
         },
+        createdAt: timestamp,
       };
     });
 
@@ -67,8 +70,8 @@ export class FakeUser1768288378963 implements MigrationInterface {
     // if (!this.shouldRun()) {
     //   return;
     // }
-    await queryRunner.query(`DELETE FROM "platform_event_store" WHERE "request_id" LIKE 'faker-%'`);
-    await queryRunner.query(`DELETE FROM "users" WHERE "email" LIKE '%@faker.local'`);
+    await queryRunner.query(`DELETE FROM "PlatformEventStore" WHERE metadata->>'requestId' LIKE 'faker-%'`);
+    await queryRunner.query(`DELETE FROM "Users" WHERE "email" LIKE '%@faker.local'`);
   }
 
   // private shouldRun(): boolean {

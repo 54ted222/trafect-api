@@ -8,10 +8,17 @@ import { DomainEvent } from '../../common/application/domain-enum';
 export type CreatePlatformEventStoreInput = {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'event';
     name: DomainEvent;
-    eventId: string;
+    uuid: string;
+    idempotencyKey?: string;
+    streamType: string;
+    streamId: string;
+    version: number;
+    correlationId?: string;
+    causationId?: string;
+    createdAt: Date;
   };
   payload: unknown;
 };
@@ -25,13 +32,31 @@ export class CreatePlatformEventStoreRepo {
 
   async create(input: CreatePlatformEventStoreInput, manager?: EntityManager): Promise<void> {
     const repo = manager ? manager.getRepository(PlatformEventStoreEntity) : this.platformEventStoreRepo;
+    const {
+      name,
+      uuid,
+      streamType,
+      streamId,
+      version,
+      idempotencyKey,
+      correlationId,
+      causationId,
+      createdAt,
+      ...metadata
+    } = input.metadata;
 
     const entity = repo.create({
-      requestId: input.metadata.requestId,
-      eventName: input.metadata.name,
-      eventTimestamp: new Date(input.metadata.timestamp),
-      metadata: input.metadata,
+      uuid,
+      name,
+      streamType,
+      streamId,
+      version,
+      idempotencyKey: idempotencyKey ?? null,
+      correlationId: correlationId ?? null,
+      causationId: causationId ?? null,
+      metadata,
       payload: input.payload,
+      createdAt,
     });
 
     await repo.save(entity);

@@ -24,7 +24,7 @@ export type CreateMerchantCommandPayload = {
 export class CreateMerchantCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'command';
     name: DomainCommand.Merchant_Create;
   };
@@ -41,10 +41,17 @@ export type MerchantCreatedEventPayload = {
 export class MerchantCreatedEventDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'event';
     name: DomainEvent.Merchant_Created;
-    eventId: string;
+    uuid: string;
+    idempotencyKey?: string;
+    streamType: string;
+    streamId: string;
+    version: number;
+    correlationId?: string;
+    causationId?: string;
+    createdAt: Date;
   };
   payload: MerchantCreatedEventPayload;
 }
@@ -59,7 +66,7 @@ export type CreateMerchantResultPayload = {
 export class CreateMerchantResultDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -104,13 +111,19 @@ export class CreateMerchantCommand implements IBaseUseCase {
           manager,
         );
 
+        const createdAt = new Date();
         const event: MerchantCreatedEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
-            timestamp: new Date().toISOString(),
+            timestamp: createdAt,
             type: 'event',
             name: DomainEvent.Merchant_Created,
-            eventId: randomUUID(),
+            uuid: randomUUID(),
+            streamType: 'Merchant',
+            streamId: String(merchant.id),
+            version: merchant.version,
+            correlationId: command.metadata.requestId,
+            createdAt,
           },
           payload: {
             merchantId: merchant.id,
@@ -131,7 +144,7 @@ export class CreateMerchantCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          timestamp: new Date().toISOString(),
+          timestamp: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

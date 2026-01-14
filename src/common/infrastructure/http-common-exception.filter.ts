@@ -1,6 +1,7 @@
 import { ArgumentsHost, ExceptionFilter, HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { Request } from 'express';
+import dayjs from 'dayjs';
 import { BaseType } from '../application/base-type';
 import { ReturnCode } from '../application/return-code';
 import { Exception } from '../application/exception';
@@ -24,7 +25,7 @@ export class HttpCommonExceptionFilter implements ExceptionFilter {
       const responseBody: BaseType = {
         metadata: {
           requestId: '', // You can extract requestId from context if available
-          timestamp: new Date().toISOString(),
+          timestamp: dayjs().toDate(),
           type: 'result',
           executionTimeMs: -1,
           code: this.getReturnCode(exception),
@@ -60,7 +61,7 @@ export class HttpCommonExceptionFilter implements ExceptionFilter {
       const responseBody: BaseType = {
         metadata: {
           requestId: '',
-          timestamp: new Date().toISOString(),
+          timestamp: new Date(),
           type: 'result',
           executionTimeMs: -1,
           code: ReturnCode.ServerError,

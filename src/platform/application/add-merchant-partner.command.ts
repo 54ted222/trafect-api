@@ -24,7 +24,7 @@ export type AddMerchantPartnerCommandPayload = {
 export class AddMerchantPartnerCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'command';
     name: DomainCommand.Merchant_AddPartner;
   };
@@ -40,10 +40,17 @@ export type MerchantPartnerAddedEventPayload = {
 export class MerchantPartnerAddedEventDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'event';
     name: DomainEvent.Merchant_PartnerAdded;
-    eventId: string;
+    uuid: string;
+    idempotencyKey?: string;
+    streamType: string;
+    streamId: string;
+    version: number;
+    correlationId?: string;
+    causationId?: string;
+    createdAt: Date;
   };
   payload: MerchantPartnerAddedEventPayload;
 }
@@ -57,7 +64,7 @@ export type AddMerchantPartnerResultPayload = {
 export class AddMerchantPartnerResultDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -108,13 +115,19 @@ export class AddMerchantPartnerCommand implements IBaseUseCase {
           manager,
         );
 
+        const createdAt = new Date();
         const event: MerchantPartnerAddedEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
-            timestamp: new Date().toISOString(),
+            timestamp: createdAt,
             type: 'event',
             name: DomainEvent.Merchant_PartnerAdded,
-            eventId: randomUUID(),
+            uuid: randomUUID(),
+            streamType: 'Merchant',
+            streamId: String(merchant.id),
+            version: merchant.version,
+            correlationId: command.metadata.requestId,
+            createdAt,
           },
           payload: {
             merchantId: partner.merchantId,
@@ -134,7 +147,7 @@ export class AddMerchantPartnerCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          timestamp: new Date().toISOString(),
+          timestamp: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

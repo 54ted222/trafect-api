@@ -25,7 +25,7 @@ export type UpdatePersonalProfileCommandPayload = {
 export class UpdatePersonalProfileCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'command';
     name: DomainCommand.User_UpdateProfile;
   };
@@ -47,10 +47,17 @@ export type UserProfileUpdatedEventPayload = {
 export class UserProfileUpdatedEventDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'event';
     name: DomainEvent.User_ProfileUpdated;
-    eventId: string;
+    uuid: string;
+    idempotencyKey?: string;
+    streamType: string;
+    streamId: string;
+    version: number;
+    correlationId?: string;
+    causationId?: string;
+    createdAt: Date;
   };
   payload: UserProfileUpdatedEventPayload;
 }
@@ -70,7 +77,7 @@ export type UpdatePersonalProfileResultPayload = {
 export class UpdatePersonalProfileResultDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -116,13 +123,19 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
           throw oops('使用者不存在', ReturnCode.UserNotFound, 404);
         }
 
+        const createdAt = new Date();
         const event: UserProfileUpdatedEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
-            timestamp: new Date().toISOString(),
+            timestamp: createdAt,
             type: 'event',
             name: DomainEvent.User_ProfileUpdated,
-            eventId: randomUUID(),
+            uuid: randomUUID(),
+            streamType: 'User',
+            streamId: String(user.id),
+            version: user.version,
+            correlationId: command.metadata.requestId,
+            createdAt,
           },
           payload: {
             userId: user.id,
@@ -143,7 +156,7 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          timestamp: new Date().toISOString(),
+          timestamp: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

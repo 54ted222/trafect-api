@@ -10,6 +10,7 @@ import {
   ApiPropertyOptional,
 } from '@nestjs/swagger';
 import { randomUUID } from 'crypto';
+import dayjs from 'dayjs';
 
 import { DomainCommand } from '../../common/application/domain-enum';
 
@@ -64,11 +65,13 @@ export class RegisterController {
     @Headers('x-timestamp') timestamp: string, //  從 header 獲取 timestamp
     @Body() body: RegisterRequestPayload,
   ) {
+    const requestTimestamp = timestamp ? dayjs(timestamp).toDate() : new Date();
+
     // 建立 command
     const commandDto: RegisterCommandDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
-        timestamp: timestamp ?? new Date().toISOString(),
+        timestamp: requestTimestamp,
         type: 'command',
         name: DomainCommand.User_Register,
       },

@@ -23,6 +23,7 @@ describe('RegisterUserCommand', () => {
       createUser: jest.fn().mockResolvedValue({
         id: 1,
         email: 'user@example.com',
+        version: 1,
       }),
       createEventStore: jest.fn().mockResolvedValue(undefined),
       publishOne: jest.fn().mockResolvedValue(undefined),
@@ -51,8 +52,11 @@ describe('RegisterUserCommand', () => {
       expect.objectContaining({
         metadata: expect.objectContaining({
           name: DomainEvent.User_Registered,
-          eventId: 'event-id',
+          uuid: '00000000-0000-0000-0000-000000000000',
           type: 'event',
+          streamType: 'User',
+          streamId: '1',
+          version: 1,
         }),
         payload: {
           userId: 1,
@@ -65,7 +69,7 @@ describe('RegisterUserCommand', () => {
       expect.objectContaining({
         metadata: expect.objectContaining({
           name: DomainEvent.User_Registered,
-          eventId: 'event-id',
+          uuid: '00000000-0000-0000-0000-000000000000',
         }),
       }),
     );

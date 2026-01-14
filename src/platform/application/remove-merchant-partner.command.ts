@@ -24,7 +24,7 @@ export type RemoveMerchantPartnerCommandPayload = {
 export class RemoveMerchantPartnerCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'command';
     name: DomainCommand.Merchant_RemovePartner;
   };
@@ -39,10 +39,17 @@ export type MerchantPartnerRemovedEventPayload = {
 export class MerchantPartnerRemovedEventDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'event';
     name: DomainEvent.Merchant_PartnerRemoved;
-    eventId: string;
+    uuid: string;
+    idempotencyKey?: string;
+    streamType: string;
+    streamId: string;
+    version: number;
+    correlationId?: string;
+    causationId?: string;
+    createdAt: Date;
   };
   payload: MerchantPartnerRemovedEventPayload;
 }
@@ -55,7 +62,7 @@ export type RemoveMerchantPartnerResultPayload = {
 export class RemoveMerchantPartnerResultDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -112,13 +119,19 @@ export class RemoveMerchantPartnerCommand implements IBaseUseCase {
           throw oops('夥伴不存在', ReturnCode.MerchantPartnerNotFound, 404);
         }
 
+        const createdAt = new Date();
         const event: MerchantPartnerRemovedEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
-            timestamp: new Date().toISOString(),
+            timestamp: createdAt,
             type: 'event',
             name: DomainEvent.Merchant_PartnerRemoved,
-            eventId: randomUUID(),
+            uuid: randomUUID(),
+            streamType: 'Merchant',
+            streamId: String(merchant.id),
+            version: merchant.version,
+            correlationId: command.metadata.requestId,
+            createdAt,
           },
           payload: {
             merchantId: command.payload.merchantId,
@@ -137,7 +150,7 @@ export class RemoveMerchantPartnerCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          timestamp: new Date().toISOString(),
+          timestamp: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

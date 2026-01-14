@@ -4,6 +4,7 @@ import { Transform, Type } from 'class-transformer';
 import { IsEnum, IsIn, IsInt, IsOptional, Max, Min, ValidateNested } from 'class-validator';
 import { randomUUID } from 'crypto';
 import { Request } from 'express';
+import dayjs from 'dayjs';
 
 import { DomainQuery } from '../../common/application/domain-enum';
 import { oops } from '../../common/application/exception';
@@ -89,13 +90,14 @@ export class GetMerchantListController {
     @Req() request: Request & { userId?: number },
     @SearchableQuery(GetMerchantListQueryParamsDto) searchable?: GetMerchantListQueryParamsDto,
   ) {
+    const requestTimestamp = timestamp ? dayjs(timestamp).toDate() : new Date();
     const tokenUserId = request.userId;
     if (!tokenUserId) throw oops('Unauthorized', ReturnCode.ClientError, 401);
 
     const queryDto: GetMerchantListQueryDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
-        timestamp: timestamp ?? new Date().toISOString(),
+        timestamp: requestTimestamp,
         type: 'query',
         name: DomainQuery.Merchant_List,
       },

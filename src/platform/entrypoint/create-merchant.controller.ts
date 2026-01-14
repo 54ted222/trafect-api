@@ -13,6 +13,7 @@ import { IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, ValidateNested } fro
 import { randomUUID } from 'crypto';
 import { Request } from 'express';
 import { Type } from 'class-transformer';
+import dayjs from 'dayjs';
 
 import { DomainCommand } from '../../common/application/domain-enum';
 import { ReturnCode } from '../../common/application/return-code';
@@ -101,6 +102,8 @@ export class CreateMerchantController {
     @Req() request: Request & { userId?: number },
     @Body() body: CreateMerchantPayload,
   ) {
+    const requestTimestamp = timestamp ? dayjs(timestamp).toDate() : new Date();
+
     const tokenUserId = request.userId;
     if (!tokenUserId) {
       throw oops('Unauthorized', ReturnCode.ClientError, 401);
@@ -109,7 +112,7 @@ export class CreateMerchantController {
     const commandDto: CreateMerchantCommandDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
-        timestamp: timestamp ?? new Date().toISOString(),
+        timestamp: requestTimestamp,
         type: 'command',
         name: DomainCommand.Merchant_Create,
       },

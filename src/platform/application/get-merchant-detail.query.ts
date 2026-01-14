@@ -16,7 +16,7 @@ export type GetMerchantDetailQueryPayload = {
 export class GetMerchantDetailQueryDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'query';
     name: DomainQuery.Merchant_Detail;
   };
@@ -36,7 +36,7 @@ export type GetMerchantDetailResultPayload = {
 export class GetMerchantDetailResultDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -67,7 +67,7 @@ export class GetMerchantDetailQuery implements IBaseUseCase {
       return {
         metadata: {
           requestId: query.metadata.requestId,
-          timestamp: new Date().toISOString(),
+          timestamp: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

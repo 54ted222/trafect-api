@@ -24,7 +24,7 @@ export type UpdateMerchantDetailCommandPayload = {
 export class UpdateMerchantDetailCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'command';
     name: DomainCommand.Merchant_UpdateDetail;
   };
@@ -42,10 +42,17 @@ export type MerchantDetailUpdatedEventPayload = {
 export class MerchantDetailUpdatedEventDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'event';
     name: DomainEvent.Merchant_DetailUpdated;
-    eventId: string;
+    uuid: string;
+    idempotencyKey?: string;
+    streamType: string;
+    streamId: string;
+    version: number;
+    correlationId?: string;
+    causationId?: string;
+    createdAt: Date;
   };
   payload: MerchantDetailUpdatedEventPayload;
 }
@@ -61,7 +68,7 @@ export type UpdateMerchantDetailResultPayload = {
 export class UpdateMerchantDetailResultDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -112,13 +119,19 @@ export class UpdateMerchantDetailCommand implements IBaseUseCase {
           throw oops('商戶不存在', ReturnCode.MerchantNotFound, 404);
         }
 
+        const createdAt = new Date();
         const event: MerchantDetailUpdatedEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
-            timestamp: new Date().toISOString(),
+            timestamp: createdAt,
             type: 'event',
             name: DomainEvent.Merchant_DetailUpdated,
-            eventId: randomUUID(),
+            uuid: randomUUID(),
+            streamType: 'Merchant',
+            streamId: String(updatedMerchant.id),
+            version: updatedMerchant.version,
+            correlationId: command.metadata.requestId,
+            createdAt,
           },
           payload: {
             merchantId: updatedMerchant.id,
@@ -140,7 +153,7 @@ export class UpdateMerchantDetailCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          timestamp: new Date().toISOString(),
+          timestamp: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

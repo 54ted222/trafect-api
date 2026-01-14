@@ -27,7 +27,7 @@ export type RegisterCommandPayload = {
 export class RegisterCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'command';
     name: DomainCommand.User_Register;
   };
@@ -44,10 +44,17 @@ export type UserRegisteredEventPayload = {
 export class UserRegisteredEventDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'event';
     name: DomainEvent.User_Registered;
-    eventId: string;
+    uuid: string;
+    idempotencyKey?: string;
+    streamType: string;
+    streamId: string;
+    version: number;
+    correlationId?: string;
+    causationId?: string;
+    createdAt: Date;
   };
   payload: UserRegisteredEventPayload;
 }
@@ -62,7 +69,7 @@ export type RegisterResultPayload = {
 export class RegisterResultDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -110,13 +117,19 @@ export class RegisterUserCommand implements IBaseUseCase {
         );
 
         // 4. 發布領域事件
+        const createdAt = new Date();
         const event: UserRegisteredEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
-            timestamp: new Date().toISOString(),
+            timestamp: createdAt,
             type: 'event',
             name: DomainEvent.User_Registered,
-            eventId: randomUUID(),
+            uuid: randomUUID(),
+            streamType: 'User',
+            streamId: String(user.id),
+            version: user.version,
+            correlationId: command.metadata.requestId,
+            createdAt,
           },
           payload: {
             userId: user.id,
@@ -136,7 +149,7 @@ export class RegisterUserCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          timestamp: new Date().toISOString(),
+          timestamp: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

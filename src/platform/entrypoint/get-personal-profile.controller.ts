@@ -2,6 +2,7 @@ import { Controller, Get, Headers, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { randomUUID } from 'crypto';
 import { Request } from 'express';
+import dayjs from 'dayjs';
 
 import { DomainQuery } from '../../common/application/domain-enum';
 import { ReturnCode } from '../../common/application/return-code';
@@ -28,6 +29,7 @@ export class GetPersonalProfileController {
     @Headers('x-timestamp') timestamp: string,
     @Req() request: Request & { userId?: number },
   ) {
+    const requestTimestamp = timestamp ? dayjs(timestamp).toDate() : new Date();
     const tokenUserId = request.userId;
     if (!tokenUserId) {
       throw oops('Unauthorized', ReturnCode.ClientError, 401);
@@ -36,7 +38,7 @@ export class GetPersonalProfileController {
     const queryDto: GetPersonalProfileQueryDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
-        timestamp: timestamp ?? new Date().toISOString(),
+        timestamp: requestTimestamp,
         type: 'query',
         name: DomainQuery.User_Profile,
       },

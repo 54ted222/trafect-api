@@ -23,7 +23,7 @@ export type DeleteMerchantCommandPayload = {
 export class DeleteMerchantCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'command';
     name: DomainCommand.Merchant_Delete;
   };
@@ -39,10 +39,17 @@ export type MerchantDeletedEventPayload = {
 export class MerchantDeletedEventDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'event';
     name: DomainEvent.Merchant_Deleted;
-    eventId: string;
+    uuid: string;
+    idempotencyKey?: string;
+    streamType: string;
+    streamId: string;
+    version: number;
+    correlationId?: string;
+    causationId?: string;
+    createdAt: Date;
   };
   payload: MerchantDeletedEventPayload;
 }
@@ -55,7 +62,7 @@ export type DeleteMerchantResultPayload = {
 export class DeleteMerchantResultDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -103,13 +110,19 @@ export class DeleteMerchantCommand implements IBaseUseCase {
 
         await this.removeMerchantPartnerRepo.removeByMerchantId(command.payload.merchantId, manager);
 
+        const createdAt = new Date();
         const event: MerchantDeletedEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
-            timestamp: new Date().toISOString(),
+            timestamp: createdAt,
             type: 'event',
             name: DomainEvent.Merchant_Deleted,
-            eventId: randomUUID(),
+            uuid: randomUUID(),
+            streamType: 'Merchant',
+            streamId: String(updatedMerchant.id),
+            version: updatedMerchant.version,
+            correlationId: command.metadata.requestId,
+            createdAt,
           },
           payload: {
             merchantId: updatedMerchant.id,
@@ -129,7 +142,7 @@ export class DeleteMerchantCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          timestamp: new Date().toISOString(),
+          timestamp: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

@@ -23,7 +23,7 @@ export type LeaveMerchantPartnerCommandPayload = {
 export class LeaveMerchantPartnerCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'command';
     name: DomainCommand.Merchant_LeavePartner;
   };
@@ -38,10 +38,17 @@ export type MerchantPartnerLeftEventPayload = {
 export class MerchantPartnerLeftEventDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'event';
     name: DomainEvent.Merchant_PartnerLeft;
-    eventId: string;
+    uuid: string;
+    idempotencyKey?: string;
+    streamType: string;
+    streamId: string;
+    version: number;
+    correlationId?: string;
+    causationId?: string;
+    createdAt: Date;
   };
   payload: MerchantPartnerLeftEventPayload;
 }
@@ -54,7 +61,7 @@ export type LeaveMerchantPartnerResultPayload = {
 export class LeaveMerchantPartnerResultDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: string;
+    timestamp: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -109,13 +116,19 @@ export class LeaveMerchantPartnerCommand implements IBaseUseCase {
           throw oops('夥伴不存在', ReturnCode.MerchantPartnerNotFound, 404);
         }
 
+        const createdAt = new Date();
         const event: MerchantPartnerLeftEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
-            timestamp: new Date().toISOString(),
+            timestamp: createdAt,
             type: 'event',
             name: DomainEvent.Merchant_PartnerLeft,
-            eventId: randomUUID(),
+            uuid: randomUUID(),
+            streamType: 'Merchant',
+            streamId: String(merchant.id),
+            version: merchant.version,
+            correlationId: command.metadata.requestId,
+            createdAt,
           },
           payload: {
             merchantId: command.payload.merchantId,
@@ -134,7 +147,7 @@ export class LeaveMerchantPartnerCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          timestamp: new Date().toISOString(),
+          timestamp: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,
