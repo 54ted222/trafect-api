@@ -1,0 +1,61 @@
+import { Controller, Delete, Headers, Query, Req, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags, ApiProperty } from '@nestjs/swagger';
+import { IsNotEmpty, IsUUID } from 'class-validator';
+import { randomUUID } from 'crypto';
+import { Request } from 'express';
+
+import { DomainCommand } from '../../common/application/domain-enum';
+import { ReturnCode } from '../../common/application/return-code';
+import { oops } from '../../common/application/exception';
+import { JwtAuthGuard } from '../../common/entrypoint/jwt-auth.guard';
+
+import { DeleteMerchantCommand, DeleteMerchantCommandDto } from '../application/delete-merchant.command';
+
+class DeleteMerchantQuery {
+  @ApiProperty({ name: 'id', example: 'merchant-uuid' })
+  @IsUUID()
+  @IsNotEmpty()
+  id: string;
+}
+
+@ApiTags('merchant')
+@Controller()
+export class DeleteMerchantController {
+  constructor(private readonly command: DeleteMerchantCommand) {}
+
+  @ApiOperation({ summary: 'Delete merchant' })
+  @ApiBearerAuth()
+  @ApiHeader({ name: 'x-request-id', required: false })
+  @ApiHeader({ name: 'x-timestamp', required: false })
+  @ApiResponse({ status: 200, description: 'Merchant deleted successfully' })
+  @ApiResponse({ status: 404, description: 'Merchant not found' })
+  @Delete('v1/merchant/delete')
+  @UseGuards(JwtAuthGuard)
+  async execute(
+    @Headers('x-request-id') requestId: string,
+    @Headers('x-timestamp') timestamp: string,
+    @Req() request: Request & { userId?: string },
+    @Query() query: DeleteMerchantQuery,
+  ) {
+    const tokenUserId = request.userId;
+    if (!tokenUserId) {
+      throw oops('Unauthorized', ReturnCode.ClientError, 401);
+    }
+
+    const commandDto: DeleteMerchantCommandDto = {
+      metadata: {
+        requestId: requestId ?? randomUUID(),
+        timestamp: timestamp ?? new Date().toISOString(),
+        type: 'command',
+        name: DomainCommand.Merchant_Delete,
+      },
+      payload: {
+        userId: tokenUserId,
+        merchantId: query.id,
+      },
+    };
+
+    const result = await this.command.execute(commandDto);
+    return result;
+  }
+}

@@ -1,0 +1,107 @@
+import { Controller, Get, Headers, Query, Req, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
+import { IsEnum, IsIn, IsInt, IsOptional, Max, Min, ValidateNested } from 'class-validator';
+import { randomUUID } from 'crypto';
+import { Request } from 'express';
+
+import { DomainQuery } from '../../common/application/domain-enum';
+import { oops } from '../../common/application/exception';
+import { ReturnCode } from '../../common/application/return-code';
+import { JwtAuthGuard } from '../../common/entrypoint/jwt-auth.guard';
+import { SearchableQuery } from '../../common/entrypoint/searchable.decorator';
+
+import { GetMerchantListQuery, GetMerchantListQueryDto } from '../application/get-merchant-list.query';
+import { MerchantStatus } from '../domain/merchant.model';
+
+const DEFAULT_PAGE_SIZE = 20;
+const MAX_PAGE_SIZE = 100;
+const ALLOWED_SORT_FIELDS = ['createdAt', 'updatedAt', 'name', 'status'] as const;
+
+class PaginationQueryDto {
+  @IsInt()
+  @Min(1)
+  @Transform(({ value }) => (value === undefined ? 1 : value))
+  @Type(() => Number)
+  page: number;
+
+  @IsInt()
+  @Min(1)
+  @Max(MAX_PAGE_SIZE)
+  @Transform(({ value }) => (value === undefined ? DEFAULT_PAGE_SIZE : value))
+  @Type(() => Number)
+  @IsOptional()
+  size?: number;
+}
+
+class FilterQueryDto {
+  @IsEnum(MerchantStatus)
+  @IsOptional()
+  status?: MerchantStatus;
+}
+
+class SortQueryDto {
+  @IsIn(ALLOWED_SORT_FIELDS)
+  field: (typeof ALLOWED_SORT_FIELDS)[number];
+
+  @IsIn(['asc', 'desc'])
+  order: 'asc' | 'desc';
+}
+
+class GetMerchantListQueryParamsDto {
+  @ValidateNested()
+  @Type(() => PaginationQueryDto)
+  @IsOptional()
+  pagination?: PaginationQueryDto;
+
+  @ValidateNested()
+  @Type(() => FilterQueryDto)
+  @IsOptional()
+  filter?: FilterQueryDto;
+
+  @ValidateNested({ each: true })
+  @Type(() => SortQueryDto)
+  @IsOptional()
+  sort?: SortQueryDto[];
+}
+
+@ApiTags('merchant')
+@Controller()
+export class GetMerchantListController {
+  constructor(private readonly query: GetMerchantListQuery) {}
+
+  @ApiOperation({ summary: 'Get merchant list by user' })
+  @ApiBearerAuth()
+  @ApiHeader({ name: 'x-request-id', required: false })
+  @ApiHeader({ name: 'x-timestamp', required: false })
+  @ApiResponse({ status: 200, description: 'Merchant list fetched successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @Get('v1/merchant/list')
+  @UseGuards(JwtAuthGuard)
+  async execute(
+    @Headers('x-request-id') requestId: string,
+    @Headers('x-timestamp') timestamp: string,
+    @Req() request: Request & { userId?: string },
+    @Query('pagination.page') id?: string,
+    @SearchableQuery(GetMerchantListQueryParamsDto) searchable?: GetMerchantListQueryParamsDto,
+  ) {
+    const tokenUserId = request.userId;
+    if (!tokenUserId) throw oops('Unauthorized', ReturnCode.ClientError, 401);
+
+    const queryDto: GetMerchantListQueryDto = {
+      metadata: {
+        requestId: requestId ?? randomUUID(),
+        timestamp: timestamp ?? new Date().toISOString(),
+        type: 'query',
+        name: DomainQuery.Merchant_List,
+      },
+      payload: {
+        userId: tokenUserId,
+        ...(searchable ?? {}),
+      },
+    };
+
+    const result = await this.query.execute(queryDto);
+    return result;
+  }
+}

@@ -1,0 +1,154 @@
+import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'crypto';
+import { EntityManager } from 'typeorm';
+
+import { BaseType, IBaseUseCase } from '../../common/application/base-type';
+import { DomainCommand, DomainEvent } from '../../common/application/domain-enum';
+import { ReturnCode } from '../../common/application/return-code';
+import { oops } from '../../common/application/exception';
+import { IUnitOfWork } from '../../common/application/unit-of-work';
+import { IEventPublisher } from '../../common/application/event-publisher';
+
+import { FindMerchantByIdRepo } from '../infrastructure/find-merchant-by-id.repo';
+import { FindMerchantPartnerRepo } from '../infrastructure/find-merchant-partner.repo';
+import { RemoveMerchantPartnerRepo } from '../infrastructure/remove-merchant-partner.repo';
+import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-event-store.repo';
+import { MerchantPartnerRole } from '../domain/merchant.model';
+
+export type LeaveMerchantPartnerCommandPayload = {
+  userId: string;
+  merchantId: string;
+};
+
+export class LeaveMerchantPartnerCommandDto implements BaseType {
+  metadata: {
+    requestId: string;
+    timestamp: string;
+    type: 'command';
+    name: DomainCommand.Merchant_LeavePartner;
+  };
+  payload: LeaveMerchantPartnerCommandPayload;
+}
+
+export type MerchantPartnerLeftEventPayload = {
+  merchantId: string;
+  partnerUserId: string;
+};
+
+export class MerchantPartnerLeftEventDto implements BaseType {
+  metadata: {
+    requestId: string;
+    timestamp: string;
+    type: 'event';
+    name: DomainEvent.Merchant_PartnerLeft;
+    eventId: string;
+  };
+  payload: MerchantPartnerLeftEventPayload;
+}
+
+export type LeaveMerchantPartnerResultPayload = {
+  merchantId: string;
+  partnerUserId: string;
+};
+
+export class LeaveMerchantPartnerResultDto implements BaseType {
+  metadata: {
+    requestId: string;
+    timestamp: string;
+    type: 'result';
+    executionTimeMs: number;
+    code: ReturnCode;
+    message?: string;
+    systemMessage?: string;
+  };
+  payload: LeaveMerchantPartnerResultPayload;
+}
+
+@Injectable()
+export class LeaveMerchantPartnerCommand implements IBaseUseCase {
+  constructor(
+    private readonly findMerchantByIdRepo: FindMerchantByIdRepo,
+    private readonly findMerchantPartnerRepo: FindMerchantPartnerRepo,
+    private readonly removeMerchantPartnerRepo: RemoveMerchantPartnerRepo,
+    private readonly createPlatformEventStoreRepo: CreatePlatformEventStoreRepo,
+    private readonly unitOfWork: IUnitOfWork,
+    private readonly eventPublisher: IEventPublisher,
+  ) {}
+
+  async execute(command: LeaveMerchantPartnerCommandDto): Promise<LeaveMerchantPartnerResultDto> {
+    const startTime = Date.now();
+
+    try {
+      const merchant = await this.findMerchantByIdRepo.findById(command.payload.merchantId);
+      if (!merchant) {
+        throw oops('商戶不存在', ReturnCode.MerchantNotFound, 404);
+      }
+
+      if (merchant.ownerId === command.payload.userId) {
+        throw oops('擁有者不可離開商戶', ReturnCode.MerchantOwnerCannotLeave, 400);
+      }
+
+      const partner = await this.findMerchantPartnerRepo.findPartner(
+        command.payload.merchantId,
+        command.payload.userId,
+      );
+      if (!partner) {
+        throw oops('夥伴不存在', ReturnCode.MerchantPartnerNotFound, 404);
+      }
+      if (partner.roles.includes(MerchantPartnerRole.Owner)) {
+        throw oops('擁有者不可離開商戶', ReturnCode.MerchantOwnerCannotLeave, 400);
+      }
+
+      const { event } = await this.unitOfWork.execute(async (manager: EntityManager) => {
+        const removed = await this.removeMerchantPartnerRepo.removePartner(
+          command.payload.merchantId,
+          command.payload.userId,
+          manager,
+        );
+        if (!removed) {
+          throw oops('夥伴不存在', ReturnCode.MerchantPartnerNotFound, 404);
+        }
+
+        const event: MerchantPartnerLeftEventDto = {
+          metadata: {
+            requestId: command.metadata.requestId,
+            timestamp: new Date().toISOString(),
+            type: 'event',
+            name: DomainEvent.Merchant_PartnerLeft,
+            eventId: randomUUID(),
+          },
+          payload: {
+            merchantId: command.payload.merchantId,
+            partnerUserId: command.payload.userId,
+          },
+        };
+
+        await this.createPlatformEventStoreRepo.create(event, manager);
+
+        return { event };
+      });
+
+      await this.eventPublisher.publishOne(event);
+
+      const executionTimeMs = Date.now() - startTime;
+      return {
+        metadata: {
+          requestId: command.metadata.requestId,
+          timestamp: new Date().toISOString(),
+          type: 'result',
+          executionTimeMs,
+          code: ReturnCode.Success,
+        },
+        payload: {
+          merchantId: command.payload.merchantId,
+          partnerUserId: command.payload.userId,
+        },
+      };
+    } catch (error) {
+      if (error instanceof Error && 'code' in error) {
+        throw error;
+      }
+      throw oops('離開商戶失敗', ReturnCode.ServerError, 500);
+    }
+  }
+}

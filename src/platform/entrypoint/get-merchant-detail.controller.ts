@@ -1,0 +1,61 @@
+import { Controller, Get, Headers, Query, Req, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags, ApiProperty } from '@nestjs/swagger';
+import { IsNotEmpty, IsUUID } from 'class-validator';
+import { randomUUID } from 'crypto';
+import { Request } from 'express';
+
+import { DomainQuery } from '../../common/application/domain-enum';
+import { ReturnCode } from '../../common/application/return-code';
+import { oops } from '../../common/application/exception';
+import { JwtAuthGuard } from '../../common/entrypoint/jwt-auth.guard';
+
+import { GetMerchantDetailQuery, GetMerchantDetailQueryDto } from '../application/get-merchant-detail.query';
+
+class GetMerchantDetailQueryPayload {
+  @ApiProperty({ name: 'id', example: 'merchant-uuid' })
+  @IsUUID()
+  @IsNotEmpty()
+  id: string;
+}
+
+@ApiTags('merchant')
+@Controller()
+export class GetMerchantDetailController {
+  constructor(private readonly query: GetMerchantDetailQuery) {}
+
+  @ApiOperation({ summary: 'Get merchant detail' })
+  @ApiBearerAuth()
+  @ApiHeader({ name: 'x-request-id', required: false })
+  @ApiHeader({ name: 'x-timestamp', required: false })
+  @ApiResponse({ status: 200, description: 'Merchant detail fetched successfully' })
+  @ApiResponse({ status: 404, description: 'Merchant not found' })
+  @Get('v1/merchant/detail')
+  @UseGuards(JwtAuthGuard)
+  async execute(
+    @Headers('x-request-id') requestId: string,
+    @Headers('x-timestamp') timestamp: string,
+    @Req() request: Request & { userId?: string },
+    @Query() query: GetMerchantDetailQueryPayload,
+  ) {
+    const tokenUserId = request.userId;
+    if (!tokenUserId) {
+      throw oops('Unauthorized', ReturnCode.ClientError, 401);
+    }
+
+    const queryDto: GetMerchantDetailQueryDto = {
+      metadata: {
+        requestId: requestId ?? randomUUID(),
+        timestamp: timestamp ?? new Date().toISOString(),
+        type: 'query',
+        name: DomainQuery.Merchant_Detail,
+      },
+      payload: {
+        userId: tokenUserId,
+        merchantId: query.id,
+      },
+    };
+
+    const result = await this.query.execute(queryDto);
+    return result;
+  }
+}

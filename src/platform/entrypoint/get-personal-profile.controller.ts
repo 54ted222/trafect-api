@@ -1,4 +1,4 @@
-import { Controller, Get, Headers, Req, UseGuards, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Controller, Get, Headers, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { randomUUID } from 'crypto';
 import { Request } from 'express';
@@ -23,7 +23,6 @@ export class GetPersonalProfileController {
   @ApiResponse({ status: 404, description: 'User not found' })
   @Get('v1/personal/profile')
   @UseGuards(JwtAuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
   async execute(
     @Headers('x-request-id') requestId: string,
     @Headers('x-timestamp') timestamp: string,

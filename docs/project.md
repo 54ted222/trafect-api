@@ -103,11 +103,11 @@ module-name
  |   └── (unit-group) # 單元測試
  |       └── (test-name).spec.ts
  ├── entrypoint # 入口層
+ |   ├── (action-name).facade.ts # 提供給其他模組使用的統一接口
  |   ├── (action-name).cronjob.ts # 排程任務
  |   ├── (action-name).consumer.ts # 事件處理器
  |   └── (action-name).controller.ts # RESTful 控制器
  ├── application # 應用層
- |   ├── (action-name).facade.ts # 提供給其他模組使用的統一接口
  |   ├── (action-name).command.ts # 變更資料的操作
  |   ├── (action-name).query.ts # 僅限讀取資料的操作
  |   └── (action-name).usecase.ts # 共用的業務邏輯
@@ -115,7 +115,6 @@ module-name
  |   ├── (model-name).event.ts # 領域事件
  |   ├── (model-name).model.ts # 聚合根資料模型
  |   ├── (action-name).action.ts # 聚合根模型的行為
- |   ├── (action-name).service.ts # 領域服務
  |   └── *.value.ts # 值物件
  └── infrastructure # 基礎設施層
      ├── entitys
@@ -123,6 +122,28 @@ module-name
 	  ├── (action-name).repository.ts # 資料庫存取庫
 	  └── (action-name).client.ts # 外部 API 客戶端
 ```
+
+1. 檔案職責
+   1. EntryPoint 層
+      - controller.ts: 負責處理 HTTP 請求，將請求轉發至應用層的相應功能。
+      - consumer.ts: 負責處理事件，將事件轉發至應用層的相應功能。
+      - cronjob.ts: 負責定時任務，調用應用層的相應功能。
+      - facade.ts: 提供給其他模組使用的統一接口，調用應用層的相應功能。
+   2. Application 層
+      - command.ts: 定義變更資料的操作，包含輸入輸出 DTO，發事件等。
+      - query.ts: 定義僅限讀取資料的操作，包含輸入輸出 DTO。
+      - usecase.ts: 實現具體的業務流程，調用領域層的服務與基礎設施層的存取庫。
+   3. Domain 層
+      - model.ts: 定義聚合根資料模型，只有包含屬性。
+      - action.ts: 定義聚合根模型的行為，包含方法。
+      - value.ts: 定義值物件，包含不可變的屬性與行為。
+   4. Infrastructure 層
+      - repository.ts: 實現資料庫存取庫，負責與資料庫交互。
+      - client.ts: 實現外部 API 客戶端，負責與第三方服務交互。
+      - entity.ts: 定義 ORM 實體，對應資料庫表結構。
+   5. Tests 層
+      - mock.ts: 包含模擬物件，用於測試。
+      - spec.ts: 包含單元測試與整合測試程式碼。
 
 ## 技術規範
 
@@ -202,6 +223,51 @@ export enum DomainEvent {
 export enum ReturnCode {
   Server_InternalError = 'server.internal_error',
 }
+```
+
+## 列表查詢
+
+- 所有列表查詢 API 至少都必須支援分頁
+- 如果有支援分頁搜尋、篩選、排序功能，請使用以下定義
+- 請求參數透過 query string 傳遞，使用 dot 格式，例如：`filter.status=active&sort[0].field=createdAt&sort[0].order=desc`
+
+```typescript
+//請求參數
+export type ISearchable<TFilter = {}> = {
+  pagination?: { page: number; size?: number }; //size default 20, max 100
+  search?: { keyword: string }; // full-text search keyword
+  filter?: Record<string, any> & TFilter;
+  sort?: Array<{ field: string; order: 'asc' | 'desc' }>;
+};
+
+//回應內容
+export type IListable<TItem = any> = ISearchable & {
+  items: TItem[];
+  pagination?: { total: number };
+};
+
+//範例
+import qs from 'qs';
+
+const obj = {
+  pagination: { page: 1, size: 20 },
+  search: { keyword: 'example' },
+  filter: { status: 'active', category: 'general' },
+  sort: [
+    { field: 'createdAt', order: 'desc' },
+    { field: 'name', order: 'asc' },
+  ],
+};
+const query = qs.stringify(obj, {
+  allowDots: true, // ✅ 使用 filter.status 風格
+  indices: true, // ✅ sort[0].field
+  encode: true, // （選擇性）避免 URL encode，方便閱讀
+});
+
+const parsedObj = qs.parse(query, {
+  allowDots: true, // ✅ 使用 filter.status 風格
+  indices: true, // ✅ sort[0].field
+});
 ```
 
 ## 測試規範

@@ -1,4 +1,4 @@
-import { Body, Controller, Headers, Patch, Req, UseGuards, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Headers, Patch, Req, UseGuards } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -59,7 +59,6 @@ export class UpdatePersonalProfileController {
   @ApiResponse({ status: 404, description: 'User not found' })
   @Patch('v1/personal/profile')
   @UseGuards(JwtAuthGuard)
-  @UsePipes(new ValidationPipe({ transform: true }))
   async execute(
     @Headers('x-request-id') requestId: string,
     @Headers('x-timestamp') timestamp: string,

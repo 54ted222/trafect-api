@@ -3,7 +3,8 @@ import { ReturnCode } from './return-code';
 export class Exception extends Error {
   code: string;
   httpStatus?: number;
-  debugData?: any;
+  debug?: any;
+  payload?: any;
 
   constructor(opt: { message: string; code: string; httpStatus?: number }) {
     super(opt.message);
@@ -11,8 +12,18 @@ export class Exception extends Error {
     this.httpStatus = opt.httpStatus ?? 500;
   }
 
-  debug(data: object): this {
-    this.debugData = data;
+  withDebug(data: object): this {
+    this.debug = data;
+    return this;
+  }
+
+  withCause(err: any): this {
+    (this as any).cause = err;
+    return this;
+  }
+
+  withPayload(payload: any): this {
+    this.payload = payload;
     return this;
   }
 }

@@ -27,8 +27,8 @@
 {
   "id": "",
   "ownerId": "", // reference to User.id
-  // 商戶成員：獨立 table 儲存關聯，要做 foreign key 約束
-  "members": [
+  // 商戶夥伴：獨立 table 儲存關聯，要做 foreign key 約束
+  "partners": [
     {
       "userId": "", // reference to User.id
       "roles": ["owner", "staff"] // owner | staff
@@ -49,7 +49,7 @@
   },
 
   // 狀態
-  "status": "active" // 正常 active | 停權 banned | 刪除 deleted
+  "status": "active" // 正常 active | 停用 inactive | 停權 banned | 刪除 deleted
 }
 ```
 
@@ -61,18 +61,18 @@ api GET /v1/merchant/list
 api POST /v1/merchant/create
 使用者可以建立商戶，並成為該商戶的擁有者，需填寫 name 及 info 欄位
 api DELETE /v1/merchant/delete?id={merchantId}
-擁有者可以移除自己的商戶，商戶狀態改為 deleted，並移除所有成員關聯
+擁有者可以移除自己的商戶，商戶狀態改為 deleted，並移除所有夥伴關聯
 
 api GET /v1/merchant/detail?id={merchantId}
 擁有者可以查看特定商戶的詳細資訊，只有擁有者可以查看 info 欄位
 api PUT /v1/merchant/detail
 擁有者可以更新特定商戶的資訊 (name, description)
 
-api POST /v1/merchant/member/add
-擁有者可以加入Member至Merchant，只能指定其角色為 staff
-api DELETE /v1/merchant/member/remove?id={merchantId}&userId={userId}
-擁有者可以從自己的Merchant移除Member，不可以移除擁有者
-api POST /v1/merchant/member/leave
+api POST /v1/merchant/partner/add
+擁有者可以加入Partner至Merchant，只能指定其角色為 staff
+api DELETE /v1/merchant/partner/remove?id={merchantId}&userId={userId}
+擁有者可以從自己的Merchant移除Partner，不可以移除擁有者
+api POST /v1/merchant/partner/leave
 staff 可以自己離開商戶，擁有者不可以離開商戶
 
 ## 申請單 Application

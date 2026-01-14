@@ -1,4 +1,4 @@
-import { ArgumentsHost, ExceptionFilter, HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { ArgumentsHost, ExceptionFilter, HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { Request } from 'express';
 import { BaseType } from '../application/base-type';
@@ -35,9 +35,26 @@ export class HttpCommonExceptionFilter implements ExceptionFilter {
         ...this.debug(exception, ctx),
       };
 
+      // 5xx then log
+      if (this.getHttpStatus(exception) >= 500) {
+        Logger.error(
+          'Unhandled exception caught by HttpCommonExceptionFilter:',
+          (exception as any)?.stack ?? exception,
+        );
+      } else if (this.configService.get<string>('NODE_ENV') !== 'production') {
+        if (exception instanceof Error) {
+          Logger.warn(
+            exception.name +
+              ' ' +
+              exception.stack +
+              (exception.cause ? `\nCaused by: ${JSON.stringify(exception.cause)}` : ''),
+            'HttpCommonExceptionFilter',
+          );
+        }
+      }
       httpAdapter.reply(ctx.getResponse(), responseBody, this.getHttpStatus(exception));
     } catch (err) {
-      console.error('Error in HttpCommonExceptionFilter:', err);
+      Logger.error('Error in HttpCommonExceptionFilter:', err);
       const { httpAdapter } = this.httpAdapterHost;
       const ctx = host.switchToHttp();
       const responseBody: BaseType = {
@@ -63,12 +80,6 @@ export class HttpCommonExceptionFilter implements ExceptionFilter {
 
     return {
       debug: {
-        url: request.url,
-        method: request.method,
-        headers: request.headers,
-        body: request.body,
-        params: request.params,
-        query: request.query,
         error:
           exception instanceof Error
             ? {
@@ -77,7 +88,13 @@ export class HttpCommonExceptionFilter implements ExceptionFilter {
                 stack: exception.stack,
               }
             : exception,
-        debugData: exception instanceof Exception ? exception.debugData : undefined,
+        debugData: exception instanceof Exception ? exception.debug : undefined,
+        url: request.url,
+        method: request.method,
+        headers: request.headers,
+        body: request.body,
+        params: request.params,
+        query: request.query,
       },
     };
   }

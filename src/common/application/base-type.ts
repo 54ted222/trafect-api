@@ -28,9 +28,9 @@ type IBaseMetadataType =
       systemMessage?: string; // debug use only
     };
 
-export type ISearchable<TFilter = {}> = {
+export type ISearchable<TFilter = object> = {
   pagination?: {
-    page: number;
+    page?: number;
     size?: number;
   };
   filter?: Record<string, any> & TFilter;

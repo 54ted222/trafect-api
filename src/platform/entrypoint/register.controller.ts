@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Headers, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Post, Headers } from '@nestjs/common';
 import { IsEmail, IsNotEmpty, IsOptional, IsString, MinLength } from 'class-validator';
 import {
   ApiBody,
@@ -59,7 +59,6 @@ export class RegisterController {
   @ApiResponse({ status: 201, description: 'User registered successfully' })
   @ApiResponse({ status: 400, description: 'Validation failed' })
   @Post('v1/users/register') //  完整的 endpoint path
-  @UsePipes(new ValidationPipe({ transform: true })) // 使用 ValidationPipe 進行驗證和轉換
   async execute(
     @Headers('x-request-id') requestId: string, //  從 header 獲取 requestId
     @Headers('x-timestamp') timestamp: string, //  從 header 獲取 timestamp

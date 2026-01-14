@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Headers, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Post, Headers } from '@nestjs/common';
 import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
 import { ApiBody, ApiHeader, ApiOperation, ApiResponse, ApiTags, ApiProperty } from '@nestjs/swagger';
 import { randomUUID } from 'crypto';
@@ -32,7 +32,6 @@ export class LoginController {
   @ApiResponse({ status: 200, description: 'Login successfully' })
   @ApiResponse({ status: 400, description: 'Validation failed' })
   @Post('v1/auth/login')
-  @UsePipes(new ValidationPipe({ transform: true }))
   async execute(
     @Headers('x-request-id') requestId: string,
     @Headers('x-timestamp') timestamp: string,
