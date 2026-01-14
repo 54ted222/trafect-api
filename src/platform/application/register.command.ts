@@ -27,7 +27,7 @@ export type RegisterCommandPayload = {
 export class RegisterCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
+    createdAt: Date;
     type: 'command';
     name: DomainCommand.User_Register;
   };
@@ -44,7 +44,7 @@ export type UserRegisteredEventPayload = {
 export class UserRegisteredEventDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
+
     type: 'event';
     name: DomainEvent.User_Registered;
     uuid: string;
@@ -69,7 +69,7 @@ export type RegisterResultPayload = {
 export class RegisterResultDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
+    createdAt: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -121,7 +121,6 @@ export class RegisterUserCommand implements IBaseUseCase {
         const event: UserRegisteredEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
-            timestamp: createdAt,
             type: 'event',
             name: DomainEvent.User_Registered,
             uuid: randomUUID(),
@@ -149,7 +148,7 @@ export class RegisterUserCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          timestamp: new Date(),
+          createdAt: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

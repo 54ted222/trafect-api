@@ -24,7 +24,7 @@ export type RemoveMerchantPartnerCommandPayload = {
 export class RemoveMerchantPartnerCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
+    createdAt: Date;
     type: 'command';
     name: DomainCommand.Merchant_RemovePartner;
   };
@@ -39,7 +39,7 @@ export type MerchantPartnerRemovedEventPayload = {
 export class MerchantPartnerRemovedEventDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
+    createdAt: Date;
     type: 'event';
     name: DomainEvent.Merchant_PartnerRemoved;
     uuid: string;
@@ -49,7 +49,6 @@ export class MerchantPartnerRemovedEventDto implements BaseType {
     version: number;
     correlationId?: string;
     causationId?: string;
-    createdAt: Date;
   };
   payload: MerchantPartnerRemovedEventPayload;
 }
@@ -62,7 +61,7 @@ export type RemoveMerchantPartnerResultPayload = {
 export class RemoveMerchantPartnerResultDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
+    createdAt: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -123,7 +122,6 @@ export class RemoveMerchantPartnerCommand implements IBaseUseCase {
         const event: MerchantPartnerRemovedEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
-            timestamp: createdAt,
             type: 'event',
             name: DomainEvent.Merchant_PartnerRemoved,
             uuid: randomUUID(),
@@ -150,7 +148,7 @@ export class RemoveMerchantPartnerCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          timestamp: new Date(),
+          createdAt: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

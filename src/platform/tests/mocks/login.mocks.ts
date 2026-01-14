@@ -10,7 +10,7 @@ import { EntityManager } from 'typeorm';
 export const makeLoginCommand = (overrides?: Partial<LoginCommandDto>): LoginCommandDto => ({
   metadata: {
     requestId: 'request-id',
-    timestamp: new Date('2024-01-01T00:00:00.000Z'),
+    createdAt: new Date('2024-01-01T00:00:00.000Z'),
     type: 'command',
     name: DomainCommand.User_Login,
   },

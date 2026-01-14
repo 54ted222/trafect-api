@@ -55,23 +55,23 @@ export class RegisterController {
 
   @ApiOperation({ summary: 'Register a new user' })
   @ApiHeader({ name: 'x-request-id', required: false })
-  @ApiHeader({ name: 'x-timestamp', required: false })
+  @ApiHeader({ name: 'x-create-at', required: false })
   @ApiBody({ type: RegisterRequestPayload })
   @ApiResponse({ status: 201, description: 'User registered successfully' })
   @ApiResponse({ status: 400, description: 'Validation failed' })
   @Post('v1/users/register') //  完整的 endpoint path
   async execute(
     @Headers('x-request-id') requestId: string, //  從 header 獲取 requestId
-    @Headers('x-timestamp') timestamp: string, //  從 header 獲取 timestamp
+    @Headers('x-create-at') createdAt: string, //  從 header 獲取 timestamp
     @Body() body: RegisterRequestPayload,
   ) {
-    const requestTimestamp = timestamp ? dayjs(timestamp).toDate() : new Date();
+    const requestTimestamp = createdAt ? dayjs(createdAt).toDate() : new Date();
 
     // 建立 command
     const commandDto: RegisterCommandDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
-        timestamp: requestTimestamp,
+        createdAt: requestTimestamp,
         type: 'command',
         name: DomainCommand.User_Register,
       },

@@ -8,7 +8,7 @@ import { DomainEvent } from '../../common/application/domain-enum';
 export type CreatePlatformEventStoreInput = {
   metadata: {
     requestId: string;
-    timestamp: Date;
+    createdAt: Date;
     type: 'event';
     name: DomainEvent;
     uuid: string;
@@ -18,7 +18,6 @@ export type CreatePlatformEventStoreInput = {
     version: number;
     correlationId?: string;
     causationId?: string;
-    createdAt: Date;
   };
   payload: unknown;
 };
@@ -54,9 +53,9 @@ export class CreatePlatformEventStoreRepo {
       idempotencyKey: idempotencyKey ?? null,
       correlationId: correlationId ?? null,
       causationId: causationId ?? null,
+      createdAt,
       metadata,
       payload: input.payload,
-      createdAt,
     });
 
     await repo.save(entity);

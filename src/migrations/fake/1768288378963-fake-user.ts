@@ -52,7 +52,7 @@ export class FakeUser1768288378963 implements MigrationInterface {
         causationId: faker.helpers.arrayElement([faker.string.uuid(), null]),
         metadata: {
           requestId,
-          timestamp: timestamp.toISOString(),
+          createdAt: timestamp.toISOString(),
           type: 'event',
         },
         payload: {

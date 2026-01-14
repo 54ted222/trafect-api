@@ -37,7 +37,7 @@ export class AddMerchantPartnerController {
   @ApiOperation({ summary: 'Add merchant partner' })
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-request-id', required: false })
-  @ApiHeader({ name: 'x-timestamp', required: false })
+  @ApiHeader({ name: 'x-create-at', required: false })
   @ApiBody({ type: AddMerchantPartnerPayload })
   @ApiResponse({ status: 200, description: 'Merchant partner added successfully' })
   @ApiResponse({ status: 400, description: 'Validation failed' })
@@ -45,11 +45,11 @@ export class AddMerchantPartnerController {
   @UseGuards(JwtAuthGuard)
   async execute(
     @Headers('x-request-id') requestId: string,
-    @Headers('x-timestamp') timestamp: string,
+    @Headers('x-create-at') createdAt: string,
     @Req() request: Request & { userId?: number },
     @Body() body: AddMerchantPartnerPayload,
   ) {
-    const requestTimestamp = timestamp ? dayjs(timestamp).toDate() : new Date();
+    const requestTimestamp = createdAt ? dayjs(createdAt).toDate() : new Date();
     const tokenUserId = request.userId;
     if (!tokenUserId) {
       throw oops('Unauthorized', ReturnCode.ClientError, 401);
@@ -58,7 +58,7 @@ export class AddMerchantPartnerController {
     const commandDto: AddMerchantPartnerCommandDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
-        timestamp: requestTimestamp,
+        createdAt: requestTimestamp,
         type: 'command',
         name: DomainCommand.Merchant_AddPartner,
       },

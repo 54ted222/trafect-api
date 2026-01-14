@@ -24,7 +24,7 @@ export type AddMerchantPartnerCommandPayload = {
 export class AddMerchantPartnerCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
+    createdAt: Date;
     type: 'command';
     name: DomainCommand.Merchant_AddPartner;
   };
@@ -40,7 +40,7 @@ export type MerchantPartnerAddedEventPayload = {
 export class MerchantPartnerAddedEventDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
+    createdAt: Date;
     type: 'event';
     name: DomainEvent.Merchant_PartnerAdded;
     uuid: string;
@@ -50,7 +50,6 @@ export class MerchantPartnerAddedEventDto implements BaseType {
     version: number;
     correlationId?: string;
     causationId?: string;
-    createdAt: Date;
   };
   payload: MerchantPartnerAddedEventPayload;
 }
@@ -64,7 +63,7 @@ export type AddMerchantPartnerResultPayload = {
 export class AddMerchantPartnerResultDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
+    createdAt: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -119,7 +118,6 @@ export class AddMerchantPartnerCommand implements IBaseUseCase {
         const event: MerchantPartnerAddedEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
-            timestamp: createdAt,
             type: 'event',
             name: DomainEvent.Merchant_PartnerAdded,
             uuid: randomUUID(),
@@ -147,7 +145,7 @@ export class AddMerchantPartnerCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          timestamp: new Date(),
+          createdAt: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

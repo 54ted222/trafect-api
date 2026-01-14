@@ -53,7 +53,7 @@ export class UpdatePersonalProfileController {
   @ApiOperation({ summary: 'Update personal profile by userId' })
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-request-id', required: false })
-  @ApiHeader({ name: 'x-timestamp', required: false })
+  @ApiHeader({ name: 'x-create-at', required: false })
   @ApiBody({ type: UpdatePersonalProfilePayload })
   @ApiResponse({ status: 200, description: 'Personal profile updated successfully' })
   @ApiResponse({ status: 400, description: 'Validation failed' })
@@ -62,11 +62,11 @@ export class UpdatePersonalProfileController {
   @UseGuards(JwtAuthGuard)
   async execute(
     @Headers('x-request-id') requestId: string,
-    @Headers('x-timestamp') timestamp: string,
+    @Headers('x-create-at') createdAt: string,
     @Req() request: Request & { userId?: number },
     @Body() body: UpdatePersonalProfilePayload,
   ) {
-    const requestTimestamp = timestamp ? dayjs(timestamp).toDate() : new Date();
+    const requestTimestamp = createdAt ? dayjs(createdAt).toDate() : new Date();
     const tokenUserId = request.userId;
     if (!tokenUserId) {
       throw oops('Unauthorized', ReturnCode.ClientError, 401);
@@ -75,7 +75,7 @@ export class UpdatePersonalProfileController {
     const commandDto: UpdatePersonalProfileCommandDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
-        timestamp: requestTimestamp,
+        createdAt: requestTimestamp,
         type: 'command',
         name: DomainCommand.User_UpdateProfile,
       },

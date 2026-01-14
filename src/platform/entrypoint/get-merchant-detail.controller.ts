@@ -30,18 +30,18 @@ export class GetMerchantDetailController {
   @ApiOperation({ summary: 'Get merchant detail' })
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-request-id', required: false })
-  @ApiHeader({ name: 'x-timestamp', required: false })
+  @ApiHeader({ name: 'x-create-at', required: false })
   @ApiResponse({ status: 200, description: 'Merchant detail fetched successfully' })
   @ApiResponse({ status: 404, description: 'Merchant not found' })
   @Get('v1/merchant/detail')
   @UseGuards(JwtAuthGuard)
   async execute(
     @Headers('x-request-id') requestId: string,
-    @Headers('x-timestamp') timestamp: string,
+    @Headers('x-create-at') createdAt: string,
     @Req() request: Request & { userId?: number },
     @Query() query: GetMerchantDetailQueryPayload,
   ) {
-    const requestTimestamp = timestamp ? dayjs(timestamp).toDate() : new Date();
+    const requestTimestamp = createdAt ? dayjs(createdAt).toDate() : new Date();
     const tokenUserId = request.userId;
     if (!tokenUserId) {
       throw oops('Unauthorized', ReturnCode.ClientError, 401);
@@ -50,7 +50,7 @@ export class GetMerchantDetailController {
     const queryDto: GetMerchantDetailQueryDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
-        timestamp: requestTimestamp,
+        createdAt: requestTimestamp,
         type: 'query',
         name: DomainQuery.Merchant_Detail,
       },

@@ -24,7 +24,7 @@ export type CreateMerchantCommandPayload = {
 export class CreateMerchantCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
+    createdAt: Date;
     type: 'command';
     name: DomainCommand.Merchant_Create;
   };
@@ -41,7 +41,6 @@ export type MerchantCreatedEventPayload = {
 export class MerchantCreatedEventDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
     type: 'event';
     name: DomainEvent.Merchant_Created;
     uuid: string;
@@ -66,7 +65,7 @@ export type CreateMerchantResultPayload = {
 export class CreateMerchantResultDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
+    createdAt: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -115,7 +114,7 @@ export class CreateMerchantCommand implements IBaseUseCase {
         const event: MerchantCreatedEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
-            timestamp: createdAt,
+
             type: 'event',
             name: DomainEvent.Merchant_Created,
             uuid: randomUUID(),
@@ -144,7 +143,7 @@ export class CreateMerchantCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          timestamp: new Date(),
+          createdAt: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

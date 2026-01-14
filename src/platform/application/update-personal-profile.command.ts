@@ -25,7 +25,7 @@ export type UpdatePersonalProfileCommandPayload = {
 export class UpdatePersonalProfileCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
+    createdAt: Date;
     type: 'command';
     name: DomainCommand.User_UpdateProfile;
   };
@@ -47,7 +47,6 @@ export type UserProfileUpdatedEventPayload = {
 export class UserProfileUpdatedEventDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
     type: 'event';
     name: DomainEvent.User_ProfileUpdated;
     uuid: string;
@@ -77,7 +76,7 @@ export type UpdatePersonalProfileResultPayload = {
 export class UpdatePersonalProfileResultDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
+    createdAt: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -127,7 +126,6 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
         const event: UserProfileUpdatedEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
-            timestamp: createdAt,
             type: 'event',
             name: DomainEvent.User_ProfileUpdated,
             uuid: randomUUID(),
@@ -156,7 +154,7 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          timestamp: new Date(),
+          createdAt: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

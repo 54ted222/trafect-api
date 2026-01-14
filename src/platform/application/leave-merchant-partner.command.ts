@@ -23,7 +23,7 @@ export type LeaveMerchantPartnerCommandPayload = {
 export class LeaveMerchantPartnerCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
+    createdAt: Date;
     type: 'command';
     name: DomainCommand.Merchant_LeavePartner;
   };
@@ -38,7 +38,7 @@ export type MerchantPartnerLeftEventPayload = {
 export class MerchantPartnerLeftEventDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
+    createdAt: Date;
     type: 'event';
     name: DomainEvent.Merchant_PartnerLeft;
     uuid: string;
@@ -48,7 +48,6 @@ export class MerchantPartnerLeftEventDto implements BaseType {
     version: number;
     correlationId?: string;
     causationId?: string;
-    createdAt: Date;
   };
   payload: MerchantPartnerLeftEventPayload;
 }
@@ -61,7 +60,7 @@ export type LeaveMerchantPartnerResultPayload = {
 export class LeaveMerchantPartnerResultDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
+    createdAt: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -120,7 +119,6 @@ export class LeaveMerchantPartnerCommand implements IBaseUseCase {
         const event: MerchantPartnerLeftEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
-            timestamp: createdAt,
             type: 'event',
             name: DomainEvent.Merchant_PartnerLeft,
             uuid: randomUUID(),
@@ -147,7 +145,7 @@ export class LeaveMerchantPartnerCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          timestamp: new Date(),
+          createdAt: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

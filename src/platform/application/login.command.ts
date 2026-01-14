@@ -25,7 +25,7 @@ export type LoginCommandPayload = {
 export class LoginCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
+    createdAt: Date;
     type: 'command';
     name: DomainCommand.User_Login;
   };
@@ -49,7 +49,6 @@ export type UserLoggedInEventPayload = {
 export class UserLoggedInEventDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
     type: 'event';
     name: DomainEvent.User_LoggedIn;
     uuid: string;
@@ -68,7 +67,7 @@ export class UserLoggedInEventDto implements BaseType {
 export class LoginResultDto implements BaseType {
   metadata: {
     requestId: string;
-    timestamp: Date;
+    createdAt: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -122,7 +121,6 @@ export class LoginUserCommand implements IBaseUseCase {
         const event: UserLoggedInEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
-            timestamp: createdAt,
             type: 'event',
             name: DomainEvent.User_LoggedIn,
             uuid: randomUUID(),
@@ -148,7 +146,7 @@ export class LoginUserCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          timestamp: new Date(),
+          createdAt: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,
