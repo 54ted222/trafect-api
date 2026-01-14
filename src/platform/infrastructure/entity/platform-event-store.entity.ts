@@ -6,8 +6,8 @@ import { DomainEvent } from '../../../common/application/domain-enum';
 @Index('idx_PlatformEventStore_eventTimestamp', ['eventTimestamp'])
 @Index('idx_PlatformEventStore_createdAt', ['createdAt'])
 export class PlatformEventStoreEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @PrimaryGeneratedColumn('increment')
+  id: number;
 
   @Column({ name: 'requestId' })
   requestId: string;

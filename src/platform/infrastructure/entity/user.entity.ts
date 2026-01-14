@@ -32,7 +32,7 @@ export class UserEntity {
   @Column({ type: 'text', default: UserStatus.Active })
   status: UserStatus;
 
-  @VersionColumn({ name: 'version', type: 'int' })
+  @VersionColumn({ name: 'version', type: 'bigint' })
   version: number;
 
   @CreateDateColumn({ name: 'createdAt' })

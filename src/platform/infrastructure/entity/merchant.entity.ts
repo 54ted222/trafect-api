@@ -18,7 +18,7 @@ export class MerchantEntity {
   @PrimaryGeneratedColumn('increment')
   id: number;
 
-  @Column({ name: 'ownerId', type: 'int' })
+  @Column({ name: 'ownerId', type: 'bigint' })
   ownerId: number;
 
   @Column({ type: 'text' })
@@ -33,7 +33,7 @@ export class MerchantEntity {
   @Column({ type: 'varchar', default: MerchantStatus.Active })
   status: MerchantStatus;
 
-  @VersionColumn({ name: 'version', type: 'int' })
+  @VersionColumn({ name: 'version', type: 'bigint' })
   version: number;
 
   @CreateDateColumn({ name: 'createdAt' })

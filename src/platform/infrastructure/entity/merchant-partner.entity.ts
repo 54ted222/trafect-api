@@ -10,10 +10,10 @@ export class MerchantPartnerEntity {
   @PrimaryGeneratedColumn('increment')
   id: number;
 
-  @Column({ name: 'merchantId', type: 'int' })
+  @Column({ name: 'merchantId', type: 'bigint' })
   merchantId: number;
 
-  @Column({ name: 'userId', type: 'int' })
+  @Column({ name: 'userId', type: 'bigint' })
   userId: number;
 
   @Column({ type: 'jsonb' })

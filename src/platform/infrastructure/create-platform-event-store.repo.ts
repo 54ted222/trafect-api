@@ -27,7 +27,6 @@ export class CreatePlatformEventStoreRepo {
     const repo = manager ? manager.getRepository(PlatformEventStoreEntity) : this.platformEventStoreRepo;
 
     const entity = repo.create({
-      id: input.metadata.eventId,
       requestId: input.metadata.requestId,
       eventName: input.metadata.name,
       eventTimestamp: new Date(input.metadata.timestamp),
