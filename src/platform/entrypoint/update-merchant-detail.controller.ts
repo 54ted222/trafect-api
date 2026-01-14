@@ -52,7 +52,7 @@ export class UpdateMerchantDetailController {
   @ApiOperation({ summary: 'Update merchant detail' })
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-request-id', required: false })
-  @ApiHeader({ name: 'x-create-at', required: false })
+  @ApiHeader({ name: 'x-occurred-at', required: false })
   @ApiBody({ type: UpdateMerchantDetailPayload })
   @ApiResponse({ status: 200, description: 'Merchant detail updated successfully' })
   @ApiResponse({ status: 400, description: 'Validation failed' })
@@ -60,11 +60,11 @@ export class UpdateMerchantDetailController {
   @UseGuards(JwtAuthGuard)
   async execute(
     @Headers('x-request-id') requestId: string,
-    @Headers('x-create-at') createdAt: string,
+    @Headers('x-occurred-at') occurredAt: string,
     @Req() request: Request & { userId?: number },
     @Body() body: UpdateMerchantDetailPayload,
   ) {
-    const requestTimestamp = createdAt ? dayjs(createdAt).toDate() : new Date();
+    const requestTimestamp = occurredAt ? dayjs(occurredAt).toDate() : new Date();
     const tokenUserId = request.userId;
     if (!tokenUserId) {
       throw oops('Unauthorized', ReturnCode.ClientError, 401);
@@ -73,7 +73,7 @@ export class UpdateMerchantDetailController {
     const commandDto: UpdateMerchantDetailCommandDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
-        createdAt: requestTimestamp,
+        occurredAt: requestTimestamp,
         type: 'command',
         name: DomainCommand.Merchant_UpdateDetail,
       },

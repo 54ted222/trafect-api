@@ -204,7 +204,7 @@ export class BaseType {
 
 type IBaseMetadata = {
   requestId: string;
-  createdAt: string;
+  occurredAt: string;
 } & IBaseMetadataType;
 
 type IBaseMetadataType =

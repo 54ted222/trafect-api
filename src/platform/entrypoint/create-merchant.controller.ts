@@ -90,7 +90,7 @@ export class CreateMerchantController {
   @ApiOperation({ summary: 'Create merchant' })
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-request-id', required: false })
-  @ApiHeader({ name: 'x-create-at', required: false })
+  @ApiHeader({ name: 'x-occurred-at', required: false })
   @ApiBody({ type: CreateMerchantPayload })
   @ApiResponse({ status: 200, description: 'Merchant created successfully' })
   @ApiResponse({ status: 400, description: 'Validation failed' })
@@ -98,11 +98,11 @@ export class CreateMerchantController {
   @UseGuards(JwtAuthGuard)
   async execute(
     @Headers('x-request-id') requestId: string,
-    @Headers('x-create-at') createdAt: string,
+    @Headers('x-occurred-at') occurredAt: string,
     @Req() request: Request & { userId?: number },
     @Body() body: CreateMerchantPayload,
   ) {
-    const requestTimestamp = createdAt ? dayjs(createdAt).toDate() : new Date();
+    const requestTimestamp = occurredAt ? dayjs(occurredAt).toDate() : new Date();
 
     const tokenUserId = request.userId;
     if (!tokenUserId) {
@@ -112,7 +112,7 @@ export class CreateMerchantController {
     const commandDto: CreateMerchantCommandDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
-        createdAt: requestTimestamp,
+        occurredAt: requestTimestamp,
         type: 'command',
         name: DomainCommand.Merchant_Create,
       },

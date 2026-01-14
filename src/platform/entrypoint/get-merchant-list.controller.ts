@@ -74,7 +74,7 @@ export class GetMerchantListController {
   @ApiOperation({ summary: 'Get merchant list by user' })
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-request-id', required: false })
-  @ApiHeader({ name: 'x-create-at', required: false })
+  @ApiHeader({ name: 'x-occurred-at', required: false })
   @ApiQuery({ name: 'pagination.page', required: false, example: 1 })
   @ApiQuery({ name: 'pagination.size', required: false, example: 20 })
   @ApiQuery({ name: 'filter.status', required: false, enum: MerchantStatus })
@@ -86,18 +86,18 @@ export class GetMerchantListController {
   @UseGuards(JwtAuthGuard)
   async execute(
     @Headers('x-request-id') requestId: string,
-    @Headers('x-create-at') createdAt: string,
+    @Headers('x-occurred-at') occurredAt: string,
     @Req() request: Request & { userId?: number },
     @SearchableQuery(GetMerchantListQueryParamsDto) searchable?: GetMerchantListQueryParamsDto,
   ) {
-    const requestTimestamp = createdAt ? dayjs(createdAt).toDate() : new Date();
+    const requestTimestamp = occurredAt ? dayjs(occurredAt).toDate() : new Date();
     const tokenUserId = request.userId;
     if (!tokenUserId) throw oops('Unauthorized', ReturnCode.ClientError, 401);
 
     const queryDto: GetMerchantListQueryDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
-        createdAt: requestTimestamp,
+        occurredAt: requestTimestamp,
         type: 'query',
         name: DomainQuery.Merchant_List,
       },

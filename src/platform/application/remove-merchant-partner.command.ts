@@ -24,7 +24,7 @@ export type RemoveMerchantPartnerCommandPayload = {
 export class RemoveMerchantPartnerCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    createdAt: Date;
+    occurredAt: Date;
     type: 'command';
     name: DomainCommand.Merchant_RemovePartner;
   };
@@ -39,7 +39,7 @@ export type MerchantPartnerRemovedEventPayload = {
 export class MerchantPartnerRemovedEventDto implements BaseType {
   metadata: {
     requestId: string;
-    createdAt: Date;
+    occurredAt: Date;
     type: 'event';
     name: DomainEvent.Merchant_PartnerRemoved;
     uuid: string;
@@ -61,7 +61,7 @@ export type RemoveMerchantPartnerResultPayload = {
 export class RemoveMerchantPartnerResultDto implements BaseType {
   metadata: {
     requestId: string;
-    createdAt: Date;
+    occurredAt: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -118,7 +118,7 @@ export class RemoveMerchantPartnerCommand implements IBaseUseCase {
           throw oops('夥伴不存在', ReturnCode.MerchantPartnerNotFound, 404);
         }
 
-        const createdAt = new Date();
+        const occurredAt = new Date();
         const event: MerchantPartnerRemovedEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
@@ -129,7 +129,7 @@ export class RemoveMerchantPartnerCommand implements IBaseUseCase {
             streamId: String(merchant.id),
             version: merchant.version,
             correlationId: command.metadata.requestId,
-            createdAt,
+            occurredAt,
           },
           payload: {
             merchantId: command.payload.merchantId,
@@ -148,7 +148,7 @@ export class RemoveMerchantPartnerCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          createdAt: new Date(),
+          occurredAt: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

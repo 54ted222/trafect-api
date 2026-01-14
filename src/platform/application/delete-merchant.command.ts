@@ -23,7 +23,7 @@ export type DeleteMerchantCommandPayload = {
 export class DeleteMerchantCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    createdAt: Date;
+    occurredAt: Date;
     type: 'command';
     name: DomainCommand.Merchant_Delete;
   };
@@ -39,7 +39,7 @@ export type MerchantDeletedEventPayload = {
 export class MerchantDeletedEventDto implements BaseType {
   metadata: {
     requestId: string;
-    createdAt: Date;
+    occurredAt: Date;
     type: 'event';
     name: DomainEvent.Merchant_Deleted;
     uuid: string;
@@ -61,7 +61,7 @@ export type DeleteMerchantResultPayload = {
 export class DeleteMerchantResultDto implements BaseType {
   metadata: {
     requestId: string;
-    createdAt: Date;
+    occurredAt: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -109,7 +109,7 @@ export class DeleteMerchantCommand implements IBaseUseCase {
 
         await this.removeMerchantPartnerRepo.removeByMerchantId(command.payload.merchantId, manager);
 
-        const createdAt = new Date();
+        const occurredAt = new Date();
         const event: MerchantDeletedEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
@@ -121,7 +121,7 @@ export class DeleteMerchantCommand implements IBaseUseCase {
             streamId: String(updatedMerchant.id),
             version: updatedMerchant.version,
             correlationId: command.metadata.requestId,
-            createdAt,
+            occurredAt,
           },
           payload: {
             merchantId: updatedMerchant.id,
@@ -141,7 +141,7 @@ export class DeleteMerchantCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          createdAt: new Date(),
+          occurredAt: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

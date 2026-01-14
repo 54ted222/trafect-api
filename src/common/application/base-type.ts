@@ -12,7 +12,7 @@ export class BaseType {
 
 export type IBaseMetadata = {
   requestId: string;
-  createdAt: Date;
+  occurredAt: Date;
 } & IBaseMetadataType;
 
 type IBaseMetadataType =
@@ -29,7 +29,7 @@ type IBaseMetadataType =
       version: number;
       correlationId?: string;
       causationId?: string;
-      createdAt: Date;
+      occurredAt: Date;
     }
   | {
       type: 'result';

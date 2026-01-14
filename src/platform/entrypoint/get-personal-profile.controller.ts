@@ -19,17 +19,17 @@ export class GetPersonalProfileController {
   @ApiOperation({ summary: 'Get personal profile by userId' })
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-request-id', required: false })
-  @ApiHeader({ name: 'x-create-at', required: false })
+  @ApiHeader({ name: 'x-occurred-at', required: false })
   @ApiResponse({ status: 200, description: 'Personal profile fetched successfully' })
   @ApiResponse({ status: 404, description: 'User not found' })
   @Get('v1/personal/profile')
   @UseGuards(JwtAuthGuard)
   async execute(
     @Headers('x-request-id') requestId: string,
-    @Headers('x-create-at') createdAt: string,
+    @Headers('x-occurred-at') occurredAt: string,
     @Req() request: Request & { userId?: number },
   ) {
-    const requestTimestamp = createdAt ? dayjs(createdAt).toDate() : new Date();
+    const requestTimestamp = occurredAt ? dayjs(occurredAt).toDate() : new Date();
     const tokenUserId = request.userId;
     if (!tokenUserId) {
       throw oops('Unauthorized', ReturnCode.ClientError, 401);
@@ -38,7 +38,7 @@ export class GetPersonalProfileController {
     const queryDto: GetPersonalProfileQueryDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
-        createdAt: requestTimestamp,
+        occurredAt: requestTimestamp,
         type: 'query',
         name: DomainQuery.User_Profile,
       },

@@ -25,7 +25,7 @@ export class HttpCommonExceptionFilter implements ExceptionFilter {
       const responseBody: BaseType = {
         metadata: {
           requestId: '', // You can extract requestId from context if available
-          createdAt: dayjs().toDate(),
+          occurredAt: dayjs().toDate(),
           type: 'result',
           executionTimeMs: -1,
           code: this.getReturnCode(exception),
@@ -61,7 +61,7 @@ export class HttpCommonExceptionFilter implements ExceptionFilter {
       const responseBody: BaseType = {
         metadata: {
           requestId: '',
-          createdAt: new Date(),
+          occurredAt: new Date(),
           type: 'result',
           executionTimeMs: -1,
           code: ReturnCode.ServerError,

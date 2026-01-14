@@ -16,7 +16,7 @@ export type GetPersonalProfileQueryPayload = {
 export class GetPersonalProfileQueryDto implements BaseType {
   metadata: {
     requestId: string;
-    createdAt: Date;
+    occurredAt: Date;
     type: 'query';
     name: DomainQuery.User_Profile;
   };
@@ -40,7 +40,7 @@ export type GetPersonalProfileResultPayload = {
 export class GetPersonalProfileResultDto implements BaseType {
   metadata: {
     requestId: string;
-    createdAt: Date;
+    occurredAt: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -67,7 +67,7 @@ export class GetPersonalProfileQuery implements IBaseUseCase {
       return {
         metadata: {
           requestId: query.metadata.requestId,
-          createdAt: new Date(),
+          occurredAt: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

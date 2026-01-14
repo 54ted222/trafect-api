@@ -23,7 +23,7 @@ export type LeaveMerchantPartnerCommandPayload = {
 export class LeaveMerchantPartnerCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    createdAt: Date;
+    occurredAt: Date;
     type: 'command';
     name: DomainCommand.Merchant_LeavePartner;
   };
@@ -38,7 +38,7 @@ export type MerchantPartnerLeftEventPayload = {
 export class MerchantPartnerLeftEventDto implements BaseType {
   metadata: {
     requestId: string;
-    createdAt: Date;
+    occurredAt: Date;
     type: 'event';
     name: DomainEvent.Merchant_PartnerLeft;
     uuid: string;
@@ -60,7 +60,7 @@ export type LeaveMerchantPartnerResultPayload = {
 export class LeaveMerchantPartnerResultDto implements BaseType {
   metadata: {
     requestId: string;
-    createdAt: Date;
+    occurredAt: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -115,7 +115,7 @@ export class LeaveMerchantPartnerCommand implements IBaseUseCase {
           throw oops('夥伴不存在', ReturnCode.MerchantPartnerNotFound, 404);
         }
 
-        const createdAt = new Date();
+        const occurredAt = new Date();
         const event: MerchantPartnerLeftEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
@@ -126,7 +126,7 @@ export class LeaveMerchantPartnerCommand implements IBaseUseCase {
             streamId: String(merchant.id),
             version: merchant.version,
             correlationId: command.metadata.requestId,
-            createdAt,
+            occurredAt,
           },
           payload: {
             merchantId: command.payload.merchantId,
@@ -145,7 +145,7 @@ export class LeaveMerchantPartnerCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          createdAt: new Date(),
+          occurredAt: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

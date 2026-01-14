@@ -24,7 +24,7 @@ export type UpdateMerchantDetailCommandPayload = {
 export class UpdateMerchantDetailCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    createdAt: Date;
+    occurredAt: Date;
     type: 'command';
     name: DomainCommand.Merchant_UpdateDetail;
   };
@@ -51,7 +51,7 @@ export class MerchantDetailUpdatedEventDto implements BaseType {
     version: number;
     correlationId?: string;
     causationId?: string;
-    createdAt: Date;
+    occurredAt: Date;
   };
   payload: MerchantDetailUpdatedEventPayload;
 }
@@ -67,7 +67,7 @@ export type UpdateMerchantDetailResultPayload = {
 export class UpdateMerchantDetailResultDto implements BaseType {
   metadata: {
     requestId: string;
-    createdAt: Date;
+    occurredAt: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -118,7 +118,7 @@ export class UpdateMerchantDetailCommand implements IBaseUseCase {
           throw oops('商戶不存在', ReturnCode.MerchantNotFound, 404);
         }
 
-        const createdAt = new Date();
+        const occurredAt = new Date();
         const event: MerchantDetailUpdatedEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
@@ -130,7 +130,7 @@ export class UpdateMerchantDetailCommand implements IBaseUseCase {
             streamId: String(updatedMerchant.id),
             version: updatedMerchant.version,
             correlationId: command.metadata.requestId,
-            createdAt,
+            occurredAt,
           },
           payload: {
             merchantId: updatedMerchant.id,
@@ -152,7 +152,7 @@ export class UpdateMerchantDetailCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          createdAt: new Date(),
+          occurredAt: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

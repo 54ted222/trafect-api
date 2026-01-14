@@ -25,7 +25,7 @@ export type LoginCommandPayload = {
 export class LoginCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    createdAt: Date;
+    occurredAt: Date;
     type: 'command';
     name: DomainCommand.User_Login;
   };
@@ -58,7 +58,7 @@ export class UserLoggedInEventDto implements BaseType {
     version: number;
     correlationId?: string;
     causationId?: string;
-    createdAt: Date;
+    occurredAt: Date;
   };
   payload: UserLoggedInEventPayload;
 }
@@ -67,7 +67,7 @@ export class UserLoggedInEventDto implements BaseType {
 export class LoginResultDto implements BaseType {
   metadata: {
     requestId: string;
-    createdAt: Date;
+    occurredAt: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -117,7 +117,7 @@ export class LoginUserCommand implements IBaseUseCase {
       );
 
       const event = await this.unitOfWork.execute(async (manager: EntityManager) => {
-        const createdAt = new Date();
+        const occurredAt = new Date();
         const event: UserLoggedInEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
@@ -128,7 +128,7 @@ export class LoginUserCommand implements IBaseUseCase {
             streamId: String(user.id),
             version: user.version,
             correlationId: command.metadata.requestId,
-            createdAt,
+            occurredAt,
           },
           payload: {
             userId: user.id,
@@ -146,7 +146,7 @@ export class LoginUserCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          createdAt: new Date(),
+          occurredAt: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

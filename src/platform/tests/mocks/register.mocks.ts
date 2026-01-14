@@ -11,7 +11,7 @@ import { IEventPublisher } from '../../../common/application/event-publisher';
 export const makeRegisterCommand = (overrides?: Partial<RegisterCommandDto>): RegisterCommandDto => ({
   metadata: {
     requestId: 'request-id',
-    createdAt: new Date('2024-01-01T00:00:00.000Z'),
+    occurredAt: new Date('2024-01-01T00:00:00.000Z'),
     type: 'command',
     name: DomainCommand.User_Register,
   },

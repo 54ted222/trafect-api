@@ -24,7 +24,7 @@ export type CreateMerchantCommandPayload = {
 export class CreateMerchantCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    createdAt: Date;
+    occurredAt: Date;
     type: 'command';
     name: DomainCommand.Merchant_Create;
   };
@@ -50,7 +50,7 @@ export class MerchantCreatedEventDto implements BaseType {
     version: number;
     correlationId?: string;
     causationId?: string;
-    createdAt: Date;
+    occurredAt: Date;
   };
   payload: MerchantCreatedEventPayload;
 }
@@ -65,7 +65,7 @@ export type CreateMerchantResultPayload = {
 export class CreateMerchantResultDto implements BaseType {
   metadata: {
     requestId: string;
-    createdAt: Date;
+    occurredAt: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -110,7 +110,7 @@ export class CreateMerchantCommand implements IBaseUseCase {
           manager,
         );
 
-        const createdAt = new Date();
+        const occurredAt = new Date();
         const event: MerchantCreatedEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
@@ -122,7 +122,7 @@ export class CreateMerchantCommand implements IBaseUseCase {
             streamId: String(merchant.id),
             version: merchant.version,
             correlationId: command.metadata.requestId,
-            createdAt,
+            occurredAt,
           },
           payload: {
             merchantId: merchant.id,
@@ -143,7 +143,7 @@ export class CreateMerchantCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          createdAt: new Date(),
+          occurredAt: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

@@ -33,18 +33,18 @@ export class LeaveMerchantPartnerController {
   @ApiOperation({ summary: 'Leave merchant partner' })
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-request-id', required: false })
-  @ApiHeader({ name: 'x-create-at', required: false })
+  @ApiHeader({ name: 'x-occurred-at', required: false })
   @ApiBody({ type: LeaveMerchantPartnerPayload })
   @ApiResponse({ status: 200, description: 'Left merchant successfully' })
   @Post('v1/merchant/partner/leave')
   @UseGuards(JwtAuthGuard)
   async execute(
     @Headers('x-request-id') requestId: string,
-    @Headers('x-create-at') createdAt: string,
+    @Headers('x-occurred-at') occurredAt: string,
     @Req() request: Request & { userId?: number },
     @Body() body: LeaveMerchantPartnerPayload,
   ) {
-    const requestTimestamp = createdAt ? dayjs(createdAt).toDate() : new Date();
+    const requestTimestamp = occurredAt ? dayjs(occurredAt).toDate() : new Date();
     const tokenUserId = request.userId;
     if (!tokenUserId) {
       throw oops('Unauthorized', ReturnCode.ClientError, 401);
@@ -53,7 +53,7 @@ export class LeaveMerchantPartnerController {
     const commandDto: LeaveMerchantPartnerCommandDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
-        createdAt: requestTimestamp,
+        occurredAt: requestTimestamp,
         type: 'command',
         name: DomainCommand.Merchant_LeavePartner,
       },

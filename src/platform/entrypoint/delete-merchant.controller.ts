@@ -30,18 +30,18 @@ export class DeleteMerchantController {
   @ApiOperation({ summary: 'Delete merchant' })
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-request-id', required: false })
-  @ApiHeader({ name: 'x-create-at', required: false })
+  @ApiHeader({ name: 'x-occurred-at', required: false })
   @ApiResponse({ status: 200, description: 'Merchant deleted successfully' })
   @ApiResponse({ status: 404, description: 'Merchant not found' })
   @Delete('v1/merchant/delete')
   @UseGuards(JwtAuthGuard)
   async execute(
     @Headers('x-request-id') requestId: string,
-    @Headers('x-create-at') createdAt: string,
+    @Headers('x-occurred-at') occurredAt: string,
     @Req() request: Request & { userId?: number },
     @Query() query: DeleteMerchantQuery,
   ) {
-    const requestTimestamp = createdAt ? dayjs(createdAt).toDate() : new Date();
+    const requestTimestamp = occurredAt ? dayjs(occurredAt).toDate() : new Date();
     const tokenUserId = request.userId;
     if (!tokenUserId) {
       throw oops('Unauthorized', ReturnCode.ClientError, 401);
@@ -50,7 +50,7 @@ export class DeleteMerchantController {
     const commandDto: DeleteMerchantCommandDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
-        createdAt: requestTimestamp,
+        occurredAt: requestTimestamp,
         type: 'command',
         name: DomainCommand.Merchant_Delete,
       },

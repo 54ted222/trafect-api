@@ -28,22 +28,22 @@ export class LoginController {
 
   @ApiOperation({ summary: 'Login with email and password' })
   @ApiHeader({ name: 'x-request-id', required: false })
-  @ApiHeader({ name: 'x-create-at', required: false })
+  @ApiHeader({ name: 'x-occurred-at', required: false })
   @ApiBody({ type: LoginRequestPayload })
   @ApiResponse({ status: 200, description: 'Login successfully' })
   @ApiResponse({ status: 400, description: 'Validation failed' })
   @Post('v1/auth/login')
   async execute(
     @Headers('x-request-id') requestId: string,
-    @Headers('x-create-at') createdAt: string,
+    @Headers('x-occurred-at') occurredAt: string,
     @Body() body: LoginRequestPayload,
   ) {
-    const requestTimestamp = createdAt ? dayjs(createdAt).toDate() : new Date();
+    const requestTimestamp = occurredAt ? dayjs(occurredAt).toDate() : new Date();
 
     const commandDto: LoginCommandDto = {
       metadata: {
         requestId: requestId ?? randomUUID(),
-        createdAt: requestTimestamp,
+        occurredAt: requestTimestamp,
         type: 'command',
         name: DomainCommand.User_Login,
       },

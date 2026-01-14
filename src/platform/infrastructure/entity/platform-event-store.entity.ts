@@ -9,6 +9,7 @@ import { DomainEvent } from '../../../common/application/domain-enum';
   where: '"idempotencyKey" IS NOT NULL',
 })
 @Index('idx_PlatformEventStore_createdAt', ['createdAt'])
+@Index('idx_PlatformEventStore_occurredAt', ['occurredAt'])
 @Index('idx_PlatformEventStore_correlationId_id', ['correlationId', 'id'], {
   where: '"correlationId" IS NOT NULL',
 })
@@ -45,6 +46,9 @@ export class PlatformEventStoreEntity {
 
   @Column({ type: 'jsonb' })
   payload: unknown;
+
+  @Column({ name: 'occurredAt', type: 'timestamptz' })
+  occurredAt: Date;
 
   @Column({ name: 'createdAt', type: 'timestamptz', default: () => 'now()' })
   createdAt: Date;

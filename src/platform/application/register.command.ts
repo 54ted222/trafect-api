@@ -27,7 +27,7 @@ export type RegisterCommandPayload = {
 export class RegisterCommandDto implements BaseType {
   metadata: {
     requestId: string;
-    createdAt: Date;
+    occurredAt: Date;
     type: 'command';
     name: DomainCommand.User_Register;
   };
@@ -54,7 +54,7 @@ export class UserRegisteredEventDto implements BaseType {
     version: number;
     correlationId?: string;
     causationId?: string;
-    createdAt: Date;
+    occurredAt: Date;
   };
   payload: UserRegisteredEventPayload;
 }
@@ -69,7 +69,7 @@ export type RegisterResultPayload = {
 export class RegisterResultDto implements BaseType {
   metadata: {
     requestId: string;
-    createdAt: Date;
+    occurredAt: Date;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -117,7 +117,7 @@ export class RegisterUserCommand implements IBaseUseCase {
         );
 
         // 4. 發布領域事件
-        const createdAt = new Date();
+        const occurredAt = new Date();
         const event: UserRegisteredEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
@@ -128,7 +128,7 @@ export class RegisterUserCommand implements IBaseUseCase {
             streamId: String(user.id),
             version: user.version,
             correlationId: command.metadata.requestId,
-            createdAt,
+            occurredAt,
           },
           payload: {
             userId: user.id,
@@ -148,7 +148,7 @@ export class RegisterUserCommand implements IBaseUseCase {
       return {
         metadata: {
           requestId: command.metadata.requestId,
-          createdAt: new Date(),
+          occurredAt: new Date(),
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,
