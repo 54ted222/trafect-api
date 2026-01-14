@@ -2,7 +2,7 @@
 
 ## Event Sourcing
 
-- projection_checkpoint
+- ProjectionCheckpoint
 
 ```json
 {
@@ -31,13 +31,15 @@
 uk: (code)
 code 使用 ModuleEnum 定義
 
-- event_stream_head
+- PlatformEventStreamHead
 
 ```json
 {
   "streamType": "User", // Aggregate Type
   "streamId": "", // Aggregate ID
-  "currentVersion": 1 // 最新的 Aggregate Version
+  "currentVersion": 1, // 最新的 Aggregate Version
+  "createdAt": "2024-01-01T00:00:00Z",
+  "updatedAt": "2024-01-01T00:00:00Z"
 }
 ```
 
@@ -46,7 +48,7 @@ constraint：currentVersion >= 0
 
 使用悲觀鎖 (SELECT ... FOR UPDATE)
 
-- event_store_events
+- PlatformEventStore
 
 ```json
 {
