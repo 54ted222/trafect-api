@@ -22,7 +22,7 @@ describe('LoginUserCommand', () => {
   it('logs in user with valid credentials', async () => {
     const deps = makeLoginDeps({
       findByEmail: jest.fn().mockResolvedValue({
-        id: 'user-id',
+        id: 1,
         email: 'user@example.com',
         auth: { password: 'hashed-password' },
       }),
@@ -40,7 +40,7 @@ describe('LoginUserCommand', () => {
     const result = await command.execute(makeLoginCommand());
 
     expect(result.metadata.code).toBe(ReturnCode.Success);
-    expect(result.payload.userId).toBe('user-id');
+    expect(result.payload.userId).toBe(1);
     expect(result.payload.email).toBe('user@example.com');
     expect(result.payload.token).toEqual(expect.any(String));
     expect(deps.spies.createEventStore).toHaveBeenCalledTimes(1);
@@ -69,7 +69,7 @@ describe('LoginUserCommand', () => {
   it('throws when password is invalid', async () => {
     const deps = makeLoginDeps({
       findByEmail: jest.fn().mockResolvedValue({
-        id: 'user-id',
+        id: 1,
         email: 'user@example.com',
         auth: { password: 'hashed-password' },
       }),

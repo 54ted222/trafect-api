@@ -6,7 +6,7 @@ import { MerchantEntity } from './entity/merchant.entity';
 import { MerchantModel, MerchantStatus } from '../domain/merchant.model';
 
 export type UpdateMerchantInput = {
-  merchantId: string;
+  merchantId: number;
   name?: string;
   description?: string;
 };
@@ -44,7 +44,7 @@ export class UpdateMerchantRepo {
   }
 
   async updateStatus(
-    merchantId: string,
+    merchantId: number,
     status: MerchantStatus,
     manager?: EntityManager,
   ): Promise<MerchantModel | null> {

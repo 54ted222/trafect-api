@@ -26,7 +26,7 @@ export class GetPersonalProfileController {
   async execute(
     @Headers('x-request-id') requestId: string,
     @Headers('x-timestamp') timestamp: string,
-    @Req() request: Request & { userId?: string },
+    @Req() request: Request & { userId?: number },
   ) {
     const tokenUserId = request.userId;
     if (!tokenUserId) {

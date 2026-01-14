@@ -1,6 +1,7 @@
 import {
   Column,
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   Index,
   PrimaryGeneratedColumn,
@@ -10,17 +11,17 @@ import {
 
 import { MerchantInfo, MerchantStatus } from '../../domain/merchant.model';
 
-@Entity({ name: 'merchants' })
+@Entity({ name: 'Merchants' })
 @Index('idx_Merchant_status', ['status'])
 @Index('idx_Merchant_ownerId', ['ownerId'])
 export class MerchantEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @PrimaryGeneratedColumn('increment')
+  id: number;
 
-  @Column({ name: 'owner_id', type: 'uuid' })
-  ownerId: string;
+  @Column({ name: 'ownerId', type: 'int' })
+  ownerId: number;
 
-  @Column({ type: 'varchar' })
+  @Column({ type: 'text' })
   name: string;
 
   @Column({ type: 'text', nullable: true })
@@ -35,9 +36,12 @@ export class MerchantEntity {
   @VersionColumn({ name: 'version', type: 'int' })
   version: number;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ name: 'createdAt' })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at' })
+  @UpdateDateColumn({ name: 'updatedAt' })
   updatedAt: Date;
+
+  @DeleteDateColumn({ name: 'deletedAt' })
+  deletedAt?: Date;
 }

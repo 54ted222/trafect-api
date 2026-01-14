@@ -16,9 +16,9 @@ import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-
 import { MerchantPartnerRole } from '../domain/merchant.model';
 
 export type RemoveMerchantPartnerCommandPayload = {
-  userId: string;
-  merchantId: string;
-  partnerUserId: string;
+  userId: number;
+  merchantId: number;
+  partnerUserId: number;
 };
 
 export class RemoveMerchantPartnerCommandDto implements BaseType {
@@ -32,8 +32,8 @@ export class RemoveMerchantPartnerCommandDto implements BaseType {
 }
 
 export type MerchantPartnerRemovedEventPayload = {
-  merchantId: string;
-  partnerUserId: string;
+  merchantId: number;
+  partnerUserId: number;
 };
 
 export class MerchantPartnerRemovedEventDto implements BaseType {
@@ -48,8 +48,8 @@ export class MerchantPartnerRemovedEventDto implements BaseType {
 }
 
 export type RemoveMerchantPartnerResultPayload = {
-  merchantId: string;
-  partnerUserId: string;
+  merchantId: number;
+  partnerUserId: number;
 };
 
 export class RemoveMerchantPartnerResultDto implements BaseType {

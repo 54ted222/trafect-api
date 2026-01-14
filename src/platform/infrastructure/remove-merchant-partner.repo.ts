@@ -11,13 +11,13 @@ export class RemoveMerchantPartnerRepo {
     private readonly partnerRepo: Repository<MerchantPartnerEntity>,
   ) {}
 
-  async removePartner(merchantId: string, userId: string, manager?: EntityManager): Promise<boolean> {
+  async removePartner(merchantId: number, userId: number, manager?: EntityManager): Promise<boolean> {
     const repo = manager ? manager.getRepository(MerchantPartnerEntity) : this.partnerRepo;
     const result = await repo.delete({ merchantId, userId });
     return (result.affected ?? 0) > 0;
   }
 
-  async removeByMerchantId(merchantId: string, manager?: EntityManager): Promise<number> {
+  async removeByMerchantId(merchantId: number, manager?: EntityManager): Promise<number> {
     const repo = manager ? manager.getRepository(MerchantPartnerEntity) : this.partnerRepo;
     const result = await repo.delete({ merchantId });
     return result.affected ?? 0;

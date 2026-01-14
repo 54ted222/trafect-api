@@ -1,6 +1,7 @@
 import { Body, Controller, Headers, Post, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiHeader, ApiOperation, ApiResponse, ApiTags, ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsUUID } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsInt, IsNotEmpty, Min } from 'class-validator';
 import { randomUUID } from 'crypto';
 import { Request } from 'express';
 
@@ -15,10 +16,12 @@ import {
 } from '../application/leave-merchant-partner.command';
 
 class LeaveMerchantPartnerPayload {
-  @ApiProperty({ example: 'merchant-uuid' })
-  @IsUUID()
+  @ApiProperty({ example: 1 })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
   @IsNotEmpty()
-  merchantId: string;
+  merchantId: number;
 }
 
 @ApiTags('merchant')
@@ -37,7 +40,7 @@ export class LeaveMerchantPartnerController {
   async execute(
     @Headers('x-request-id') requestId: string,
     @Headers('x-timestamp') timestamp: string,
-    @Req() request: Request & { userId?: string },
+    @Req() request: Request & { userId?: number },
     @Body() body: LeaveMerchantPartnerPayload,
   ) {
     const tokenUserId = request.userId;

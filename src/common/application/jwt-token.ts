@@ -6,7 +6,7 @@ import { ReturnCode } from './return-code';
 
 export interface JwtAuthPayload extends JWTPayload {
   sub?: string;
-  userId?: string;
+  userId?: number;
   email?: string;
 }
 

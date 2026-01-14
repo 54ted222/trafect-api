@@ -14,7 +14,7 @@ import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-
 
 // Command Payload
 export type UpdatePersonalProfileCommandPayload = {
-  userId: string;
+  userId: number;
   version: number;
   phone?: string;
   nickName?: string;
@@ -34,7 +34,7 @@ export class UpdatePersonalProfileCommandDto implements BaseType {
 
 // Event Payload
 export type UserProfileUpdatedEventPayload = {
-  userId: string;
+  userId: number;
   nickName?: string;
   version: number;
   profile?: {
@@ -57,7 +57,7 @@ export class UserProfileUpdatedEventDto implements BaseType {
 
 // Result Payload
 export type UpdatePersonalProfileResultPayload = {
-  userId: string;
+  userId: number;
   nickName?: string;
   version: number;
   profile?: {

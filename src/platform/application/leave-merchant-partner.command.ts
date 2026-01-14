@@ -16,8 +16,8 @@ import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-
 import { MerchantPartnerRole } from '../domain/merchant.model';
 
 export type LeaveMerchantPartnerCommandPayload = {
-  userId: string;
-  merchantId: string;
+  userId: number;
+  merchantId: number;
 };
 
 export class LeaveMerchantPartnerCommandDto implements BaseType {
@@ -31,8 +31,8 @@ export class LeaveMerchantPartnerCommandDto implements BaseType {
 }
 
 export type MerchantPartnerLeftEventPayload = {
-  merchantId: string;
-  partnerUserId: string;
+  merchantId: number;
+  partnerUserId: number;
 };
 
 export class MerchantPartnerLeftEventDto implements BaseType {
@@ -47,8 +47,8 @@ export class MerchantPartnerLeftEventDto implements BaseType {
 }
 
 export type LeaveMerchantPartnerResultPayload = {
-  merchantId: string;
-  partnerUserId: string;
+  merchantId: number;
+  partnerUserId: number;
 };
 
 export class LeaveMerchantPartnerResultDto implements BaseType {

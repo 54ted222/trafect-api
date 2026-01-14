@@ -9,7 +9,7 @@ import { FindUserByIdRepo } from '../infrastructure/find-user-by-id.repo';
 
 // Query Payload
 export type GetPersonalProfileQueryPayload = {
-  userId: string;
+  userId: number;
 };
 
 // Query DTO
@@ -25,7 +25,7 @@ export class GetPersonalProfileQueryDto implements BaseType {
 
 // Result Payload
 export type GetPersonalProfileResultPayload = {
-  userId: string;
+  userId: number;
   email: string;
   nickName?: string;
   version: number;

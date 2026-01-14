@@ -36,7 +36,7 @@ export class RegisterCommandDto implements BaseType {
 
 // Event Payload
 export type UserRegisteredEventPayload = {
-  userId: string;
+  userId: number;
   email: string;
 };
 
@@ -54,7 +54,7 @@ export class UserRegisteredEventDto implements BaseType {
 
 // Result Payload
 export type RegisterResultPayload = {
-  userId: string;
+  userId: number;
   email: string;
 };
 

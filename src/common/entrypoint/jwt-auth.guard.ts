@@ -24,17 +24,21 @@ export class JwtAuthGuard implements CanActivate {
 
     try {
       const payload = await this.jwtToken.verify(token);
-      const tokenUserId = payload.sub ?? payload.userId;
-      if (!tokenUserId) {
+      const rawUserId = payload.userId ?? payload.sub;
+      const tokenUserId = typeof rawUserId === 'string' ? Number(rawUserId) : rawUserId;
+      if (!Number.isFinite(tokenUserId)) {
         throw oops('Token 無效', ReturnCode.ClientError, 401);
       }
 
       const paramsUserId = request.params?.userId;
-      if (paramsUserId && paramsUserId !== tokenUserId) {
-        throw oops('無權限', ReturnCode.ClientError, 403);
+      if (paramsUserId !== undefined) {
+        const paramsUserIdNumber = Number(paramsUserId);
+        if (!Number.isFinite(paramsUserIdNumber) || paramsUserIdNumber !== tokenUserId) {
+          throw oops('無權限', ReturnCode.ClientError, 403);
+        }
       }
 
-      (request as Request & { userId?: string }).userId = tokenUserId;
+      (request as Request & { userId?: number }).userId = tokenUserId;
       return true;
     } catch (error) {
       if (error instanceof Error && 'code' in error) {

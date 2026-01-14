@@ -34,14 +34,14 @@ export class LoginCommandDto implements BaseType {
 
 // Result Payload
 export type LoginResultPayload = {
-  userId: string;
+  userId: number;
   email: string;
   token: string;
 };
 
 // Event Payload
 export type UserLoggedInEventPayload = {
-  userId: string;
+  userId: number;
   email: string;
 };
 
@@ -107,7 +107,7 @@ export class LoginUserCommand implements IBaseUseCase {
           email: user.email,
           userId: user.id,
         },
-        { subject: user.id, expiresIn },
+        { subject: String(user.id), expiresIn },
       );
 
       const event = await this.unitOfWork.execute(async (manager: EntityManager) => {

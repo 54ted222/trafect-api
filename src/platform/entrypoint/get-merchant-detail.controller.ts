@@ -1,6 +1,7 @@
 import { Controller, Get, Headers, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags, ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsUUID } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsInt, IsNotEmpty, Min } from 'class-validator';
 import { randomUUID } from 'crypto';
 import { Request } from 'express';
 
@@ -12,10 +13,12 @@ import { JwtAuthGuard } from '../../common/entrypoint/jwt-auth.guard';
 import { GetMerchantDetailQuery, GetMerchantDetailQueryDto } from '../application/get-merchant-detail.query';
 
 class GetMerchantDetailQueryPayload {
-  @ApiProperty({ name: 'id', example: 'merchant-uuid' })
-  @IsUUID()
+  @ApiProperty({ name: 'id', example: 1 })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
   @IsNotEmpty()
-  id: string;
+  id: number;
 }
 
 @ApiTags('merchant')
@@ -34,7 +37,7 @@ export class GetMerchantDetailController {
   async execute(
     @Headers('x-request-id') requestId: string,
     @Headers('x-timestamp') timestamp: string,
-    @Req() request: Request & { userId?: string },
+    @Req() request: Request & { userId?: number },
     @Query() query: GetMerchantDetailQueryPayload,
   ) {
     const tokenUserId = request.userId;

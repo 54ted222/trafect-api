@@ -9,7 +9,8 @@ import {
   ApiProperty,
   ApiPropertyOptional,
 } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
 import { randomUUID } from 'crypto';
 import { Request } from 'express';
 
@@ -24,10 +25,12 @@ import {
 } from '../application/update-merchant-detail.command';
 
 class UpdateMerchantDetailPayload {
-  @ApiProperty({ example: 'merchant-uuid' })
-  @IsUUID()
+  @ApiProperty({ example: 1 })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
   @IsNotEmpty()
-  merchantId: string;
+  merchantId: number;
 
   @ApiPropertyOptional({ example: 'Merchant Name' })
   @IsOptional()
@@ -57,7 +60,7 @@ export class UpdateMerchantDetailController {
   async execute(
     @Headers('x-request-id') requestId: string,
     @Headers('x-timestamp') timestamp: string,
-    @Req() request: Request & { userId?: string },
+    @Req() request: Request & { userId?: number },
     @Body() body: UpdateMerchantDetailPayload,
   ) {
     const tokenUserId = request.userId;

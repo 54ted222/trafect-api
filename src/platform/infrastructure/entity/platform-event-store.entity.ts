@@ -1,7 +1,7 @@
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import { DomainEvent } from '../../../common/application/domain-enum';
 
-@Entity({ name: 'platform_event_store' })
+@Entity({ name: 'PlatformEventStore' })
 @Index('idx_PlatformEventStore_eventName', ['eventName'])
 @Index('idx_PlatformEventStore_eventTimestamp', ['eventTimestamp'])
 @Index('idx_PlatformEventStore_createdAt', ['createdAt'])
@@ -9,13 +9,13 @@ export class PlatformEventStoreEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'request_id' })
+  @Column({ name: 'requestId' })
   requestId: string;
 
-  @Column({ name: 'event_name', type: 'varchar' })
+  @Column({ name: 'eventName', type: 'varchar' })
   eventName: DomainEvent;
 
-  @Column({ name: 'event_timestamp', type: 'timestamptz' })
+  @Column({ name: 'eventTimestamp', type: 'timestamptz' })
   eventTimestamp: Date;
 
   @Column({ type: 'jsonb' })
@@ -24,9 +24,9 @@ export class PlatformEventStoreEntity {
   @Column({ type: 'jsonb' })
   payload: unknown;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ name: 'createdAt' })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at' })
+  @UpdateDateColumn({ name: 'updatedAt' })
   updatedAt: Date;
 }

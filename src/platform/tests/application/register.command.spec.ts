@@ -21,7 +21,7 @@ describe('RegisterUserCommand', () => {
   it('creates user, stores event, and publishes event', async () => {
     const deps = makeRegisterDeps({
       createUser: jest.fn().mockResolvedValue({
-        id: 'user-id',
+        id: 1,
         email: 'user@example.com',
       }),
       createEventStore: jest.fn().mockResolvedValue(undefined),
@@ -39,7 +39,7 @@ describe('RegisterUserCommand', () => {
     const result = await command.execute(makeRegisterCommand());
 
     expect(result.metadata.code).toBe(ReturnCode.Success);
-    expect(result.payload).toEqual({ userId: 'user-id', email: 'user@example.com' });
+    expect(result.payload).toEqual({ userId: 1, email: 'user@example.com' });
     expect(deps.spies.createUser).toHaveBeenCalledWith(
       expect.objectContaining({
         email: 'user@example.com',
@@ -55,7 +55,7 @@ describe('RegisterUserCommand', () => {
           type: 'event',
         }),
         payload: {
-          userId: 'user-id',
+          userId: 1,
           email: 'user@example.com',
         },
       }),
@@ -73,7 +73,7 @@ describe('RegisterUserCommand', () => {
 
   it('throws when email already exists', async () => {
     const deps = makeRegisterDeps({
-      findByEmail: jest.fn().mockResolvedValue({ id: 'user-id', email: 'user@example.com' }),
+      findByEmail: jest.fn().mockResolvedValue({ id: 1, email: 'user@example.com' }),
     });
 
     const command = new RegisterUserCommand(

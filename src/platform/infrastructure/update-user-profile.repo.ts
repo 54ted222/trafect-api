@@ -6,7 +6,7 @@ import { UserEntity } from './entity/user.entity';
 import { UserModel, UserProfile } from '../domain/user.model';
 
 export type UpdateUserProfileInput = {
-  userId: string;
+  userId: number;
   version: number;
   nickName?: string;
   profile: {

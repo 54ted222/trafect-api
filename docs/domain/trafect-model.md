@@ -1,10 +1,89 @@
 # Trafect Model
 
+## Event Sourcing
+
+- projection_checkpoint
+
+```json
+{
+  "id": 1, // 自動遞增流水號
+  "code": "", // 投影代碼 唯一識別
+  "name": "", // 投影名稱
+  "lastEventId": 100, // 最後處理的 event_store_events.id default 0
+  "status": "running", // running | paused（暫停） | failed (等待重試) | startup(啟動)
+  "maxRetry": 5, // 最大重試次數 -1 表示無限重試
+  "currentRetry": 0, // 當前重試次數
+  "retryInterval": 60, // 重試間隔秒數，參考 last_updated_at
+  // jsonb array maxItems > max(maxRetry,20)
+  "logs": [
+    {
+      "level": "info", // info | warning | error
+      "timestamp": "2024-01-01T00:00:00Z",
+      "message": "Projection started"
+    }
+  ],
+
+  "updatedAt": "2024-01-01T00:00:00Z",
+  "createdAt": "2024-01-01T00:00:00Z"
+}
+```
+
+uk: (code)
+code 使用 ModuleEnum 定義
+
+- event_stream_head
+
+```json
+{
+  "streamType": "User", // Aggregate Type
+  "streamId": "", // Aggregate ID
+  "currentVersion": 1 // 最新的 Aggregate Version
+}
+```
+
+pk: (streamType, streamId)
+constraint：currentVersion >= 0
+
+使用悲觀鎖 (SELECT ... FOR UPDATE)
+
+- event_store_events
+
+```json
+{
+  "id": 1, // pk 自動遞增流水號
+  "uuid": "", // 必填 事件唯一識別碼 UUID v4, DEFULT gen_random_uuid()
+  "idempotencyKey": "unique-key-123", // 幂等鍵，防止重複事件
+
+  "name": "", // 必填 事件名稱
+  "streamType": "User", //必填 事件所屬的 Aggregate Type
+  "streamId": "", //必填 事件所屬的 Aggregate ID
+  "version": 1, //必填 事件所屬的 Aggregate Version 樂觀鎖 (從 1 開始遞增)
+
+  "correlationId": "", //選填 同一條業務流程（Business Flow / Trace）共用的 uuid
+  "causationId": "", //選填 被哪一個前一個事件 / 命令造成的 uuid
+
+  "createdAt": "2024-01-01T00:00:00Z", // DEFAULT now()
+
+  "metadata": {}, // jsonb 不含上面的 metadata
+  "payload": {} // jsonb
+}
+```
+
+StreamType 使用 ModuleEnum 定義
+
+uk1: (streamType, streamId, version)
+uk2: (streamType, streamId, idempotencyKey) WHERE idempotencyKey IS NOT NULL
+
+idx: (createdAt)
+idx: (correlationId, id) WHERE correlationId IS NOT NULL
+
+// 未來規劃 partitioned by: range(createdAt) INTERVAL '1 month' 後 uk1, uk2,只針對當月資料與前一個月建立索引,歷史資料只建立 uk1
+
 ## User
 
 ```json
 {
-  "id": "",
+  "id": 1,
   "email": "", // unique
   "nickName": "",
   "version": 1,
@@ -25,12 +104,12 @@
 
 ```json
 {
-  "id": "",
-  "ownerId": "", // reference to User.id
+  "id": 1,
+  "ownerId": 1, // reference to User.id
   // 商戶夥伴：獨立 table 儲存關聯，要做 foreign key 約束
   "partners": [
     {
-      "userId": "", // reference to User.id
+      "userId": 1, // reference to User.id
       "roles": ["owner", "staff"] // owner | staff
     }
   ],
@@ -84,7 +163,7 @@ staff 可以自己離開商戶，擁有者不可以離開商戶
     "status": "pending", // pending | approved | rejected
     "submittedAt": "", // ISO 8601 date string
     "reviewedAt": "", // ISO 8601 date string
-    "reviewerId": "", // reference to User.id
+    "reviewerId": 1, // reference to User.id
     "rejectionReason": ""
   },
   "payload": {}
@@ -95,8 +174,8 @@ staff 可以自己離開商戶，擁有者不可以離開商戶
 
 ```json
 {
-  "id": "",
-  "merchantId": "", // reference to Merchant.id
+  "id": 1,
+  "merchantId": 1, // reference to Merchant.id
   "name": "",
   "description": "",
   "line": [

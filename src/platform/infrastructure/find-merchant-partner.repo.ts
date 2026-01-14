@@ -12,7 +12,7 @@ export class FindMerchantPartnerRepo {
     private readonly partnerRepo: Repository<MerchantPartnerEntity>,
   ) {}
 
-  async findPartner(merchantId: string, userId: string): Promise<MerchantPartner | null> {
+  async findPartner(merchantId: number, userId: number): Promise<MerchantPartner | null> {
     const entity = await this.partnerRepo.findOne({ where: { merchantId, userId } });
     if (!entity) {
       return null;

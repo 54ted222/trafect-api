@@ -55,7 +55,7 @@ export class FakeUser1768288378963 implements MigrationInterface {
           eventId,
         },
         payload: {
-          userId: faker.string.uuid(),
+          userId: faker.number.int({ min: 1, max: 10000 }),
           note: faker.lorem.sentence(),
         },
       };

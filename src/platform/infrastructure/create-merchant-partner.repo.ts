@@ -6,8 +6,8 @@ import { MerchantPartnerEntity } from './entity/merchant-partner.entity';
 import { MerchantPartner, MerchantPartnerRole } from '../domain/merchant.model';
 
 export type CreateMerchantPartnerInput = {
-  merchantId: string;
-  userId: string;
+  merchantId: number;
+  userId: number;
   roles: MerchantPartnerRole[];
 };
 

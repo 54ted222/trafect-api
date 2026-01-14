@@ -63,7 +63,7 @@ const signToken = async (user: UserEntity) => {
       email: user.email,
       userId: user.id,
     },
-    { subject: user.id, expiresIn },
+    { subject: String(user.id), expiresIn },
   );
 };
 

@@ -9,8 +9,8 @@ import { FindMerchantByIdRepo } from '../infrastructure/find-merchant-by-id.repo
 import { MerchantInfo, MerchantStatus } from '../domain/merchant.model';
 
 export type GetMerchantDetailQueryPayload = {
-  userId: string;
-  merchantId: string;
+  userId: number;
+  merchantId: number;
 };
 
 export class GetMerchantDetailQueryDto implements BaseType {
@@ -24,8 +24,8 @@ export class GetMerchantDetailQueryDto implements BaseType {
 }
 
 export type GetMerchantDetailResultPayload = {
-  merchantId: string;
-  ownerId: string;
+  merchantId: number;
+  ownerId: number;
   name: string;
   description?: string;
   info: MerchantInfo;

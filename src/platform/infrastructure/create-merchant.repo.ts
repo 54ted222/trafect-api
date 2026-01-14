@@ -6,7 +6,7 @@ import { MerchantEntity } from './entity/merchant.entity';
 import { MerchantInfo, MerchantModel, MerchantStatus } from '../domain/merchant.model';
 
 export type CreateMerchantInput = {
-  ownerId: string;
+  ownerId: number;
   name: string;
   description?: string;
   info: MerchantInfo;

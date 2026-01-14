@@ -1,6 +1,7 @@
 import {
   Column,
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   Index,
   PrimaryGeneratedColumn,
@@ -9,12 +10,12 @@ import {
 } from 'typeorm';
 import { UserAuth, UserProfile, UserStatus } from '../../domain/user.model';
 
-@Entity({ name: 'users' })
+@Entity({ name: 'Users' })
 @Index('uk_User_email', ['email'], { unique: true })
 @Index('idx_User_status', ['status'])
 export class UserEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @PrimaryGeneratedColumn('increment')
+  id: number;
 
   @Column({ unique: true })
   email: string;
@@ -25,18 +26,21 @@ export class UserEntity {
   @Column({ type: 'jsonb', nullable: true })
   profile?: UserProfile;
 
-  @Column({ name: 'nick_name', type: 'varchar', nullable: true })
+  @Column({ name: 'nickName', type: 'text', nullable: true })
   nickName?: string;
 
-  @Column({ type: 'varchar', default: UserStatus.Active })
+  @Column({ type: 'text', default: UserStatus.Active })
   status: UserStatus;
 
   @VersionColumn({ name: 'version', type: 'int' })
   version: number;
 
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ name: 'createdAt' })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at' })
+  @UpdateDateColumn({ name: 'updatedAt' })
   updatedAt: Date;
+
+  @DeleteDateColumn({ name: 'deletedAt' })
+  deletedAt?: Date;
 }

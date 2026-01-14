@@ -15,7 +15,7 @@ import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-
 import { MerchantInfo, MerchantPartnerRole, MerchantStatus } from '../domain/merchant.model';
 
 export type CreateMerchantCommandPayload = {
-  userId: string;
+  userId: number;
   name: string;
   description?: string;
   info: MerchantInfo;
@@ -32,8 +32,8 @@ export class CreateMerchantCommandDto implements BaseType {
 }
 
 export type MerchantCreatedEventPayload = {
-  merchantId: string;
-  ownerId: string;
+  merchantId: number;
+  ownerId: number;
   name: string;
   status: MerchantStatus;
 };
@@ -50,8 +50,8 @@ export class MerchantCreatedEventDto implements BaseType {
 }
 
 export type CreateMerchantResultPayload = {
-  merchantId: string;
-  ownerId: string;
+  merchantId: number;
+  ownerId: number;
   name: string;
   status: MerchantStatus;
 };

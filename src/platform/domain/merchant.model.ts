@@ -1,7 +1,7 @@
 // 1. Merchant domain model
 export interface MerchantModel {
-  id: string;
-  ownerId: string;
+  id: number;
+  ownerId: number;
   partners?: MerchantPartner[];
   name: string;
   description?: string;
@@ -11,8 +11,8 @@ export interface MerchantModel {
 }
 
 export interface MerchantPartner {
-  merchantId: string;
-  userId: string;
+  merchantId: number;
+  userId: number;
   roles: MerchantPartnerRole[];
 }
 

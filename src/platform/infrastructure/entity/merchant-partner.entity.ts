@@ -2,26 +2,26 @@ import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, Update
 
 import { MerchantPartnerRole } from '../../domain/merchant.model';
 
-@Entity({ name: 'merchant_partners' })
+@Entity({ name: 'MerchantPartners' })
 @Index('idx_MerchantPartner_merchantId', ['merchantId'])
 @Index('idx_MerchantPartner_userId', ['userId'])
 @Index('uk_MerchantPartner_merchantId_userId', ['merchantId', 'userId'], { unique: true })
 export class MerchantPartnerEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @PrimaryGeneratedColumn('increment')
+  id: number;
 
-  @Column({ name: 'merchant_id', type: 'uuid' })
-  merchantId: string;
+  @Column({ name: 'merchantId', type: 'int' })
+  merchantId: number;
 
-  @Column({ name: 'user_id', type: 'uuid' })
-  userId: string;
+  @Column({ name: 'userId', type: 'int' })
+  userId: number;
 
   @Column({ type: 'jsonb' })
   roles: MerchantPartnerRole[];
 
-  @CreateDateColumn({ name: 'created_at' })
+  @CreateDateColumn({ name: 'createdAt' })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at' })
+  @UpdateDateColumn({ name: 'updatedAt' })
   updatedAt: Date;
 }

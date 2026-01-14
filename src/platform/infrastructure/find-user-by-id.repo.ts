@@ -12,7 +12,7 @@ export class FindUserByIdRepo {
     private readonly userRepo: Repository<UserEntity>,
   ) {}
 
-  async findById(userId: string): Promise<UserModel | null> {
+  async findById(userId: number): Promise<UserModel | null> {
     const entity = await this.userRepo.findOne({ where: { id: userId } });
     if (!entity) {
       return null;

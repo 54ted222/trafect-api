@@ -12,7 +12,7 @@ export class FindMerchantByIdRepo {
     private readonly merchantRepo: Repository<MerchantEntity>,
   ) {}
 
-  async findById(merchantId: string): Promise<MerchantModel | null> {
+  async findById(merchantId: number): Promise<MerchantModel | null> {
     const entity = await this.merchantRepo.findOne({ where: { id: merchantId } });
     if (!entity) {
       return null;

@@ -1,6 +1,6 @@
 // 1. 領域模型介面
 export interface UserModel {
-  id: string;
+  id: number;
   email: string;
   auth: UserAuth;
   profile?: UserProfile;

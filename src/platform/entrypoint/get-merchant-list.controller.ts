@@ -1,5 +1,5 @@
-import { Controller, Get, Headers, Query, Req, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Headers, Req, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { IsEnum, IsIn, IsInt, IsOptional, Max, Min, ValidateNested } from 'class-validator';
 import { randomUUID } from 'crypto';
@@ -74,6 +74,11 @@ export class GetMerchantListController {
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-request-id', required: false })
   @ApiHeader({ name: 'x-timestamp', required: false })
+  @ApiQuery({ name: 'pagination.page', required: false, example: 1 })
+  @ApiQuery({ name: 'pagination.size', required: false, example: 20 })
+  @ApiQuery({ name: 'filter.status', required: false, enum: MerchantStatus })
+  @ApiQuery({ name: 'sort[0].field', required: false, enum: ALLOWED_SORT_FIELDS })
+  @ApiQuery({ name: 'sort[0].order', required: false, enum: ['asc', 'desc'] })
   @ApiResponse({ status: 200, description: 'Merchant list fetched successfully' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @Get('v1/merchant/list')
@@ -81,8 +86,7 @@ export class GetMerchantListController {
   async execute(
     @Headers('x-request-id') requestId: string,
     @Headers('x-timestamp') timestamp: string,
-    @Req() request: Request & { userId?: string },
-    @Query('pagination.page') id?: string,
+    @Req() request: Request & { userId?: number },
     @SearchableQuery(GetMerchantListQueryParamsDto) searchable?: GetMerchantListQueryParamsDto,
   ) {
     const tokenUserId = request.userId;

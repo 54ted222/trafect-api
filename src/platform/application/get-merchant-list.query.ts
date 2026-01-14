@@ -11,7 +11,7 @@ import { MerchantPartnerRole, MerchantStatus } from '../domain/merchant.model';
 export type GetMerchantListSearchable = ISearchable<{ status?: MerchantStatus }>;
 
 export type GetMerchantListQueryPayload = {
-  userId: string;
+  userId: number;
 } & GetMerchantListSearchable;
 
 export class GetMerchantListQueryDto implements BaseType {
@@ -25,8 +25,8 @@ export class GetMerchantListQueryDto implements BaseType {
 }
 
 export type GetMerchantListItem = {
-  merchantId: string;
-  ownerId: string;
+  merchantId: number;
+  ownerId: number;
   name: string;
   description?: string;
   status: MerchantStatus;

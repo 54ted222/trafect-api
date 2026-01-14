@@ -7,8 +7,8 @@ import { MerchantPartnerEntity } from './entity/merchant-partner.entity';
 import { MerchantPartnerRole, MerchantStatus } from '../domain/merchant.model';
 
 export type ListMerchantByUserItem = {
-  merchantId: string;
-  ownerId: string;
+  merchantId: number;
+  ownerId: number;
   name: string;
   description?: string;
   status: MerchantStatus;
@@ -22,7 +22,7 @@ export class ListMerchantByUserRepo {
     private readonly partnerRepo: Repository<MerchantPartnerEntity>,
   ) {}
 
-  async listByUser(userId: string, statuses: MerchantStatus[]): Promise<ListMerchantByUserItem[]> {
+  async listByUser(userId: number, statuses: MerchantStatus[]): Promise<ListMerchantByUserItem[]> {
     const rows = await this.partnerRepo
       .createQueryBuilder('partner')
       .innerJoin(MerchantEntity, 'merchant', 'merchant.id = partner.merchantId')

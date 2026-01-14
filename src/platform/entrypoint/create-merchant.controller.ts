@@ -98,7 +98,7 @@ export class CreateMerchantController {
   async execute(
     @Headers('x-request-id') requestId: string,
     @Headers('x-timestamp') timestamp: string,
-    @Req() request: Request & { userId?: string },
+    @Req() request: Request & { userId?: number },
     @Body() body: CreateMerchantPayload,
   ) {
     const tokenUserId = request.userId;

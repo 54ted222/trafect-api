@@ -62,7 +62,7 @@ export class UpdatePersonalProfileController {
   async execute(
     @Headers('x-request-id') requestId: string,
     @Headers('x-timestamp') timestamp: string,
-    @Req() request: Request & { userId?: string },
+    @Req() request: Request & { userId?: number },
     @Body() body: UpdatePersonalProfilePayload,
   ) {
     const tokenUserId = request.userId;
