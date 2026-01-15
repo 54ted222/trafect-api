@@ -1,6 +1,6 @@
 import { LoginUserCommand } from '../../application/login.command';
-import { ReturnCode } from '../../../common/application/return-code';
-import { Exception } from '../../../common/application/exception';
+import { ReturnCode } from '../../../../common/application/return-code';
+import { Exception } from '../../../../common/application/exception';
 import { makeLoginCommand, makeLoginDeps } from '../mocks/login.mocks';
 import * as bcrypt from 'bcrypt';
 
