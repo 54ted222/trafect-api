@@ -215,24 +215,6 @@ export class SessionService {
   private getAccessExpiresIn(): string {
     return this.configService.get<string>('JWT_EXPIRES_IN') ?? '1h';
   }
-
-  private resolveExpiresAt(expiresIn: string): Date {
-    const match = /^(\d+)([smhd])$/.exec(expiresIn);
-    if (!match) {
-      return dayjs().add(1, 'hour').toDate();
-    }
-
-    const amount = Number(match[1]);
-    const unit = match[2];
-    const unitMap: Record<string, dayjs.ManipulateType> = {
-      s: 'second',
-      m: 'minute',
-      h: 'hour',
-      d: 'day',
-    };
-
-    return dayjs().add(amount, unitMap[unit]).toDate();
-  }
 }
 
 interface JwtAuthPayload extends JWTPayload {
