@@ -6,7 +6,7 @@ import { SignJWT, jwtVerify, JWTPayload } from 'jose';
 
 import { UserModel } from '../domain/user.model';
 import { ValueSecurity } from '../domain/value-protection.value';
-import { SessionRecordPayload, SessionType } from '../domain/session.model';
+import { SessionModel, SessionType } from '../domain/session.model';
 import { CreateSessionRepo } from '../infrastructure/create-session.repo';
 import { FindSessionByTokenRepo } from '../infrastructure/find-session-by-token.repo';
 import { RevokeSessionsRepo } from '../infrastructure/revoke-sessions.repo';
@@ -15,13 +15,20 @@ import { FindUserByIdRepo } from '../infrastructure/find-user-by-id.repo';
 import { oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
 
-export type SessionJwtPayload = SessionRecordPayload & {
+type SessionRecordPayload = {
+  userId: string;
+  device?: string;
+  type: SessionType;
+};
+
+type SessionJwtPayload = SessionRecordPayload & {
   exp?: number;
   iat?: number;
   sub?: string;
+  uid?: number;
 };
 
-export type CreateLoginTokensResult = {
+type CreateLoginTokensResult = {
   accessToken: string;
   refreshToken: string;
 };
@@ -82,7 +89,7 @@ export class SessionService {
     return this.verifyToken(token, 'access');
   }
 
-  async ensureSessionExists(token: string, manager?: EntityManager) {
+  async ensureSessionExists(token: string, manager?: EntityManager): Promise<SessionModel> {
     const payload = await this.verifyToken(token, 'access');
     const existing = await this.findSessionByTokenRepo.findByToken(token, manager);
     if (existing) {
@@ -93,7 +100,7 @@ export class SessionService {
       if (rawUserId && existing.userId !== rawUserId) {
         throw oops('Token 無效', ReturnCode.ClientError, 401);
       }
-      return existing;
+      return this.toModel(existing);
     }
 
     const userId = this.resolveRawUserId(payload);
@@ -102,7 +109,7 @@ export class SessionService {
     }
 
     const expiresAt = payload.exp ? dayjs.unix(payload.exp).toDate() : this.resolveExpiresAt(this.getAccessExpiresIn());
-    return this.createSessionRepo.create(
+    const created = await this.createSessionRepo.create(
       {
         sessionToken: token,
         userId,
@@ -113,6 +120,7 @@ export class SessionService {
       },
       manager,
     );
+    return this.toModel(created);
   }
 
   async revokeAllSessions(
@@ -143,7 +151,7 @@ export class SessionService {
     manager?: EntityManager,
   ): Promise<string> {
     const encryptedUserId = await this.encryptUserId(user);
-    const payload: SessionRecordPayload = {
+    const payload: SessionJwtPayload = {
       userId: encryptedUserId,
       uid: user.id,
       device,
@@ -223,6 +231,32 @@ export class SessionService {
     };
 
     return dayjs().add(amount, unitMap[unit]).toDate();
+  }
+
+  private toModel(entity: {
+    id: number;
+    sessionToken: string;
+    userId: number;
+    type: SessionType;
+    device?: string | null;
+    payload: Record<string, unknown>;
+    revokedAt?: Date | null;
+    expiresAt: Date;
+    updatedAt: Date;
+    createdAt: Date;
+  }): SessionModel {
+    return {
+      id: entity.id,
+      sessionToken: entity.sessionToken,
+      userId: entity.userId,
+      type: entity.type,
+      device: entity.device ?? undefined,
+      payload: entity.payload,
+      revokedAt: entity.revokedAt ?? undefined,
+      expiresAt: entity.expiresAt,
+      updatedAt: entity.updatedAt,
+      createdAt: entity.createdAt,
+    };
   }
 }
 

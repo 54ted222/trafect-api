@@ -18,6 +18,7 @@
 1. 應用層 (Application Layer)
    - 負責協調業務邏輯，調用領域層的服務。
    - 主要組件：Use Case、DTO、Application Service 等。
+   - 處理 Model 的相關業務邏輯
    - 依賴：領域層與基礎設施層。
 1. 領域層 (Domain Layer)
    - 該層可以省略，視模組需求而定。
@@ -27,6 +28,7 @@
    - 依賴： 無。
 1. 基礎設施層 (Infrastructure Layer)
    - 負責與外部系統的交互，如資料庫、第三方服務等。
+   - 處理 Model 與 Entity 的轉換與存取，例如: 回傳時會轉換成Model。
    - 避免 Infrastructure 層直直接暴露給其他層使用，應透過 function 或 callback 來進行存取。
    - 主要組件：Repository、ORM Entity、External API Client 等。
    - 依賴：領域層。

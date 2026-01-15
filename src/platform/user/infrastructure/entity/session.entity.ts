@@ -36,3 +36,8 @@ export class SessionEntity {
   @CreateDateColumn({ name: 'createdAt' })
   createdAt: Date;
 }
+export type SessionRecordPayload = {
+  userId: string;
+  device?: string;
+  type: SessionType;
+};
