@@ -3,7 +3,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 
 import { SessionEntity } from './entity/session.entity';
-import { SessionType } from '../domain/session.model';
 
 export type RevokeSessionsInput = {
   userId: number;
