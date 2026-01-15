@@ -1,25 +1,19 @@
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-import { SessionModel, SessionType } from '../../domain/session.model';
+import { SessionModel } from '../../domain/session.model';
 
 @Entity({ name: 'Sessions' })
-@Index('uk_Session_sessionToken', ['sessionToken'], { unique: true })
-@Index('idx_Session_userId_type_device', ['userId', 'type', 'device'])
+@Index('uk_Session_userId', ['userId'], { unique: true })
+@Index('idx_Session_reflashToken', ['reflashToken'])
 @Index('idx_Session_expiresAt', ['expiresAt'])
 export class SessionEntity {
   @PrimaryGeneratedColumn('increment')
   id: number;
 
   @Column({ type: 'text' })
-  sessionToken: string;
+  reflashToken: string;
 
   @Column({ type: 'int' })
   userId: number;
-
-  @Column({ type: 'text' })
-  type: SessionType;
-
-  @Column({ type: 'text', nullable: true })
-  device?: string | null;
 
   @Column({ type: 'jsonb' })
   payload: Record<string, unknown>;
@@ -39,11 +33,11 @@ export class SessionEntity {
   toModel(): SessionModel {
     return {
       id: this.id,
-      sessionToken: this.sessionToken,
+      reflashToken: this.reflashToken,
       userId: this.userId,
-      type: this.type,
-      device: this.device ?? undefined,
+
       payload: this.payload,
+
       revokedAt: this.revokedAt ?? undefined,
       expiresAt: this.expiresAt,
       updatedAt: this.updatedAt,

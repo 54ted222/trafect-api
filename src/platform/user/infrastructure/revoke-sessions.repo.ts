@@ -7,8 +7,6 @@ import { SessionType } from '../domain/session.model';
 
 export type RevokeSessionsInput = {
   userId: number;
-  type?: SessionType;
-  device?: string;
   revokedAt?: Date;
 };
 
@@ -28,14 +26,6 @@ export class RevokeSessionsRepo {
       .set({ revokedAt })
       .where('userId = :userId', { userId: input.userId })
       .andWhere('revokedAt IS NULL');
-
-    if (input.type) {
-      builder.andWhere('type = :type', { type: input.type });
-    }
-
-    if (input.device !== undefined) {
-      builder.andWhere('device = :device', { device: input.device });
-    }
 
     const result = await builder.execute();
     return result.affected ?? 0;

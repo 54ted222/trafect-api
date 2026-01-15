@@ -12,7 +12,7 @@ export class SessionFacade {
     return this.sessionService.verifyAccessToken(token, device);
   }
 
-  ensureSessionExists(token: string, manager?: EntityManager): Promise<SessionModel> {
-    return this.sessionService.ensureSessionExists(token, manager);
+  ensureSessionExists(userId: string, manager?: EntityManager): Promise<SessionModel> {
+    return this.sessionService.ensureSessionExists(userId, manager);
   }
 }

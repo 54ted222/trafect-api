@@ -17,7 +17,7 @@ import { FindUserByIdRepo } from './user/infrastructure/find-user-by-id.repo';
 import { UpdateUserProfileRepo } from './user/infrastructure/update-user-profile.repo';
 import { UpdateUserAuthRepo } from './user/infrastructure/update-user-auth.repo';
 import { CreateSessionRepo } from './user/infrastructure/create-session.repo';
-import { FindSessionByTokenRepo } from './user/infrastructure/find-session-by-token.repo';
+import { FindSessionByUserIdRepo } from './user/infrastructure/find-session-by-user-id.repo';
 import { RevokeSessionsRepo } from './user/infrastructure/revoke-sessions.repo';
 import { DeleteExpiredSessionsRepo } from './user/infrastructure/delete-expired-sessions.repo';
 
@@ -40,7 +40,7 @@ const userRepos = [
   UpdateUserProfileRepo,
   UpdateUserAuthRepo,
   CreateSessionRepo,
-  FindSessionByTokenRepo,
+  FindSessionByUserIdRepo,
   RevokeSessionsRepo,
   DeleteExpiredSessionsRepo,
 ];

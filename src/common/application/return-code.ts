@@ -12,6 +12,7 @@ export enum ReturnCode {
   UserInvalidPassword = 'user.invalid_password', // 無效的密碼
   UserCreated = 'user.created', // 使用者已建立
   UserNotFound = 'user.not_found', // 使用者不存在
+  UserInvalidCredentials = 'user.invalid_credentials', // 無效的憑證
 
   // Merchant Module Errors
   MerchantNotFound = 'merchant.not_found', // 商戶不存在

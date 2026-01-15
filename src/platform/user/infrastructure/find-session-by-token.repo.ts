@@ -13,6 +13,6 @@ export class FindSessionByTokenRepo {
 
   async findByToken(sessionToken: string, manager?: EntityManager): Promise<SessionEntity | null> {
     const repo = manager ? manager.getRepository(SessionEntity) : this.sessionRepo;
-    return repo.findOne({ where: { sessionToken } });
+    return repo.findOne({ where: { reflashToken: sessionToken } });
   }
 }

@@ -10,7 +10,7 @@ import { SessionModel, SessionType } from '../domain/session.model';
 import { ValueSecurity } from '../domain/value-protection.value';
 import { CreateSessionRepo } from '../infrastructure/create-session.repo';
 import { DeleteExpiredSessionsRepo } from '../infrastructure/delete-expired-sessions.repo';
-import { FindSessionByTokenRepo } from '../infrastructure/find-session-by-token.repo';
+import { FindSessionByUserIdRepo } from '../infrastructure/find-session-by-user-id.repo';
 import { RevokeSessionsRepo } from '../infrastructure/revoke-sessions.repo';
 
 type SessionJwtPayload = {
@@ -19,17 +19,12 @@ type SessionJwtPayload = {
   type: SessionType;
 };
 
-type CreateLoginTokensResult = {
-  accessToken: string;
-  refreshToken: string;
-};
-
 @Injectable()
 export class SessionService {
   constructor(
     private readonly configService: ConfigService,
     private readonly createSessionRepo: CreateSessionRepo,
-    private readonly findSessionByTokenRepo: FindSessionByTokenRepo,
+    private readonly findSessionByUserIdRepo: FindSessionByUserIdRepo,
     private readonly revokeSessionsRepo: RevokeSessionsRepo,
     private readonly deleteExpiredSessionsRepo: DeleteExpiredSessionsRepo,
   ) {}
@@ -38,34 +33,37 @@ export class SessionService {
     return this.deleteExpiredSessionsRepo.deleteExpired(new Date(), manager);
   }
 
-  async createLoginTokens(
-    userId: number,
-    device: string = 'web',
-    manager?: EntityManager,
-  ): Promise<CreateLoginTokensResult> {
-    await this.revokeSessionsRepo.revoke({ userId: userId, type: 'refresh', device }, manager);
-    await this.revokeSessionsRepo.revoke({ userId: userId, type: 'access', device }, manager);
-    const refreshToken = await this.createToken(userId, 'refresh', device);
-    const accessToken = await this.createToken(userId, 'access', device);
+  async createLoginTokens(userId: number, device: string = 'web', manager?: EntityManager) {
+    await this.revokeSessionsRepo.revoke({ userId: userId }, manager);
+    const refresh = await this.createToken(userId, 'refresh', device);
+    const access = await this.createToken(userId, 'access', device);
 
-    return { accessToken, refreshToken };
+    const session = await this.createSessionRepo.create(
+      {
+        sessionToken: refresh.token,
+        userId: userId,
+        payload: {},
+        expiresAt: refresh.expiresAt,
+      },
+      manager,
+    );
+
+    return { accessToken: access.token, refreshToken: refresh.token, session };
   }
 
   async createAccessToken(refreshToken: string, device: string = 'web', manager?: EntityManager): Promise<string> {
     const payload = await this.verifyToken(refreshToken, 'refresh', device);
-    const session = await this.findSessionByTokenRepo.findByToken(refreshToken, manager);
-    if (session) {
-      if (session.userId !== payload.userId) {
-        throw oops('Token 無效', ReturnCode.ClientError, 401).withDebug({ msg: '理論上不可能' });
-      }
-      if (session.revokedAt || dayjs().isAfter(dayjs(session.expiresAt)) || session.type !== 'refresh') {
-        throw oops('未授權', ReturnCode.ClientError, 401);
-      }
-      if (session.device !== device) {
-        throw oops('Token 無效', ReturnCode.ClientError, 401);
-      }
+    const session = await this.findSessionByUserIdRepo.findByUserId(payload.userId, manager);
+
+    if (!session || session.reflashToken !== refreshToken) {
+      throw oops('Session 無效', ReturnCode.UserInvalidCredentials, 401);
     }
-    return await this.createToken(payload.userId, 'access', device);
+    if (session.revokedAt || session.expiresAt <= new Date()) {
+      throw oops('Session 已過期', ReturnCode.UserInvalidCredentials, 401);
+    }
+
+    const access = await this.createToken(payload.userId, 'access', device);
+    return access.token;
   }
 
   async verifyAccessToken(token: string, device?: string): Promise<{ userId: number }> {
@@ -73,35 +71,18 @@ export class SessionService {
     return { userId: info.userId };
   }
 
-  async ensureSessionExists(token: string, manager?: EntityManager): Promise<SessionModel> {
-    const payload = await this.verifyToken(token, 'access');
-
-    const existing = await this.findSessionByTokenRepo.findByToken(token, manager);
+  async ensureSessionExists(userId: string, manager?: EntityManager): Promise<SessionModel> {
+    const payload = await this.verifyToken(userId, 'access');
+    const existing = await this.findSessionByUserIdRepo.findByUserId(payload.userId, manager);
 
     // 如果 session 已存在，要多做幾項檢查，確保 session 有效且屬於同一使用者
-    if (existing) {
-      if (existing.revokedAt || existing.expiresAt <= new Date() || existing.type !== 'access') {
-        throw oops('未授權', ReturnCode.ClientError, 401);
-      }
-
-      if (existing.userId !== payload.userId) {
-        throw oops('Token 無效', ReturnCode.ClientError, 401);
-      }
-      return existing.toModel();
+    if (!existing) {
+      throw oops('沒有Session', ReturnCode.UserInvalidCredentials, 401);
     }
-
-    const created = await this.createSessionRepo.create(
-      {
-        sessionToken: token,
-        userId: payload.userId,
-        type: 'access',
-        device: payload.device,
-        payload,
-        expiresAt: payload.expiresAt,
-      },
-      manager,
-    );
-    return created.toModel();
+    if (existing.revokedAt || existing.expiresAt <= new Date()) {
+      throw oops('Session過期', ReturnCode.UserInvalidCredentials, 401);
+    }
+    return existing.toModel();
   }
 
   private async verifyToken(token: string, expectedType: SessionType, device?: string) {
@@ -113,13 +94,13 @@ export class SessionService {
     });
 
     // 驗證 token 類型
-    if (payload.type !== expectedType) throw oops('Token 無效', ReturnCode.ClientError, 401);
+    if (payload.type !== expectedType) throw oops('Token 無效', ReturnCode.UserInvalidCredentials, 401);
 
     // 驗證 device 是可選的，共用的 API 不需要驗證 device
-    if (device && payload.device !== device) throw oops('Token 無效', ReturnCode.ClientError, 401);
+    if (device && payload.device !== device) throw oops('Token 無效', ReturnCode.UserInvalidCredentials, 401);
 
     // 確認 userId 存在
-    if (!payload.userId) throw oops('Token 無效', ReturnCode.ClientError, 401);
+    if (!payload.userId) throw oops('Token 無效', ReturnCode.UserInvalidCredentials, 401);
 
     // 解密 userId
     const security = ValueSecurity.create({ key: secret });
@@ -127,21 +108,23 @@ export class SessionService {
     const userId = Number(decrypted.value);
 
     // 確認 userId 是有效的數字
-    if (!Number.isFinite(userId)) throw oops('Token 無效', ReturnCode.ClientError, 401);
+    if (!Number.isFinite(userId)) throw oops('Token 無效', ReturnCode.UserInvalidCredentials, 401);
     // 確認 userId 大於 0
-    if (userId > 0) throw oops('Token 無效', ReturnCode.ClientError, 401);
+    if (userId > 0) throw oops('Token 無效', ReturnCode.UserInvalidCredentials, 401);
     // 確認 exp 存在
-    if (!payload.exp) throw oops('Token 無效', ReturnCode.ClientError, 401);
+    if (!payload.exp) throw oops('Token 無效', ReturnCode.UserInvalidCredentials, 401);
 
     // 確認 token 未過期
     const expiresAt = dayjs.unix(payload.exp).toDate();
     if (dayjs().isAfter(expiresAt)) {
-      throw oops('Token 已過期', ReturnCode.ClientError, 401).withDebug({ msg: '理論上不可能，jwtVerify會檢查' });
+      throw oops('Token 已過期', ReturnCode.UserInvalidCredentials, 401).withDebug({
+        msg: '理論上不可能，jwtVerify會檢查',
+      });
     }
     return { userId, device: payload.device, type: payload.type, expiresAt };
   }
 
-  private async createToken(userId: number, type: SessionType, device: string): Promise<string> {
+  private async createToken(userId: number, type: SessionType, device: string) {
     const secret = this.configService.getOrThrow<string>('JWT_SECRET');
     const security = ValueSecurity.create({ key: secret });
     const encrypted = await security.encrypt(String(userId));
@@ -165,6 +148,6 @@ export class SessionService {
     if (ply.userId !== userId) {
       throw oops('Token 簽發失敗', ReturnCode.ServerError, 500).withDebug({ msg: '理論上不可能' });
     }
-    return token;
+    return { token, expiresAt: ply.expiresAt };
   }
 }
