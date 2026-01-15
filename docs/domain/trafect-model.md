@@ -1,35 +1,13 @@
 # Trafect Model
 
+## TODO
+
+"idempotencyKey": "unique-key-123", // 幂等鍵，防止重複事件
+uk2: (idempotencyKey) WHERE idempotencyKey IS NOT NULL
+
+UserEntity 要加入最後登入時間
+
 ## Event Sourcing
-
-- ProjectionCheckpoint
-
-```json
-{
-  "id": 1, // 自動遞增流水號
-  "code": "", // 投影代碼 唯一識別
-  "name": "", // 投影名稱
-  "lastEventId": 100, // 最後處理的 event_store_events.id default 0
-  "status": "running", // running | paused（暫停） | failed (等待重試) | startup(啟動)
-  "maxRetry": 5, // 最大重試次數 -1 表示無限重試
-  "currentRetry": 0, // 當前重試次數
-  "retryInterval": 60, // 重試間隔秒數，參考 last_updated_at
-  // jsonb array maxItems > max(maxRetry,20)
-  "logs": [
-    {
-      "level": "info", // info | warning | error
-      "timestamp": "2024-01-01T00:00:00Z",
-      "message": "Projection started"
-    }
-  ],
-
-  "updatedAt": "2024-01-01T00:00:00Z",
-  "createdAt": "2024-01-01T00:00:00Z"
-}
-```
-
-uk: (code)
-code 使用 ModuleEnum 定義
 
 - PlatformEventStreamHead
 
@@ -53,33 +31,62 @@ constraint：currentVersion >= 0
 ```json
 {
   "id": 1, // pk 自動遞增流水號
-  "uuid": "", // 必填 事件唯一識別碼 UUID v4, DEFULT gen_random_uuid()
-  "idempotencyKey": "unique-key-123", // 幂等鍵，防止重複事件
+  "uuid": "", // 必填 auto-generated uuid v4
 
-  "name": "", // 必填 事件名稱
   "streamType": "User", //必填 事件所屬的 Aggregate Type
   "streamId": "", //必填 事件所屬的 Aggregate ID
-  "version": 1, //必填 事件所屬的 Aggregate Version 樂觀鎖 (從 1 開始遞增)
+  "version": 1, //必填 事件所屬的 Aggregate Version 從 1 開始遞增
+  "name": "", // 必填 事件名稱
 
-  "correlationId": "", //選填 同一條業務流程（Business Flow / Trace）共用的 uuid
-  "causationId": "", //選填 被哪一個前一個事件 / 命令造成的 uuid
+  "occurredAt": "2024-01-01T00:00:00Z", // DEFAULT now()
 
-  "createdAt": "2024-01-01T00:00:00Z", // DEFAULT now()
-
-  "metadata": {}, // jsonb 不含上面的 metadata
+  "metadata": {
+    "correlationId": "", //選填 同一條業務流程（Business Flow / Trace）共用的 uuid
+    "causationId": "" //選填 被哪一個前一個事件 / 命令造成的 uuid
+  }, // jsonb 不含上面的 metadata
   "payload": {} // jsonb
 }
 ```
 
 StreamType 使用 ModuleEnum 定義
 
+pk: (id, occurredAt)
+idx: (occurredAt, streamType)
 uk1: (streamType, streamId, version)
-uk2: (streamType, streamId, idempotencyKey) WHERE idempotencyKey IS NOT NULL
 
-idx: (createdAt)
-idx: (correlationId, id) WHERE correlationId IS NOT NULL
+// 未來規劃 idx: (metadata->correlationId, id, occurredAt) WHERE correlationId IS NOT NULL
+// 未來規劃 partitioned by: range(occurredAt) INTERVAL '1 month' 後 uk1, uk2,只針對當月資料與前一個月建立索引,歷史資料只建立 uk1
 
-// 未來規劃 partitioned by: range(createdAt) INTERVAL '1 month' 後 uk1, uk2,只針對當月資料與前一個月建立索引,歷史資料只建立 uk1
+## Bath JOB
+
+```json
+{
+  "id": 1, // 自動遞增流水號
+  "code": "", // 投影代碼 唯一識別
+  "name": "", // 投影名稱
+  "status": "running", // running | paused（暫停） | failed (等待重試) | startup(啟動)
+  "maxRetry": 5, // 最大重試次數 -1 表示無限重試
+  "currentRetry": 0, // 當前重試次數
+  "retryInterval": 60, // 重試間隔秒數，參考 last_updated_at
+
+  "type": "projection", // projection | other types
+  "lastEventId": 100, // 最後處理的 event_store_events.id default 0
+  // jsonb array maxItems > max(maxRetry,20)
+  "logs": [
+    {
+      "level": "info", // info | warning | error
+      "timestamp": "2024-01-01T00:00:00Z",
+      "message": "Projection started"
+    }
+  ],
+
+  "updatedAt": "2024-01-01T00:00:00Z",
+  "createdAt": "2024-01-01T00:00:00Z"
+}
+```
+
+uk: (code)
+code 使用 ModuleEnum 定義
 
 ## User
 
