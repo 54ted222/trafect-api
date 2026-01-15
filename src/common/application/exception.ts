@@ -31,3 +31,10 @@ export class Exception extends Error {
 export const oops = (message: string, code: ReturnCode = ReturnCode.ServerError, httpStatus: number = 500) => {
   return new Exception({ message, code, httpStatus });
 };
+
+export const toException = (err: any): Exception => {
+  if (err instanceof Exception) {
+    return err;
+  }
+  return oops(err?.message ?? 'Unknown Error').withCause(err);
+};

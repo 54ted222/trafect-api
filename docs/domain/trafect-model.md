@@ -16,22 +16,31 @@ UserEntity 要加入最後登入時間
   "id": 1,
   "email": "", // unique
   "nickName": "",
+  "avatarUrl": "",
 
+  // 登入資訊
   "auth": {
-    "provider": ["password", "google"], // password | google
-    "password": ""
+    "provider": {
+      "password": {
+        "password": ""
+      }
+    }, // password | google
+    "loginCount": 0,
+    "lastLoginAt": "2024-01-01T00:00:00Z"
   },
+
+  "isParntner": false, // 是否為商戶夥伴
+  "isMember": false, // 是否為會員
+
+  // 敏感個資資訊，加密存儲
   "profile": {
-    // 非系統必須欄位
-    "phone": "",
-    "avatarUrl": ""
+    "phone": ""
   },
-  "key": "", // 用於加密 profile 的 key (uuid)
+  "key": "", // 用於加密 profile 的 key
   "status": "active", // active | inactive | banned
   "version": 1,
-  "lastLoginAt": "2024-01-01T00:00:00Z",
-  "createdAt": "2024-01-01T00:00:00Z",
   "updatedAt": "2024-01-01T00:00:00Z",
+  "createdAt": "2024-01-01T00:00:00Z",
   "deletedAt": "2024-01-01T00:00:00Z" // 軟刪除時間
 }
 ```
@@ -137,17 +146,32 @@ code 使用 ModuleEnum 定義
   "id": 1,
   "email": "", // unique
   "nickName": "",
-  "version": 1,
+  "avatarUrl": "",
+
+  // 登入資訊
   "auth": {
-    "provider": ["password", "google"], // password | google
-    "password": ""
+    "provider": {
+      "password": {
+        "password": ""
+      }
+    }, // password | google
+    "loginCount": 0,
+    "lastLoginAt": "2024-01-01T00:00:00Z"
   },
+
+  "isParntner": false, // 是否為商戶夥伴
+  "isMember": false, // 是否為會員
+
+  // 敏感個資資訊，加密存儲
   "profile": {
-    // 非系統必須欄位
-    "phone": "",
-    "avatarUrl": ""
+    "phone": ""
   },
-  "status": "active" // active | inactive | banned
+  "key": "", // 用於加密 profile 的 key
+  "status": "active", // active | inactive | banned
+  "version": 1,
+  "updatedAt": "2024-01-01T00:00:00Z",
+  "createdAt": "2024-01-01T00:00:00Z",
+  "deletedAt": "2024-01-01T00:00:00Z" // 軟刪除時間
 }
 ```
 
