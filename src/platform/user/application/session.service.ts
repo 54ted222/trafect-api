@@ -110,7 +110,7 @@ export class SessionService {
     // 確認 userId 是有效的數字
     if (!Number.isFinite(userId)) throw oops('Token 無效', ReturnCode.UserInvalidCredentials, 401);
     // 確認 userId 大於 0
-    if (userId > 0) throw oops('Token 無效', ReturnCode.UserInvalidCredentials, 401);
+    if (userId <= 0) throw oops('Token 無效', ReturnCode.UserInvalidCredentials, 401);
     // 確認 exp 存在
     if (!payload.exp) throw oops('Token 無效', ReturnCode.UserInvalidCredentials, 401);
 
