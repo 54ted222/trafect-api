@@ -6,12 +6,12 @@ import { EntityManager } from 'typeorm';
 
 import { oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
-import { SessionModel, SessionType } from '../domain/session.model';
-import { ValueSecurity } from '../domain/value-protection.value';
-import { CreateSessionRepo } from '../infrastructure/create-session.repo';
-import { DeleteExpiredSessionsRepo } from '../infrastructure/delete-expired-sessions.repo';
-import { FindSessionByUserIdRepo } from '../infrastructure/find-session-by-user-id.repo';
-import { RevokeSessionsRepo } from '../infrastructure/revoke-sessions.repo';
+import { TokenModel, SessionType } from '../domain/token.model';
+import { ValueSecurity } from '../../user/domain/value-protection.value';
+import { CreateTokenRepo } from '../infrastructure/create-token-model.repo';
+import { DeleteExpiredTokenModelsRepo } from '../infrastructure/delete-expired-token-models.repo';
+import { FindTokenModelByUserIdRepo } from '../infrastructure/find-token-model-by-user-id.repo';
+import { RevokeTokenModelsRepo } from '../infrastructure/revoke-token-models.repo';
 
 type SessionJwtPayload = {
   userId: string;
@@ -20,27 +20,28 @@ type SessionJwtPayload = {
 };
 
 @Injectable()
-export class SessionService {
+export class TokenService {
   constructor(
     private readonly configService: ConfigService,
-    private readonly createSessionRepo: CreateSessionRepo,
-    private readonly findSessionByUserIdRepo: FindSessionByUserIdRepo,
-    private readonly revokeSessionsRepo: RevokeSessionsRepo,
-    private readonly deleteExpiredSessionsRepo: DeleteExpiredSessionsRepo,
+    private readonly createTokenRepo: CreateTokenRepo,
+    private readonly findTokenModelByUserIdRepo: FindTokenModelByUserIdRepo,
+    private readonly revokeTokenModelsRepo: RevokeTokenModelsRepo,
+    private readonly deleteExpiredTokenModelsRepo: DeleteExpiredTokenModelsRepo,
   ) {}
 
   async cleanUpExpiredTokens(manager?: EntityManager): Promise<number> {
-    return this.deleteExpiredSessionsRepo.deleteExpired(new Date(), manager);
+    return this.deleteExpiredTokenModelsRepo.deleteExpired(new Date(), manager);
   }
 
-  async createLoginTokens(userId: number, device: string = 'web', manager?: EntityManager) {
-    await this.revokeSessionsRepo.revoke({ userId: userId }, manager);
+  async createLoginTokens(userId: number, device: string, manager?: EntityManager) {
+    await this.revokeTokenModelsRepo.revoke({ userId: userId, device }, manager);
     const refresh = await this.createToken(userId, 'refresh', device);
     const access = await this.createToken(userId, 'access', device);
 
-    const session = await this.createSessionRepo.create(
+    const session = await this.createTokenRepo.create(
       {
         sessionToken: refresh.token,
+        device: device,
         userId: userId,
         payload: {},
         expiresAt: refresh.expiresAt,
@@ -53,11 +54,17 @@ export class SessionService {
 
   async createAccessToken(refreshToken: string, device: string = 'web', manager?: EntityManager): Promise<string> {
     const payload = await this.verifyToken(refreshToken, 'refresh', device);
-    const session = await this.findSessionByUserIdRepo.findByUserId(payload.userId, manager);
+
+    const session = await this.findTokenModelByUserIdRepo.findByUserId(payload.userId, manager);
 
     if (!session || session.reflashToken !== refreshToken) {
       throw oops('Session 無效', ReturnCode.UserInvalidCredentials, 401);
     }
+
+    if (session.device !== device) {
+      throw oops('Session 裝置不符', ReturnCode.UserInvalidCredentials, 401);
+    }
+
     if (session.revokedAt || session.expiresAt <= new Date()) {
       throw oops('Session 已過期', ReturnCode.UserInvalidCredentials, 401);
     }
@@ -71,9 +78,8 @@ export class SessionService {
     return { userId: info.userId };
   }
 
-  async ensureSessionExists(userId: string, manager?: EntityManager): Promise<SessionModel> {
-    const payload = await this.verifyToken(userId, 'access');
-    const existing = await this.findSessionByUserIdRepo.findByUserId(payload.userId, manager);
+  async ensureSessionExists(userId: number, manager?: EntityManager): Promise<TokenModel> {
+    const existing = await this.findTokenModelByUserIdRepo.findByUserId(userId, manager);
 
     // 如果 session 已存在，要多做幾項檢查，確保 session 有效且屬於同一使用者
     if (!existing) {

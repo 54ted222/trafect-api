@@ -8,7 +8,7 @@ import { IEventPublisher } from '../common/application/event-publisher';
 
 // Infrastructure
 import { UserEntity } from './user/infrastructure/entity/user.entity';
-import { SessionEntity } from './user/infrastructure/entity/session.entity';
+import { TokenEntity } from './token/infrastructure/entity/token.entity';
 import { PlatformEventStoreEntity } from './user/infrastructure/entity/platform-event-store.entity';
 import { FindUserByEmailRepo } from './user/infrastructure/find-user-by-email.repo';
 import { CreateUserRepo } from './user/infrastructure/create-user.repo';
@@ -16,21 +16,21 @@ import { CreatePlatformEventStoreRepo } from './user/infrastructure/create-platf
 import { FindUserByIdRepo } from './user/infrastructure/find-user-by-id.repo';
 import { UpdateUserProfileRepo } from './user/infrastructure/update-user-profile.repo';
 import { UpdateUserAuthRepo } from './user/infrastructure/update-user-auth.repo';
-import { CreateSessionRepo } from './user/infrastructure/create-session.repo';
-import { FindSessionByUserIdRepo } from './user/infrastructure/find-session-by-user-id.repo';
-import { RevokeSessionsRepo } from './user/infrastructure/revoke-sessions.repo';
-import { DeleteExpiredSessionsRepo } from './user/infrastructure/delete-expired-sessions.repo';
+import { CreateTokenRepo } from './token/infrastructure/create-token-model.repo';
+import { FindTokenModelByUserIdRepo } from './token/infrastructure/find-token-model-by-user-id.repo';
+import { RevokeTokenModelsRepo } from './token/infrastructure/revoke-token-models.repo';
+import { DeleteExpiredTokenModelsRepo } from './token/infrastructure/delete-expired-token-models.repo';
 
 // Application
 import { RegisterUserCommand } from './user/application/register.command';
 import { LoginUserCommand } from './user/application/login.command';
 import { GetPersonalProfileQuery } from './user/application/get-personal-profile.query';
 import { UpdatePersonalProfileCommand } from './user/application/update-personal-profile.command';
-import { SessionService } from './user/application/session.service';
-import { SessionFacade } from './user/entrypoint/session.facade';
+import { TokenService } from './token/application/token.service';
+import { TokenFacade } from './token/entrypoint/token.facade';
 import { GetUserService } from './user/application/get-user.service';
 
-const platformEntities = [UserEntity, SessionEntity, PlatformEventStoreEntity];
+const platformEntities = [UserEntity, TokenEntity, PlatformEventStoreEntity];
 
 const userRepos = [
   FindUserByEmailRepo,
@@ -39,10 +39,10 @@ const userRepos = [
   FindUserByIdRepo,
   UpdateUserProfileRepo,
   UpdateUserAuthRepo,
-  CreateSessionRepo,
-  FindSessionByUserIdRepo,
-  RevokeSessionsRepo,
-  DeleteExpiredSessionsRepo,
+  CreateTokenRepo,
+  FindTokenModelByUserIdRepo,
+  RevokeTokenModelsRepo,
+  DeleteExpiredTokenModelsRepo,
 ];
 
 const userUseCases = [RegisterUserCommand, LoginUserCommand, GetPersonalProfileQuery, UpdatePersonalProfileCommand];
@@ -60,8 +60,8 @@ const userUseCases = [RegisterUserCommand, LoginUserCommand, GetPersonalProfileQ
     // Application Layer
     ...userUseCases,
     GetUserService,
-    SessionService,
-    SessionFacade,
+    TokenService,
+    TokenFacade,
     // common services
     { provide: UnitOfWork, useClass: TypeOrmUnitOfWork },
     IEventPublisher,
@@ -69,7 +69,7 @@ const userUseCases = [RegisterUserCommand, LoginUserCommand, GetPersonalProfileQ
   exports: [
     // 暴露給其他模組使用的服務
     ...userUseCases,
-    SessionFacade,
+    TokenFacade,
   ],
 })
 export class PlatformCoreModule {}

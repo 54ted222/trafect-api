@@ -1,15 +1,18 @@
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-import { SessionModel } from '../../domain/session.model';
+import { TokenModel } from '../../domain/token.model';
 
-@Entity({ name: 'Sessions' })
-@Index('uk_Session_userId', ['userId'], { unique: true })
-@Index('idx_Session_expiresAt', ['expiresAt'], { where: '"revokedAt" IS NOT NULL' })
-export class SessionEntity {
+@Entity({ name: 'Tokens' })
+@Index('uk_Token_userId', ['userId', 'device'], { unique: true })
+@Index('idx_Token_expiresAt', ['expiresAt'], { where: '"revokedAt" IS NOT NULL' })
+export class TokenEntity {
   @PrimaryGeneratedColumn('increment')
   id: number;
 
   @Column({ type: 'text' })
   reflashToken: string;
+
+  @Column({ type: 'text' })
+  device: string;
 
   @Column({ type: 'int' })
   userId: number;
@@ -29,14 +32,14 @@ export class SessionEntity {
   @CreateDateColumn({ name: 'createdAt' })
   createdAt: Date;
 
-  toModel(): SessionModel {
+  toModel(): TokenModel {
     return {
       id: this.id,
       reflashToken: this.reflashToken,
       userId: this.userId,
 
       payload: this.payload,
-
+      device: this.device,
       revokedAt: this.revokedAt ?? undefined,
       expiresAt: this.expiresAt,
       updatedAt: this.updatedAt,

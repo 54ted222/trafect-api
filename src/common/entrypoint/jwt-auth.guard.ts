@@ -3,11 +3,11 @@ import { Request } from 'express';
 
 import { oops } from '../application/exception';
 import { ReturnCode } from '../application/return-code';
-import { SessionFacade } from '../../platform/user/entrypoint/session.facade';
+import { TokenFacade } from '../../platform/token/entrypoint/token.facade';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
-  constructor(private readonly sessionFacade: SessionFacade) {}
+  constructor(private readonly tokenFacade: TokenFacade) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>();
@@ -23,7 +23,7 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     try {
-      const session = await this.sessionFacade.verifyAccessToken(token);
+      const session = await this.tokenFacade.verifyAccessToken(token);
       const tokenUserId = session.userId;
 
       const paramsUserId = request.params?.userId;

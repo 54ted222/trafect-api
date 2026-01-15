@@ -2,21 +2,21 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 
-import { SessionEntity } from './entity/session.entity';
+import { TokenEntity } from './entity/token.entity';
 
 @Injectable()
-export class DeleteExpiredSessionsRepo {
+export class DeleteExpiredTokenModelsRepo {
   constructor(
-    @InjectRepository(SessionEntity)
-    private readonly sessionRepo: Repository<SessionEntity>,
+    @InjectRepository(TokenEntity)
+    private readonly sessionRepo: Repository<TokenEntity>,
   ) {}
 
   async deleteExpired(now: Date = new Date(), manager?: EntityManager): Promise<number> {
-    const repo = manager ? manager.getRepository(SessionEntity) : this.sessionRepo;
+    const repo = manager ? manager.getRepository(TokenEntity) : this.sessionRepo;
     const result = await repo
       .createQueryBuilder()
       .delete()
-      .from(SessionEntity)
+      .from(TokenEntity)
       .where('expiresAt <= :now', { now })
       .execute();
 

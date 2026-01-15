@@ -1,8 +1,9 @@
 export type SessionType = 'access' | 'refresh';
 
-export type SessionModel = {
+export type TokenModel = {
   id: number;
   reflashToken: string;
+  device: string;
   userId: number;
   payload: Record<string, unknown>;
   revokedAt?: Date | null;

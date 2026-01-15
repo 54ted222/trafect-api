@@ -6,7 +6,7 @@ import { FindUserByEmailRepo } from '../infrastructure/find-user-by-email.repo';
 import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-event-store.repo';
 import { UserPassword } from '../domain/password.value';
 import { UpdateUserAuthRepo } from '../infrastructure/update-user-auth.repo';
-import { SessionService } from './session.service';
+import { TokenService } from '../../token/application/token.service';
 import { BaseType, IBaseUseCase } from '../../../common/application/base-type';
 import { DomainCommand, DomainEvent } from '../../../common/application/domain-enum';
 import { IEventPublisher } from '../../../common/application/event-publisher';
@@ -86,7 +86,7 @@ export class LoginUserCommand implements IBaseUseCase {
     private readonly unitOfWork: UnitOfWork,
     private readonly eventPublisher: IEventPublisher,
     private readonly updateUserAuthRepo: UpdateUserAuthRepo,
-    private readonly sessionService: SessionService,
+    private readonly tokenService: TokenService,
   ) {}
 
   async execute(command: LoginCommandDto): Promise<LoginResultDto> {
@@ -125,7 +125,11 @@ export class LoginUserCommand implements IBaseUseCase {
           throw oops('使用者不存在', ReturnCode.UserNotFound, 404);
         }
 
-        const tokens = await this.sessionService.createLoginTokens(updatedUser.id, command.payload.device, manager);
+        const tokens = await this.tokenService.createLoginTokens(
+          updatedUser.id,
+          command.payload.device ?? 'web',
+          manager,
+        );
 
         const event: UserLoggedInEventDto = {
           metadata: {
