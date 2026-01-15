@@ -9,6 +9,7 @@ import { JwtToken } from '../common/application/jwt-token';
 
 // Infrastructure
 import { UserEntity } from './user/infrastructure/entity/user.entity';
+import { SessionEntity } from './user/infrastructure/entity/session.entity';
 import { PlatformEventStoreEntity } from './user/infrastructure/entity/platform-event-store.entity';
 import { FindUserByEmailRepo } from './user/infrastructure/find-user-by-email.repo';
 import { CreateUserRepo } from './user/infrastructure/create-user.repo';
@@ -16,14 +17,20 @@ import { CreatePlatformEventStoreRepo } from './user/infrastructure/create-platf
 import { FindUserByIdRepo } from './user/infrastructure/find-user-by-id.repo';
 import { UpdateUserProfileRepo } from './user/infrastructure/update-user-profile.repo';
 import { UpdateUserAuthRepo } from './user/infrastructure/update-user-auth.repo';
+import { CreateSessionRepo } from './user/infrastructure/create-session.repo';
+import { FindSessionByTokenRepo } from './user/infrastructure/find-session-by-token.repo';
+import { RevokeSessionsRepo } from './user/infrastructure/revoke-sessions.repo';
+import { DeleteExpiredSessionsRepo } from './user/infrastructure/delete-expired-sessions.repo';
 
 // Application
 import { RegisterUserCommand } from './user/application/register.command';
 import { LoginUserCommand } from './user/application/login.command';
 import { GetPersonalProfileQuery } from './user/application/get-personal-profile.query';
 import { UpdatePersonalProfileCommand } from './user/application/update-personal-profile.command';
+import { SessionService } from './user/application/session.service';
+import { SessionFacade } from './user/entrypoint/session.facade';
 
-const platformEntities = [UserEntity, PlatformEventStoreEntity];
+const platformEntities = [UserEntity, SessionEntity, PlatformEventStoreEntity];
 
 const userRepos = [
   FindUserByEmailRepo,
@@ -32,6 +39,10 @@ const userRepos = [
   FindUserByIdRepo,
   UpdateUserProfileRepo,
   UpdateUserAuthRepo,
+  CreateSessionRepo,
+  FindSessionByTokenRepo,
+  RevokeSessionsRepo,
+  DeleteExpiredSessionsRepo,
 ];
 
 const userUseCases = [RegisterUserCommand, LoginUserCommand, GetPersonalProfileQuery, UpdatePersonalProfileCommand];
@@ -48,6 +59,8 @@ const userUseCases = [RegisterUserCommand, LoginUserCommand, GetPersonalProfileQ
     ...userRepos,
     // Application Layer
     ...userUseCases,
+    SessionService,
+    SessionFacade,
     // common services
     { provide: UnitOfWork, useClass: TypeOrmUnitOfWork },
     IEventPublisher,
@@ -57,6 +70,7 @@ const userUseCases = [RegisterUserCommand, LoginUserCommand, GetPersonalProfileQ
     // 暴露給其他模組使用的服務
     ...userUseCases,
     JwtToken,
+    SessionFacade,
   ],
 })
 export class PlatformCoreModule {}

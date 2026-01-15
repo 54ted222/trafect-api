@@ -1,5 +1,5 @@
 import { Check, Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
-import { DomainEvent } from '../../../common/application/domain-enum';
+import { DomainEvent } from '../../../../common/application/domain-enum';
 
 @Entity({ name: 'PlatformEventStore' })
 @Check('chk_PlatformEventStore_version', '"version" >= 1')

@@ -2,17 +2,16 @@ import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { EntityManager } from 'typeorm';
 
-import { IBaseUseCase, BaseType } from '../../common/application/base-type';
-import { DomainCommand, DomainEvent } from '../../common/application/domain-enum';
-import { ReturnCode } from '../../common/application/return-code';
-import { oops } from '../../common/application/exception';
-import { UnitOfWork } from '../../common/application/unit-of-work';
-
 import { FindUserByEmailRepo } from '../infrastructure/find-user-by-email.repo';
 import { CreateUserRepo } from '../infrastructure/create-user.repo';
 import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-event-store.repo';
-import { IEventPublisher } from '../../common/application/event-publisher';
 import { UserPassword } from '../domain/password.value';
+import { BaseType, IBaseUseCase } from '../../../common/application/base-type';
+import { DomainCommand, DomainEvent } from '../../../common/application/domain-enum';
+import { IEventPublisher } from '../../../common/application/event-publisher';
+import { oops } from '../../../common/application/exception';
+import { ReturnCode } from '../../../common/application/return-code';
+import { UnitOfWork } from '../../../common/application/unit-of-work';
 
 // Command Payload
 export type RegisterCommandPayload = {

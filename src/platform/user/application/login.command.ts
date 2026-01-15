@@ -1,25 +1,24 @@
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import { EntityManager } from 'typeorm';
 
-import { IBaseUseCase, BaseType } from '../../common/application/base-type';
-import { DomainCommand, DomainEvent } from '../../common/application/domain-enum';
-import { ReturnCode } from '../../common/application/return-code';
-import { oops } from '../../common/application/exception';
-
 import { FindUserByEmailRepo } from '../infrastructure/find-user-by-email.repo';
 import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-event-store.repo';
-import { IEventPublisher } from '../../common/application/event-publisher';
-import { UnitOfWork } from '../../common/application/unit-of-work';
 import { UserPassword } from '../domain/password.value';
-import { JwtToken } from '../../common/application/jwt-token';
 import { UpdateUserAuthRepo } from '../infrastructure/update-user-auth.repo';
+import { SessionService } from './session.service';
+import { BaseType, IBaseUseCase } from '../../../common/application/base-type';
+import { DomainCommand, DomainEvent } from '../../../common/application/domain-enum';
+import { IEventPublisher } from '../../../common/application/event-publisher';
+import { oops } from '../../../common/application/exception';
+import { ReturnCode } from '../../../common/application/return-code';
+import { UnitOfWork } from '../../../common/application/unit-of-work';
 
 // Command Payload
 export type LoginCommandPayload = {
   email: string;
   password: string;
+  device?: string;
 };
 
 // Command DTO
@@ -37,7 +36,8 @@ export class LoginCommandDto implements BaseType {
 export type LoginResultPayload = {
   userId: number;
   email: string;
-  token: string;
+  accessToken: string;
+  refreshToken: string;
 };
 
 // Event Payload
@@ -82,12 +82,11 @@ export class LoginResultDto implements BaseType {
 export class LoginUserCommand implements IBaseUseCase {
   constructor(
     private readonly findUserByEmailRepo: FindUserByEmailRepo,
-    private readonly configService: ConfigService,
     private readonly createPlatformEventStoreRepo: CreatePlatformEventStoreRepo,
     private readonly unitOfWork: UnitOfWork,
     private readonly eventPublisher: IEventPublisher,
-    private readonly jwtToken: JwtToken,
     private readonly updateUserAuthRepo: UpdateUserAuthRepo,
+    private readonly sessionService: SessionService,
   ) {}
 
   async execute(command: LoginCommandDto): Promise<LoginResultDto> {
@@ -110,16 +109,8 @@ export class LoginUserCommand implements IBaseUseCase {
       }
 
       const executionTimeMs = Date.now() - startTime;
-      const expiresIn = this.configService.get<string>('JWT_EXPIRES_IN') ?? '1h';
-      const token = await this.jwtToken.sign(
-        {
-          email: user.email,
-          userId: user.id,
-        },
-        { subject: String(user.id), expiresIn },
-      );
 
-      const { event } = await this.unitOfWork.execute(async (manager: EntityManager) => {
+      const { event, tokens } = await this.unitOfWork.execute(async (manager: EntityManager) => {
         const occurredAt = new Date();
         const updatedUser = await this.updateUserAuthRepo.updateLogin(
           {
@@ -133,6 +124,8 @@ export class LoginUserCommand implements IBaseUseCase {
         if (!updatedUser) {
           throw oops('使用者不存在', ReturnCode.UserNotFound, 404);
         }
+
+        const tokens = await this.sessionService.createLoginTokens(updatedUser, command.payload.device, manager);
 
         const event: UserLoggedInEventDto = {
           metadata: {
@@ -154,7 +147,7 @@ export class LoginUserCommand implements IBaseUseCase {
 
         await this.createPlatformEventStoreRepo.create(event, manager);
 
-        return { event };
+        return { event, tokens };
       });
 
       await this.eventPublisher.publishOne(event);
@@ -170,7 +163,8 @@ export class LoginUserCommand implements IBaseUseCase {
         payload: {
           userId: user.id,
           email: user.email,
-          token,
+          accessToken: tokens.accessToken,
+          refreshToken: tokens.refreshToken,
         },
       };
     } catch (error) {

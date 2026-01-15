@@ -1,13 +1,12 @@
 import { LoginCommandDto } from '../../application/login.command';
-import { DomainCommand } from '../../../common/application/domain-enum';
 import { FindUserByEmailRepo } from '../../infrastructure/find-user-by-email.repo';
-import { ConfigService } from '@nestjs/config';
 import { CreatePlatformEventStoreRepo } from '../../infrastructure/create-platform-event-store.repo';
-import { IEventPublisher } from '../../../common/application/event-publisher';
-import { UnitOfWork } from '../../../common/application/unit-of-work';
 import { EntityManager } from 'typeorm';
 import { UpdateUserAuthRepo } from '../../infrastructure/update-user-auth.repo';
-import { JwtToken } from '../../../common/application/jwt-token';
+import { SessionService } from '../../application/session.service';
+import { DomainCommand } from '../../../../common/application/domain-enum';
+import { UnitOfWork } from '../../../../common/application/unit-of-work';
+import { IEventPublisher } from '../../../../common/application/event-publisher';
 
 export const makeLoginCommand = (overrides?: Partial<LoginCommandDto>): LoginCommandDto => ({
   metadata: {
@@ -36,26 +35,24 @@ export const makeLoginDeps = (overrides?: {
   createEventStore?: jest.Mock;
   publishOne?: jest.Mock;
   updateLogin?: jest.Mock;
-  signToken?: jest.Mock;
-  config?: Record<string, string>;
+  createLoginTokens?: jest.Mock;
 }) => {
   const findByEmail = overrides?.findByEmail ?? jest.fn().mockResolvedValue(null);
   const createEventStore = overrides?.createEventStore ?? jest.fn();
   const publishOne = overrides?.publishOne ?? jest.fn();
   const updateLogin = overrides?.updateLogin ?? jest.fn();
-  const signToken = overrides?.signToken ?? jest.fn().mockResolvedValue('mock-token');
-  const config = overrides?.config ?? {};
-  const get = jest.fn((key: string) => config[key]);
+  const createLoginTokens =
+    overrides?.createLoginTokens ??
+    jest.fn().mockResolvedValue({ accessToken: 'mock-access', refreshToken: 'mock-refresh' });
   const unitOfWork = makeUnitOfWork();
 
   return {
     findUserByEmailRepo: { findByEmail } as unknown as FindUserByEmailRepo,
-    configService: { get } as unknown as ConfigService,
     createPlatformEventStoreRepo: { create: createEventStore } as unknown as CreatePlatformEventStoreRepo,
     eventPublisher: { publishOne } as unknown as IEventPublisher,
     updateUserAuthRepo: { updateLogin } as unknown as UpdateUserAuthRepo,
-    jwtToken: { sign: signToken } as unknown as JwtToken,
+    sessionService: { createLoginTokens } as unknown as SessionService,
     unitOfWork,
-    spies: { findByEmail, createEventStore, publishOne, get, updateLogin, signToken },
+    spies: { findByEmail, createEventStore, publishOne, updateLogin, createLoginTokens },
   };
 };

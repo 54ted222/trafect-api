@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 
 import { PlatformEventStoreEntity } from './entity/platform-event-store.entity';
-import { DomainEvent } from '../../common/application/domain-enum';
+import { DomainEvent } from '../../../common/application/domain-enum';
 
 export type CreatePlatformEventStoreInput = {
   metadata: {

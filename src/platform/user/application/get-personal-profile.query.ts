@@ -1,11 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
-import { IBaseUseCase, BaseType } from '../../common/application/base-type';
-import { DomainQuery } from '../../common/application/domain-enum';
-import { ReturnCode } from '../../common/application/return-code';
-import { oops } from '../../common/application/exception';
-
 import { FindUserByIdRepo } from '../infrastructure/find-user-by-id.repo';
+import { BaseType, IBaseUseCase } from '../../../common/application/base-type';
+import { DomainQuery } from '../../../common/application/domain-enum';
+import { oops } from '../../../common/application/exception';
+import { ReturnCode } from '../../../common/application/return-code';
 
 // Query Payload
 export type GetPersonalProfileQueryPayload = {

@@ -4,12 +4,11 @@ import { randomUUID } from 'crypto';
 import { Request } from 'express';
 import dayjs from 'dayjs';
 
-import { DomainQuery } from '../../common/application/domain-enum';
-import { ReturnCode } from '../../common/application/return-code';
-import { oops } from '../../common/application/exception';
-import { JwtAuthGuard } from '../../common/entrypoint/jwt-auth.guard';
-
 import { GetPersonalProfileQuery, GetPersonalProfileQueryDto } from '../application/get-personal-profile.query';
+import { JwtAuthGuard } from '../../../common/entrypoint/jwt-auth.guard';
+import { DomainQuery } from '../../../common/application/domain-enum';
+import { oops } from '../../../common/application/exception';
+import { ReturnCode } from '../../../common/application/return-code';
 
 @ApiTags('personal')
 @Controller()

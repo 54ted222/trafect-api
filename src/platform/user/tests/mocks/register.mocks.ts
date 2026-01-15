@@ -1,12 +1,14 @@
 import { EntityManager } from 'typeorm';
 
 import { RegisterCommandDto } from '../../application/register.command';
-import { DomainCommand } from '../../../common/application/domain-enum';
+
 import { FindUserByEmailRepo } from '../../infrastructure/find-user-by-email.repo';
 import { CreateUserRepo } from '../../infrastructure/create-user.repo';
 import { CreatePlatformEventStoreRepo } from '../../infrastructure/create-platform-event-store.repo';
-import { UnitOfWork } from '../../../common/application/unit-of-work';
-import { IEventPublisher } from '../../../common/application/event-publisher';
+
+import { UnitOfWork } from '../../../../common/application/unit-of-work';
+import { DomainCommand } from '../../../../common/application/domain-enum';
+import { IEventPublisher } from '../../../../common/application/event-publisher';
 
 export const makeRegisterCommand = (overrides?: Partial<RegisterCommandDto>): RegisterCommandDto => ({
   metadata: {
@@ -25,6 +27,7 @@ export const makeRegisterCommand = (overrides?: Partial<RegisterCommandDto>): Re
   ...overrides,
 });
 
+// eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
 export const makeUnitOfWork = (): UnitOfWork & { session: EntityManager } => {
   const session = {} as EntityManager;
   return {

@@ -1,7 +1,8 @@
 import { CompactEncrypt, compactDecrypt, decodeProtectedHeader } from 'jose';
 import * as crypto from 'crypto';
-import { oops } from '../../common/application/exception';
+
 import { v4 as uuidv4 } from 'uuid';
+import { oops } from '../../../common/application/exception';
 /**
  * @example
  * const key = ProfileSecurity.generateKey();

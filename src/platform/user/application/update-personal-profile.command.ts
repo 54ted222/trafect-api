@@ -2,15 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { EntityManager, OptimisticLockVersionMismatchError } from 'typeorm';
 
-import { IBaseUseCase, BaseType } from '../../common/application/base-type';
-import { DomainCommand, DomainEvent } from '../../common/application/domain-enum';
-import { ReturnCode } from '../../common/application/return-code';
-import { oops } from '../../common/application/exception';
-import { UnitOfWork } from '../../common/application/unit-of-work';
-import { IEventPublisher } from '../../common/application/event-publisher';
-
 import { UpdateUserProfileRepo } from '../infrastructure/update-user-profile.repo';
 import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-event-store.repo';
+import { BaseType, IBaseUseCase } from '../../../common/application/base-type';
+import { DomainCommand, DomainEvent } from '../../../common/application/domain-enum';
+import { IEventPublisher } from '../../../common/application/event-publisher';
+import { oops } from '../../../common/application/exception';
+import { ReturnCode } from '../../../common/application/return-code';
+import { UnitOfWork } from '../../../common/application/unit-of-work';
 
 // Command Payload
 export type UpdatePersonalProfileCommandPayload = {

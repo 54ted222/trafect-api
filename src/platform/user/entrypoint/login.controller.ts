@@ -1,12 +1,11 @@
 import { Body, Controller, Post, Headers } from '@nestjs/common';
-import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsOptional, IsString, MinLength } from 'class-validator';
 import { ApiBody, ApiHeader, ApiOperation, ApiResponse, ApiTags, ApiProperty } from '@nestjs/swagger';
 import { randomUUID } from 'crypto';
 import dayjs from 'dayjs';
 
-import { DomainCommand } from '../../common/application/domain-enum';
-
 import { LoginUserCommand, LoginCommandDto } from '../application/login.command';
+import { DomainCommand } from '../../../common/application/domain-enum';
 
 class LoginRequestPayload {
   @ApiProperty({ example: 'user@example.com' })
@@ -19,6 +18,11 @@ class LoginRequestPayload {
   @IsNotEmpty()
   @MinLength(6)
   password: string;
+
+  @ApiProperty({ example: 'ios:device-id', required: false })
+  @IsString()
+  @IsOptional()
+  device?: string;
 }
 
 @ApiTags('auth')

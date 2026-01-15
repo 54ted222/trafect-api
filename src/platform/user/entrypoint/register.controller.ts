@@ -12,7 +12,7 @@ import {
 import { randomUUID } from 'crypto';
 import dayjs from 'dayjs';
 
-import { DomainCommand } from '../../common/application/domain-enum';
+import { DomainCommand } from '../../../common/application/domain-enum';
 
 import { RegisterUserCommand, RegisterCommandDto } from '../application/register.command';
 

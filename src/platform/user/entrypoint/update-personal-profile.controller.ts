@@ -14,10 +14,10 @@ import { randomUUID } from 'crypto';
 import { Request } from 'express';
 import dayjs from 'dayjs';
 
-import { DomainCommand } from '../../common/application/domain-enum';
-import { ReturnCode } from '../../common/application/return-code';
-import { oops } from '../../common/application/exception';
-import { JwtAuthGuard } from '../../common/entrypoint/jwt-auth.guard';
+import { DomainCommand } from '../../../common/application/domain-enum';
+import { ReturnCode } from '../../../common/application/return-code';
+import { oops } from '../../../common/application/exception';
+import { JwtAuthGuard } from '../../../common/entrypoint/jwt-auth.guard';
 import {
   UpdatePersonalProfileCommand,
   UpdatePersonalProfileCommandDto,

@@ -5,7 +5,7 @@ import { ConfigService } from '@nestjs/config';
 
 import dataSource from '../core/database/data-source';
 import { JwtToken } from '../common/application/jwt-token';
-import { UserEntity } from '../platform/infrastructure/entity/user.entity';
+import { UserEntity } from '../platform/user/infrastructure/entity/user.entity';
 
 const main = async () => {
   const emailArg = process.argv[2];

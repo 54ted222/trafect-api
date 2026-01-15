@@ -105,11 +105,11 @@ module-name
       |   └── (unit-group) # 單元測試
       |       └── (test-name).spec.ts
       ├── entrypoint # 入口層
-      |   ├── (action-name).facade.ts # 提供給其他模組使用的統一接口
       |   ├── (action-name).cronjob.ts # 排程任務
       |   ├── (action-name).consumer.ts # 事件處理器
       |   └── (action-name).controller.ts # RESTful 控制器
       ├── application # 應用層
+      |   ├── (action-name).facade.ts # 提供給其他模組使用的統一接口
       |   ├── (action-name).command.ts # 變更資料的操作
       |   ├── (action-name).query.ts # 僅限讀取資料的操作
       |   └── (action-name).usecase.ts # 共用的業務邏輯
