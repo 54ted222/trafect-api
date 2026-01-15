@@ -10,6 +10,8 @@ import { IEventPublisher } from '../../../common/application/event-publisher';
 import { oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
 import { UnitOfWork } from '../../../common/application/unit-of-work';
+import { ProfileSecurityService } from './profile-security.service';
+import { GetUserService } from './get-user.service';
 
 // Command Payload
 export type UpdatePersonalProfileCommandPayload = {
@@ -92,6 +94,7 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
     private readonly createPlatformEventStoreRepo: CreatePlatformEventStoreRepo,
     private readonly unitOfWork: UnitOfWork,
     private readonly eventPublisher: IEventPublisher,
+    private readonly getUserService: GetUserService,
   ) {}
 
   async execute(command: UpdatePersonalProfileCommandDto): Promise<UpdatePersonalProfileResultDto> {
@@ -104,6 +107,15 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
       }
 
       const { user, event } = await this.unitOfWork.execute(async (manager: EntityManager) => {
+        const existingUser = await this.getUserService.getUserById(command.payload.userId, manager);
+        if (!existingUser) {
+          throw oops('使用者不存在', ReturnCode.UserNotFound, 404);
+        }
+
+        const encryptedProfile = await ProfileSecurityService.encryptProfile(existingUser.key, {
+          phone,
+        });
+
         const user = await this.updateUserProfileRepo.updateProfile(
           {
             userId: command.payload.userId,
@@ -111,7 +123,7 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
             nickName,
             avatarUrl,
             profile: {
-              phone,
+              phone: encryptedProfile?.phone,
             },
           },
           manager,
@@ -122,6 +134,7 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
         }
 
         const occurredAt = new Date();
+        const decryptedProfile = await ProfileSecurityService.decryptProfile(user.key, user.profile);
         const event: UserProfileUpdatedEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
@@ -139,13 +152,13 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
             nickName: user.nickName,
             avatarUrl: user.avatarUrl,
             version: user.version,
-            profile: user.profile,
+            profile: decryptedProfile,
           },
         };
 
         await this.createPlatformEventStoreRepo.create(event, manager);
 
-        return { user, event };
+        return { user: { ...user, profile: decryptedProfile }, event };
       });
 
       await this.eventPublisher.publishOne(event);

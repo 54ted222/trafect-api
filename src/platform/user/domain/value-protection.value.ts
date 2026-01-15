@@ -5,18 +5,18 @@ import { v4 as uuidv4 } from 'uuid';
 import { oops } from '../../../common/application/exception';
 /**
  * @example
- * const key = ProfileSecurity.generateKey();
- * const systemKey = ProfileSecurity.generateSystemKey();
+ * const key = ValueSecurity.generateKey();
+ * const systemKey = valueSecurity.generateSystemKey();
  *
- * const profileSecurity = ProfileSecurity.create({ key });
+ * const valueSecurity = valueSecurity.create({ key });
  *
- * const protectedValue = await profileSecurity.encrypt('my sensitive data');
- * protectedValue.kid === ProfileSecurity.getKid(protectedValue.toString()); ; // 'default.1'
+ * const protectedValue = await valueSecurity.encrypt('my sensitive data');
+ * protectedValue.kid === valueSecurity.getKid(protectedValue.toString()); ; // 'default.1'
  *
- * const plainValue = await profileSecurity.decrypt(protectedValue.toString());
+ * const plainValue = await valueSecurity.decrypt(protectedValue.toString());
  * console.log(plainValue.toString()); // 'my sensitive data'
  */
-export class ProfileSecurity {
+export class ValueSecurity {
   private constructor(
     private readonly key: string,
     /* key id，可用來區分不同加密邏輯, group.version */
@@ -25,8 +25,8 @@ export class ProfileSecurity {
     private readonly systemKey?: string,
   ) {}
 
-  static create(obj: { key: string; kid?: string; systemKey?: string }): ProfileSecurity {
-    return new ProfileSecurity(obj.key, obj.kid, obj.systemKey);
+  static create(obj: { key: string; kid?: string; systemKey?: string }): ValueSecurity {
+    return new ValueSecurity(obj.key, obj.kid, obj.systemKey);
   }
 
   private get realKey(): string {
@@ -39,7 +39,7 @@ export class ProfileSecurity {
    * - enc: A256GCM（AES-256-GCM）
    */
   async encrypt(data: string): Promise<ProfileProtectedValue> {
-    const secret = ProfileSecurity.deriveA256Key(this.realKey);
+    const secret = ValueSecurity.deriveA256Key(this.realKey);
 
     const jwe = await new CompactEncrypt(new TextEncoder().encode(data))
       .setProtectedHeader({ alg: 'dir', enc: 'A256GCM', kid: this.kid })
@@ -54,9 +54,9 @@ export class ProfileSecurity {
   async decrypt(jwe: string): Promise<ProfilePlainValue> {
     const header = decodeProtectedHeader(jwe);
     if (header.kid !== this.kid) {
-      throw oops('ProfileSecurity.decrypt: kid 不符合');
+      throw oops('ValueSecurity.decrypt: kid 不符合');
     }
-    const secret = ProfileSecurity.deriveA256Key(this.realKey);
+    const secret = ValueSecurity.deriveA256Key(this.realKey);
     const { plaintext } = await compactDecrypt(jwe, secret);
     return ProfilePlainValue.from(new TextDecoder().decode(plaintext), header.kid);
   }
@@ -77,7 +77,7 @@ export class ProfileSecurity {
   static getKid(protectedValue: string): string {
     const header = decodeProtectedHeader(protectedValue);
     if (!header.kid) {
-      throw oops('ProfileSecurity.getKid: kid 不存在');
+      throw oops('ValueSecurity.getKid: kid 不存在');
     }
     return header.kid;
   }

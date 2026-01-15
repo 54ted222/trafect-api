@@ -5,7 +5,6 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 import { UnitOfWork } from '../common/application/unit-of-work';
 import { TypeOrmUnitOfWork } from '../common/infrastructure/typeorm-unit-of-work';
 import { IEventPublisher } from '../common/application/event-publisher';
-import { JwtToken } from '../common/application/jwt-token';
 
 // Infrastructure
 import { UserEntity } from './user/infrastructure/entity/user.entity';
@@ -29,6 +28,7 @@ import { GetPersonalProfileQuery } from './user/application/get-personal-profile
 import { UpdatePersonalProfileCommand } from './user/application/update-personal-profile.command';
 import { SessionService } from './user/application/session.service';
 import { SessionFacade } from './user/entrypoint/session.facade';
+import { GetUserService } from './user/application/get-user.service';
 
 const platformEntities = [UserEntity, SessionEntity, PlatformEventStoreEntity];
 
@@ -59,17 +59,16 @@ const userUseCases = [RegisterUserCommand, LoginUserCommand, GetPersonalProfileQ
     ...userRepos,
     // Application Layer
     ...userUseCases,
+    GetUserService,
     SessionService,
     SessionFacade,
     // common services
     { provide: UnitOfWork, useClass: TypeOrmUnitOfWork },
     IEventPublisher,
-    JwtToken,
   ],
   exports: [
     // 暴露給其他模組使用的服務
     ...userUseCases,
-    JwtToken,
     SessionFacade,
   ],
 })

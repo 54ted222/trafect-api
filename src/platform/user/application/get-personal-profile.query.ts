@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { FindUserByIdRepo } from '../infrastructure/find-user-by-id.repo';
+import { GetUserService } from './get-user.service';
 import { BaseType, IBaseUseCase } from '../../../common/application/base-type';
 import { DomainQuery } from '../../../common/application/domain-enum';
 import { oops } from '../../../common/application/exception';
@@ -56,13 +56,13 @@ export class GetPersonalProfileResultDto implements BaseType {
 
 @Injectable()
 export class GetPersonalProfileQuery implements IBaseUseCase {
-  constructor(private readonly findUserByIdRepo: FindUserByIdRepo) {}
+  constructor(private readonly getUserService: GetUserService) {}
 
   async execute(query: GetPersonalProfileQueryDto): Promise<GetPersonalProfileResultDto> {
     const startTime = Date.now();
 
     try {
-      const user = await this.findUserByIdRepo.findById(query.payload.userId);
+      const user = await this.getUserService.getUserById(query.payload.userId);
       if (!user) {
         throw oops('使用者不存在', ReturnCode.UserNotFound, 404);
       }

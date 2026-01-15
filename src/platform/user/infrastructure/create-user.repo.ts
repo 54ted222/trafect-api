@@ -3,13 +3,13 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 
 import { UserEntity } from './entity/user.entity';
-import { UserModel, UserStatus } from '../domain/user.model';
-import { ProfileSecurity } from '../domain/profile-protection.value';
+import { UserModel, UserProfile, UserStatus } from '../domain/user.model';
 
 export type CreateUserInput = {
   email: string;
   password: string;
-  phone?: string;
+  profile?: UserProfile;
+  key: string;
   nickName?: string;
   avatarUrl?: string;
 };
@@ -23,6 +23,7 @@ export class CreateUserRepo {
 
   async create(input: CreateUserInput, manager?: EntityManager): Promise<UserModel> {
     const repo = manager ? manager.getRepository(UserEntity) : this.userRepo;
+
     const entity = repo.create({
       email: input.email.toLowerCase(),
       avatarUrl: input.avatarUrl,
@@ -35,12 +36,10 @@ export class CreateUserRepo {
         loginCount: 0,
         lastLoginAt: null,
       },
-      profile: {
-        phone: input.phone,
-      },
+      profile: input.profile,
       isParntner: false,
       isMember: false,
-      key: ProfileSecurity.generateKey(),
+      key: input.key,
       nickName: input.nickName,
       status: UserStatus.Active,
     });

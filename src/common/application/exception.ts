@@ -38,3 +38,7 @@ export const toException = (err: any): Exception => {
   }
   return oops(err?.message ?? 'Unknown Error').withCause(err);
 };
+
+export const isException = (err: any): err is Exception => {
+  return err instanceof Exception;
+};

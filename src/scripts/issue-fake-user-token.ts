@@ -1,37 +1,60 @@
 import 'dotenv/config';
 import { readFile, writeFile } from 'fs/promises';
 import { resolve } from 'path';
-import { ConfigService } from '@nestjs/config';
+import { randomUUID } from 'crypto';
+import { NestFactory } from '@nestjs/core';
+import dayjs from 'dayjs';
 
-import dataSource from '../core/database/data-source';
-import { JwtToken } from '../common/application/jwt-token';
-import { UserEntity } from '../platform/user/infrastructure/entity/user.entity';
+import { AppCoreModule } from '../core/app.core.module';
+import { RegisterUserCommand, RegisterCommandDto } from '../platform/user/application/register.command';
+import { LoginUserCommand, LoginCommandDto } from '../platform/user/application/login.command';
+import { DomainCommand } from '../common/application/domain-enum';
+import { ReturnCode } from '../common/application/return-code';
+
+// cli
+// yarn generate:token [email] [password] [device]
 
 const main = async () => {
   const emailArg = process.argv[2];
+  const passwordArg = process.argv[3];
+  const deviceArg = process.argv[4];
+  const email = emailArg ?? `faker+${Date.now()}@faker.local`;
+  const password = passwordArg ?? 'password123';
 
-  await dataSource.initialize();
+  const app = await NestFactory.createApplicationContext(AppCoreModule, { logger: ['error', 'warn'] });
+
   try {
-    const user = emailArg ? await getUserByEmail(emailArg) : await getFakeUser();
-    if (!user) {
-      throw new Error(emailArg ? `User not found: ${emailArg}` : 'No fake user found');
-    }
+    const registerCommand = app.get(RegisterUserCommand);
+    const loginCommand = app.get(LoginUserCommand);
 
-    const token = await signToken(user);
-    await updateSwaggerAuthToken(token);
+    const registered = await registerUser(registerCommand, {
+      email,
+      password,
+      phone: '09987654321',
+      nickName: `FakerUser(${new Date().toLocaleString()})`,
+    });
+
+    const loginResult = await loginUser(loginCommand, {
+      email: registered.email,
+      password,
+      device: deviceArg,
+    });
+
+    await updateSwaggerAuthToken(loginResult.accessToken);
     console.log(
       JSON.stringify(
         {
-          userId: user.id,
-          email: user.email,
-          token,
+          userId: loginResult.userId,
+          email: loginResult.email,
+          refreshToken: loginResult.refreshToken,
+          accessToken: loginResult.accessToken,
         },
         null,
         2,
       ),
     );
   } finally {
-    await dataSource.destroy();
+    await app.close();
   }
 };
 
@@ -40,31 +63,44 @@ main().catch((error) => {
   process.exit(1);
 });
 
-const getUserByEmail = async (email: string) => {
-  const repo = dataSource.getRepository(UserEntity);
-  return repo.findOne({ where: { email: email.toLowerCase() } });
-};
-
-const getFakeUser = async () => {
-  const repo = dataSource.getRepository(UserEntity);
-  return repo
-    .createQueryBuilder('user')
-    .where('user.email LIKE :email', { email: '%@faker.local' })
-    .orderBy('user.createdAt', 'DESC')
-    .getOne();
-};
-
-const signToken = async (user: UserEntity) => {
-  const expiresIn = process.env.JWT_EXPIRES_IN ?? '1h';
-  const configService = new ConfigService();
-  const jwtToken = new JwtToken(configService);
-  return jwtToken.sign(
-    {
-      email: user.email,
-      userId: user.id,
+const registerUser = async (
+  command: RegisterUserCommand,
+  payload: { email: string; password: string; phone: string; nickName?: string; avatarUrl?: string },
+) => {
+  const commandDto: RegisterCommandDto = {
+    metadata: {
+      requestId: randomUUID(),
+      occurredAt: dayjs().toDate(),
+      type: 'command',
+      name: DomainCommand.User_Register,
     },
-    { subject: String(user.id), expiresIn },
-  );
+    payload,
+  };
+
+  try {
+    const result = await command.execute(commandDto);
+    return result.payload;
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === ReturnCode.UserEmailExists) {
+      return { userId: 0, email: payload.email };
+    }
+    throw error;
+  }
+};
+
+const loginUser = async (command: LoginUserCommand, payload: { email: string; password: string; device?: string }) => {
+  const commandDto: LoginCommandDto = {
+    metadata: {
+      requestId: randomUUID(),
+      occurredAt: dayjs().toDate(),
+      type: 'command',
+      name: DomainCommand.User_Login,
+    },
+    payload,
+  };
+
+  const result = await command.execute(commandDto);
+  return result.payload;
 };
 
 const updateSwaggerAuthToken = async (token: string) => {

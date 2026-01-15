@@ -2,7 +2,7 @@ import { faker } from '@faker-js/faker';
 import { MigrationInterface, QueryRunner } from 'typeorm';
 import { DomainEvent } from '../../common/application/domain-enum';
 
-import { ProfileSecurity } from '../../platform/user/domain/profile-protection.value';
+import { ValueSecurity } from '../../platform/user/domain/value-protection.value';
 import { PlatformEventStoreEntity } from '../../platform/user/infrastructure/entity/platform-event-store.entity';
 import { UserEntity } from '../../platform/user/infrastructure/entity/user.entity';
 import { UserPassword } from '../../platform/user/domain/password.value';
@@ -39,7 +39,7 @@ export class FakeUser1768288378963 implements MigrationInterface {
         },
         isParntner: faker.datatype.boolean(),
         isMember: faker.datatype.boolean(),
-        key: ProfileSecurity.generateKey(),
+        key: ValueSecurity.generateKey(),
         status: faker.helpers.arrayElement([UserStatus.Active, UserStatus.Active, UserStatus.Banned]),
       };
     });

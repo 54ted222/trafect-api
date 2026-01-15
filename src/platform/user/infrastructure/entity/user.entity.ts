@@ -35,8 +35,8 @@ export class UserEntity {
   @Column({ type: 'boolean', default: false })
   isMember: boolean;
 
-  @Column({ name: 'key', type: 'text', nullable: true })
-  key?: string;
+  @Column({ name: 'key', type: 'text', nullable: false })
+  key: string;
 
   @Column({ name: 'nickName', type: 'text', nullable: true })
   nickName?: string;

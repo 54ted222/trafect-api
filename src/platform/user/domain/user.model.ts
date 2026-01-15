@@ -8,7 +8,7 @@ export interface UserModel {
   isParntner: boolean;
   isMember: boolean;
   profile?: UserProfile;
-  key?: string;
+  key: string;
   status: UserStatus;
   version: number;
   updatedAt: Date;

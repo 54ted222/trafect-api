@@ -6,10 +6,12 @@ import { FindUserByEmailRepo } from '../infrastructure/find-user-by-email.repo';
 import { CreateUserRepo } from '../infrastructure/create-user.repo';
 import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-event-store.repo';
 import { UserPassword } from '../domain/password.value';
+import { ValueSecurity } from '../domain/value-protection.value';
+import { ProfileSecurityService } from './profile-security.service';
 import { BaseType, IBaseUseCase } from '../../../common/application/base-type';
 import { DomainCommand, DomainEvent } from '../../../common/application/domain-enum';
 import { IEventPublisher } from '../../../common/application/event-publisher';
-import { oops } from '../../../common/application/exception';
+import { isException, oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
 import { UnitOfWork } from '../../../common/application/unit-of-work';
 
@@ -103,19 +105,25 @@ export class RegisterUserCommand implements IBaseUseCase {
 
       // 3. 在事務中創建用戶並收集事件
       const { user, event } = await this.unitOfWork.execute(async (manager: EntityManager) => {
+        const key = ValueSecurity.generateKey();
+        const encryptedProfile = await ProfileSecurityService.encryptProfile(key, {
+          phone: command.payload.phone,
+        });
+
         // 創建用戶
         const user = await this.createUserRepo.create(
           {
             password: hashedPassword.value,
             email: command.payload.email,
-            phone: command.payload.phone,
+            profile: encryptedProfile,
+            key,
             nickName: command.payload.nickName,
             avatarUrl: command.payload.avatarUrl,
           },
           manager,
         );
 
-        // 4. 發布領域事件
+        // 4. 創建領域事件
         const occurredAt = new Date();
         const event: UserRegisteredEventDto = {
           metadata: {
@@ -134,23 +142,23 @@ export class RegisterUserCommand implements IBaseUseCase {
             email: user.email,
           },
         };
-
         await this.createPlatformEventStoreRepo.create(event, manager);
 
         return { user, event };
       });
 
+      // 5. 發佈事件
       await this.eventPublisher.publishOne(event);
 
-      // 5. 返回結果
+      // 6. 返回結果
       const executionTimeMs = Date.now() - startTime;
       return {
         metadata: {
-          requestId: command.metadata.requestId,
-          occurredAt: new Date(),
           type: 'result',
-          executionTimeMs,
           code: ReturnCode.Success,
+          occurredAt: new Date(),
+          requestId: command.metadata.requestId,
+          executionTimeMs,
         },
         payload: {
           userId: user.id,
@@ -158,10 +166,8 @@ export class RegisterUserCommand implements IBaseUseCase {
         },
       };
     } catch (error) {
-      if (error instanceof Error && 'code' in error) {
-        throw error;
-      }
-      throw oops('註冊失敗', ReturnCode.ServerError, 500);
+      if (isException(error)) throw error;
+      throw oops('註冊失敗', ReturnCode.ServerError, 500).withCause(error);
     }
   }
 }

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 
 import { UserEntity } from './entity/user.entity';
 import { UserModel } from '../domain/user.model';
@@ -12,8 +12,9 @@ export class FindUserByEmailRepo {
     private readonly userRepo: Repository<UserEntity>,
   ) {}
 
-  async findByEmail(email: string): Promise<UserModel | null> {
-    const entity = await this.userRepo.findOne({ where: { email: email.toLowerCase() } });
+  async findByEmail(email: string, manager?: EntityManager): Promise<UserModel | null> {
+    const repo = manager ? manager.getRepository(UserEntity) : this.userRepo;
+    const entity = await repo.findOne({ where: { email: email.toLowerCase() } });
     if (!entity) {
       return null;
     }

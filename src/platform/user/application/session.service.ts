@@ -2,9 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import dayjs from 'dayjs';
 import { EntityManager } from 'typeorm';
+import { SignJWT, jwtVerify, JWTPayload } from 'jose';
 
 import { UserModel } from '../domain/user.model';
-import { ProfileSecurity } from '../domain/profile-protection.value';
+import { ValueSecurity } from '../domain/value-protection.value';
 import { SessionRecordPayload, SessionType } from '../domain/session.model';
 import { CreateSessionRepo } from '../infrastructure/create-session.repo';
 import { FindSessionByTokenRepo } from '../infrastructure/find-session-by-token.repo';
@@ -12,7 +13,6 @@ import { RevokeSessionsRepo } from '../infrastructure/revoke-sessions.repo';
 import { DeleteExpiredSessionsRepo } from '../infrastructure/delete-expired-sessions.repo';
 import { FindUserByIdRepo } from '../infrastructure/find-user-by-id.repo';
 import { oops } from '../../../common/application/exception';
-import { JwtToken } from '../../../common/application/jwt-token';
 import { ReturnCode } from '../../../common/application/return-code';
 
 export type SessionJwtPayload = SessionRecordPayload & {
@@ -28,20 +28,24 @@ export type CreateLoginTokensResult = {
 
 @Injectable()
 export class SessionService {
+  private readonly jwtToken: JwtToken;
+
   constructor(
-    private readonly jwtToken: JwtToken,
     private readonly configService: ConfigService,
     private readonly createSessionRepo: CreateSessionRepo,
     private readonly findSessionByTokenRepo: FindSessionByTokenRepo,
     private readonly revokeSessionsRepo: RevokeSessionsRepo,
     private readonly deleteExpiredSessionsRepo: DeleteExpiredSessionsRepo,
     private readonly findUserByIdRepo: FindUserByIdRepo,
-  ) {}
+  ) {
+    const secret = this.configService.get<string>('JWT_SECRET') ?? '';
+    this.jwtToken = new JwtToken(secret);
+  }
 
   async createLoginTokens(user: UserModel, device?: string, manager?: EntityManager): Promise<CreateLoginTokensResult> {
     await this.revokeAllSessions({ userId: user.id, device }, manager);
-    const refreshToken = await this.createToken(user, 'refresh', device, this.getRefreshExpiresIn(), manager);
-    const accessToken = await this.createToken(user, 'access', device, this.getAccessExpiresIn(), manager);
+    const refreshToken = await this.createToken(user, 'refresh', device, manager);
+    const accessToken = await this.createToken(user, 'access', device, manager);
 
     return { accessToken, refreshToken };
   }
@@ -67,7 +71,7 @@ export class SessionService {
     }
 
     const device = payload.device ?? session.device ?? undefined;
-    return this.createToken(user, 'access', device, this.getAccessExpiresIn(), manager);
+    return this.createToken(user, 'access', device, manager);
   }
 
   async verifyRefreshToken(token: string): Promise<SessionJwtPayload> {
@@ -135,7 +139,7 @@ export class SessionService {
     user: UserModel,
     type: SessionType,
     device: string | undefined,
-    expiresIn: string,
+
     manager?: EntityManager,
   ): Promise<string> {
     const encryptedUserId = await this.encryptUserId(user);
@@ -145,6 +149,10 @@ export class SessionService {
       device,
       type,
     };
+    const expiresIn =
+      type === 'access'
+        ? this.getAccessExpiresIn()
+        : (this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ?? '7d');
 
     const token = await this.jwtToken.sign(payload, { subject: String(user.id), expiresIn });
     const expiresAt = this.resolveExpiresAt(expiresIn);
@@ -168,7 +176,7 @@ export class SessionService {
     if (!user.key) {
       throw oops('使用者資料異常', ReturnCode.ServerError, 500);
     }
-    const security = ProfileSecurity.create({ key: user.key });
+    const security = ValueSecurity.create({ key: user.key });
     const encrypted = await security.encrypt(String(user.id));
     return encrypted.value;
   }
@@ -199,10 +207,6 @@ export class SessionService {
     return this.configService.get<string>('JWT_EXPIRES_IN') ?? '1h';
   }
 
-  private getRefreshExpiresIn(): string {
-    return this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ?? '7d';
-  }
-
   private resolveExpiresAt(expiresIn: string): Date {
     const match = /^(\d+)([smhd])$/.exec(expiresIn);
     if (!match) {
@@ -219,5 +223,50 @@ export class SessionService {
     };
 
     return dayjs().add(amount, unitMap[unit]).toDate();
+  }
+}
+
+interface JwtAuthPayload extends JWTPayload {
+  sub?: string;
+  userId?: number | string;
+  email?: string;
+}
+
+type JwtSignOptions = {
+  subject?: string;
+  expiresIn?: string;
+};
+
+class JwtToken {
+  constructor(private readonly secret: string) {}
+
+  async sign(payload: JwtAuthPayload, options: JwtSignOptions = {}): Promise<string> {
+    const secret = this.getSecret();
+    const jwt = new SignJWT(payload).setProtectedHeader({ alg: 'HS256' }).setIssuedAt();
+
+    if (options.subject) {
+      jwt.setSubject(options.subject);
+    }
+
+    if (options.expiresIn) {
+      jwt.setExpirationTime(options.expiresIn);
+    }
+
+    return jwt.sign(new TextEncoder().encode(secret));
+  }
+
+  async verify(token: string): Promise<JwtAuthPayload> {
+    const secret = this.getSecret();
+    const { payload } = await jwtVerify<JwtAuthPayload>(token, new TextEncoder().encode(secret), {
+      algorithms: ['HS256'],
+    });
+    return payload;
+  }
+
+  private getSecret(): string {
+    if (!this.secret) {
+      throw oops('JWT_SECRET 未設定', ReturnCode.ServerError, 500);
+    }
+    return this.secret;
   }
 }
