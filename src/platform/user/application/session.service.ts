@@ -47,7 +47,8 @@ export class SessionService {
   ) {}
 
   async createLoginTokens(user: UserModel, device?: string, manager?: EntityManager): Promise<CreateLoginTokensResult> {
-    await this.revokeAllSessions({ userId: user.id, device }, manager);
+    await this.revokeSessionsRepo.revoke({ userId: user.id, type: 'refresh', device }, manager);
+    await this.revokeSessionsRepo.revoke({ userId: user.id, type: 'access', device }, manager);
     const refreshToken = await this.createToken(user, 'refresh', device, manager);
     const accessToken = await this.createToken(user, 'access', device, manager);
 
@@ -62,26 +63,17 @@ export class SessionService {
     }
 
     const userId = payload.uid;
-    if (!userId) {
-      throw oops('Token 無效', ReturnCode.ClientError, 401);
-    }
     if (session.userId !== userId) {
-      throw oops('Token 無效', ReturnCode.ClientError, 401);
+      throw oops('Token 無效', ReturnCode.ClientError, 401).withDebug({ msg: '理論上不可能' });
     }
 
     const user = await this.findUserByIdRepo.findById(userId, manager);
     if (!user) {
-      throw oops('使用者不存在', ReturnCode.UserNotFound, 404);
+      throw oops('使用者不存在', ReturnCode.UserNotFound, 404).withDebug({ msg: '理論上不可能' });
     }
 
     const device = payload.device ?? session.device ?? undefined;
     return this.createToken(user, 'access', device, manager);
-  }
-
-  async verifyRefreshToken(token: string, device?: string): Promise<{ userId: number }> {
-    const info = await this.verifyToken(token, 'refresh', device);
-
-    return { userId: info.uid };
   }
 
   async verifyAccessToken(token: string, device?: string): Promise<{ userId: number }> {
@@ -124,13 +116,6 @@ export class SessionService {
       manager,
     );
     return created.toModel();
-  }
-
-  async revokeAllSessions(
-    input: { userId: number; type?: SessionType; device?: string },
-    manager?: EntityManager,
-  ): Promise<number> {
-    return this.revokeSessionsRepo.revoke(input, manager);
   }
 
   async cleanUpExpiredTokens(manager?: EntityManager): Promise<number> {
