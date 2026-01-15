@@ -3,8 +3,7 @@ import { SessionModel } from '../../domain/session.model';
 
 @Entity({ name: 'Sessions' })
 @Index('uk_Session_userId', ['userId'], { unique: true })
-@Index('idx_Session_reflashToken', ['reflashToken'])
-@Index('idx_Session_expiresAt', ['expiresAt'])
+@Index('idx_Session_expiresAt', ['expiresAt'], { where: '"revokedAt" IS NOT NULL' })
 export class SessionEntity {
   @PrimaryGeneratedColumn('increment')
   id: number;

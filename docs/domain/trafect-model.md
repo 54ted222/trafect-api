@@ -50,10 +50,8 @@ UserEntity 要加入最後登入時間
 ```json
 {
   "id": 1, // 自動遞增流水號
-  "sessionToken": "", // 必填 唯一識別 session token jwt
-  "userId": 1, // reference to User.id
-  "type": "access", // access | refresh
-  "device": "", // optional 裝置識別
+  "reflashToken": "", // 必填 reflash token jwt
+  "userId": 1, // 唯一識別 reference to User.id
   "payload": {}, // jsonb
   "revokedAt": "2024-01-01T00:00:00Z", // session 被撤銷時間
   "expiresAt": "2024-01-01T00:00:00Z", // 必填 session 過期時間
@@ -62,8 +60,7 @@ UserEntity 要加入最後登入時間
 }
 ```
 
-uk: (sessionToken) // 呼叫API時使用
-idx: (userId, type, device) // 查詢使用者所有 session，用於登出與登入，撤銷所有 session
+uk: (userId) // 呼叫API時使用
 idx: (expiresAt) // 批次移除過期 session
 
 ```typescript
