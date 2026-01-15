@@ -8,8 +8,8 @@ import { SessionModel } from '../domain/session.model';
 export class SessionFacade {
   constructor(private readonly sessionService: SessionService) {}
 
-  verifyAccessToken(token: string) {
-    return this.sessionService.verifyAccessToken(token);
+  verifyAccessToken(token: string, device?: string): Promise<void> {
+    return this.sessionService.verifyAccessToken(token, device);
   }
 
   ensureSessionExists(token: string, manager?: EntityManager): Promise<SessionModel> {

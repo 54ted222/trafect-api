@@ -1,27 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import dayjs from 'dayjs';
+import { JWTPayload, SignJWT, jwtVerify } from 'jose';
 import { EntityManager } from 'typeorm';
-import { SignJWT, jwtVerify, JWTPayload } from 'jose';
 
-import { UserModel } from '../domain/user.model';
-import { ValueSecurity } from '../domain/value-protection.value';
-import { SessionModel, SessionType } from '../domain/session.model';
-import { CreateSessionRepo } from '../infrastructure/create-session.repo';
-import { FindSessionByTokenRepo } from '../infrastructure/find-session-by-token.repo';
-import { RevokeSessionsRepo } from '../infrastructure/revoke-sessions.repo';
-import { DeleteExpiredSessionsRepo } from '../infrastructure/delete-expired-sessions.repo';
-import { FindUserByIdRepo } from '../infrastructure/find-user-by-id.repo';
 import { oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
+import { SessionModel, SessionType } from '../domain/session.model';
+import { UserModel } from '../domain/user.model';
+import { ValueSecurity } from '../domain/value-protection.value';
+import { CreateSessionRepo } from '../infrastructure/create-session.repo';
+import { DeleteExpiredSessionsRepo } from '../infrastructure/delete-expired-sessions.repo';
+import { FindSessionByTokenRepo } from '../infrastructure/find-session-by-token.repo';
+import { FindUserByIdRepo } from '../infrastructure/find-user-by-id.repo';
+import { RevokeSessionsRepo } from '../infrastructure/revoke-sessions.repo';
 
-type SessionRecordPayload = {
+type SessionJwtPayload = {
   userId: string;
   device?: string;
   type: SessionType;
-};
-
-type SessionJwtPayload = SessionRecordPayload & {
   exp?: number;
   iat?: number;
   sub?: string;
@@ -81,12 +78,12 @@ export class SessionService {
     return this.createToken(user, 'access', device, manager);
   }
 
-  async verifyRefreshToken(token: string): Promise<SessionJwtPayload> {
-    return this.verifyToken(token, 'refresh');
+  async verifyRefreshToken(token: string, device?: string): Promise<void> {
+    await this.verifyToken(token, 'refresh', device);
   }
 
-  async verifyAccessToken(token: string): Promise<SessionJwtPayload> {
-    return this.verifyToken(token, 'access');
+  async verifyAccessToken(token: string, device?: string): Promise<void> {
+    await this.verifyToken(token, 'access', device);
   }
 
   async ensureSessionExists(token: string, manager?: EntityManager): Promise<SessionModel> {
@@ -100,7 +97,7 @@ export class SessionService {
       if (rawUserId && existing.userId !== rawUserId) {
         throw oops('Token 無效', ReturnCode.ClientError, 401);
       }
-      return this.toModel(existing);
+      return existing.toModel();
     }
 
     const userId = this.resolveRawUserId(payload);
@@ -108,7 +105,10 @@ export class SessionService {
       throw oops('未授權', ReturnCode.ClientError, 401);
     }
 
-    const expiresAt = payload.exp ? dayjs.unix(payload.exp).toDate() : this.resolveExpiresAt(this.getAccessExpiresIn());
+    if (!payload.exp) {
+      throw oops('Token 無效', ReturnCode.ClientError, 401);
+    }
+
     const created = await this.createSessionRepo.create(
       {
         sessionToken: token,
@@ -116,11 +116,11 @@ export class SessionService {
         type: 'access',
         device: payload.device,
         payload,
-        expiresAt,
+        expiresAt: dayjs.unix(payload.exp).toDate(),
       },
       manager,
     );
-    return this.toModel(created);
+    return created.toModel();
   }
 
   async revokeAllSessions(
@@ -134,10 +134,13 @@ export class SessionService {
     return this.deleteExpiredSessionsRepo.deleteExpired(new Date(), manager);
   }
 
-  private async verifyToken(token: string, expectedType: SessionType): Promise<SessionJwtPayload> {
+  private async verifyToken(token: string, expectedType: SessionType, device?: string): Promise<SessionJwtPayload> {
     const payload = (await this.jwtToken.verify(token)) as SessionJwtPayload;
     const type = payload.type ?? 'access';
     if (type !== expectedType) {
+      throw oops('Token 無效', ReturnCode.ClientError, 401);
+    }
+    if (device && payload.device !== device) {
       throw oops('Token 無效', ReturnCode.ClientError, 401);
     }
     return { ...payload, type } as SessionJwtPayload;
@@ -147,23 +150,21 @@ export class SessionService {
     user: UserModel,
     type: SessionType,
     device: string | undefined,
-
     manager?: EntityManager,
   ): Promise<string> {
-    const encryptedUserId = await this.encryptUserId(user);
-    const payload: SessionJwtPayload = {
-      userId: encryptedUserId,
-      uid: user.id,
-      device,
-      type,
-    };
+    const userId = await this.encryptUserId(user);
+    const payload: SessionJwtPayload = { userId, uid: user.id, device, type };
     const expiresIn =
       type === 'access'
         ? this.getAccessExpiresIn()
         : (this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ?? '7d');
 
     const token = await this.jwtToken.sign(payload, { subject: String(user.id), expiresIn });
-    const expiresAt = this.resolveExpiresAt(expiresIn);
+
+    const exp = (await this.jwtToken.verify(token)).exp;
+    if (!exp) {
+      throw oops('Token 無效，沒有exp', ReturnCode.ServerError, 500);
+    }
 
     await this.createSessionRepo.create(
       {
@@ -172,7 +173,7 @@ export class SessionService {
         type,
         device,
         payload,
-        expiresAt,
+        expiresAt: dayjs.unix(exp).toDate(),
       },
       manager,
     );
@@ -231,32 +232,6 @@ export class SessionService {
     };
 
     return dayjs().add(amount, unitMap[unit]).toDate();
-  }
-
-  private toModel(entity: {
-    id: number;
-    sessionToken: string;
-    userId: number;
-    type: SessionType;
-    device?: string | null;
-    payload: Record<string, unknown>;
-    revokedAt?: Date | null;
-    expiresAt: Date;
-    updatedAt: Date;
-    createdAt: Date;
-  }): SessionModel {
-    return {
-      id: entity.id,
-      sessionToken: entity.sessionToken,
-      userId: entity.userId,
-      type: entity.type,
-      device: entity.device ?? undefined,
-      payload: entity.payload,
-      revokedAt: entity.revokedAt ?? undefined,
-      expiresAt: entity.expiresAt,
-      updatedAt: entity.updatedAt,
-      createdAt: entity.createdAt,
-    };
   }
 }
 

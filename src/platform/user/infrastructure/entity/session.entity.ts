@@ -1,5 +1,5 @@
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-import { SessionType } from '../../domain/session.model';
+import { SessionModel, SessionType } from '../../domain/session.model';
 
 @Entity({ name: 'Sessions' })
 @Index('uk_Session_sessionToken', ['sessionToken'], { unique: true })
@@ -35,9 +35,19 @@ export class SessionEntity {
 
   @CreateDateColumn({ name: 'createdAt' })
   createdAt: Date;
+
+  toModel(): SessionModel {
+    return {
+      id: this.id,
+      sessionToken: this.sessionToken,
+      userId: this.userId,
+      type: this.type,
+      device: this.device ?? undefined,
+      payload: this.payload,
+      revokedAt: this.revokedAt ?? undefined,
+      expiresAt: this.expiresAt,
+      updatedAt: this.updatedAt,
+      createdAt: this.createdAt,
+    };
+  }
 }
-export type SessionRecordPayload = {
-  userId: string;
-  device?: string;
-  type: SessionType;
-};
