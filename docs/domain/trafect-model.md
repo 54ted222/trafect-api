@@ -7,6 +7,48 @@ uk2: (idempotencyKey) WHERE idempotencyKey IS NOT NULL
 
 UserEntity 要加入最後登入時間
 
+## User
+
+- User
+
+```json
+{
+  "id": 1,
+  "email": "", // unique
+  "nickName": "",
+
+  "auth": {
+    "provider": ["password", "google"], // password | google
+    "password": ""
+  },
+  "profile": {
+    // 非系統必須欄位
+    "phone": "",
+    "avatarUrl": ""
+  },
+  "key": "", // 用於加密 profile 的 key (uuid)
+  "status": "active", // active | inactive | banned
+  "version": 1,
+  "lastLoginAt": "2024-01-01T00:00:00Z",
+  "createdAt": "2024-01-01T00:00:00Z",
+  "updatedAt": "2024-01-01T00:00:00Z",
+  "deletedAt": "2024-01-01T00:00:00Z" // 軟刪除時間
+}
+```
+
+- Session
+
+```json
+{
+  "id": 1, // 自動遞增流水號
+  "userId": 1, // reference to User.id
+  "sessionToken": "", // 必填 唯一識別 session token
+  "expiresAt": "2024-01-01T00:00:00Z", // 必填 session 過期時間
+  "createdAt": "2024-01-01T00:00:00Z",
+  "updatedAt": "2024-01-01T00:00:00Z"
+}
+```
+
 ## Event Sourcing
 
 - PlatformEventStreamHead
