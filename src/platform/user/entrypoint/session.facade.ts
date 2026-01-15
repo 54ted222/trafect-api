@@ -8,7 +8,7 @@ import { SessionModel } from '../domain/session.model';
 export class SessionFacade {
   constructor(private readonly sessionService: SessionService) {}
 
-  verifyAccessToken(token: string, device?: string): Promise<void> {
+  verifyAccessToken(token: string, device?: string): Promise<{ userId: number }> {
     return this.sessionService.verifyAccessToken(token, device);
   }
 

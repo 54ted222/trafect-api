@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import dayjs from 'dayjs';
-import { JWTPayload, SignJWT, jwtVerify } from 'jose';
+import { SignJWT, jwtVerify } from 'jose';
 import { EntityManager } from 'typeorm';
 
 import { oops } from '../../../common/application/exception';
@@ -22,7 +22,7 @@ type SessionJwtPayload = {
   exp?: number;
   iat?: number;
   sub?: string;
-  uid?: number;
+  uid: number;
 };
 
 type CreateLoginTokensResult = {
@@ -30,10 +30,13 @@ type CreateLoginTokensResult = {
   refreshToken: string;
 };
 
+type JwtSignOptions = {
+  subject?: string;
+  expiresIn?: string;
+};
+
 @Injectable()
 export class SessionService {
-  private readonly jwtToken: JwtToken;
-
   constructor(
     private readonly configService: ConfigService,
     private readonly createSessionRepo: CreateSessionRepo,
@@ -41,10 +44,7 @@ export class SessionService {
     private readonly revokeSessionsRepo: RevokeSessionsRepo,
     private readonly deleteExpiredSessionsRepo: DeleteExpiredSessionsRepo,
     private readonly findUserByIdRepo: FindUserByIdRepo,
-  ) {
-    const secret = this.configService.get<string>('JWT_SECRET') ?? '';
-    this.jwtToken = new JwtToken(secret);
-  }
+  ) {}
 
   async createLoginTokens(user: UserModel, device?: string, manager?: EntityManager): Promise<CreateLoginTokensResult> {
     await this.revokeAllSessions({ userId: user.id, device }, manager);
@@ -61,7 +61,7 @@ export class SessionService {
       throw oops('未授權', ReturnCode.ClientError, 401);
     }
 
-    const userId = this.resolveRawUserId(payload);
+    const userId = payload.uid;
     if (!userId) {
       throw oops('Token 無效', ReturnCode.ClientError, 401);
     }
@@ -78,12 +78,15 @@ export class SessionService {
     return this.createToken(user, 'access', device, manager);
   }
 
-  async verifyRefreshToken(token: string, device?: string): Promise<void> {
-    await this.verifyToken(token, 'refresh', device);
+  async verifyRefreshToken(token: string, device?: string): Promise<{ userId: number }> {
+    const info = await this.verifyToken(token, 'refresh', device);
+
+    return { userId: info.uid };
   }
 
-  async verifyAccessToken(token: string, device?: string): Promise<void> {
-    await this.verifyToken(token, 'access', device);
+  async verifyAccessToken(token: string, device?: string): Promise<{ userId: number }> {
+    const info = await this.verifyToken(token, 'access', device);
+    return { userId: info.uid };
   }
 
   async ensureSessionExists(token: string, manager?: EntityManager): Promise<SessionModel> {
@@ -93,14 +96,14 @@ export class SessionService {
       if (existing.revokedAt || existing.expiresAt <= new Date() || existing.type !== 'access') {
         throw oops('未授權', ReturnCode.ClientError, 401);
       }
-      const rawUserId = this.resolveRawUserId(payload);
+      const rawUserId = payload.uid;
       if (rawUserId && existing.userId !== rawUserId) {
         throw oops('Token 無效', ReturnCode.ClientError, 401);
       }
       return existing.toModel();
     }
 
-    const userId = this.resolveRawUserId(payload);
+    const userId = payload.uid;
     if (!userId) {
       throw oops('未授權', ReturnCode.ClientError, 401);
     }
@@ -135,15 +138,31 @@ export class SessionService {
   }
 
   private async verifyToken(token: string, expectedType: SessionType, device?: string): Promise<SessionJwtPayload> {
-    const payload = (await this.jwtToken.verify(token)) as SessionJwtPayload;
+    const payload = await this.verifyJwt(token);
     const type = payload.type ?? 'access';
+    const rawUserId =
+      typeof payload.uid === 'number'
+        ? payload.uid
+        : typeof payload.userId === 'number'
+          ? payload.userId
+          : typeof payload.userId === 'string'
+            ? Number(payload.userId)
+            : typeof payload.sub === 'string'
+              ? Number(payload.sub)
+              : undefined;
     if (type !== expectedType) {
       throw oops('Token 無效', ReturnCode.ClientError, 401);
     }
     if (device && payload.device !== device) {
       throw oops('Token 無效', ReturnCode.ClientError, 401);
     }
-    return { ...payload, type } as SessionJwtPayload;
+
+    const uid = Number.isFinite(rawUserId) ? rawUserId : payload.uid;
+    if (!uid) {
+      throw oops('Token 無效', ReturnCode.ClientError, 401);
+    }
+
+    return { ...payload, type, uid: uid } as SessionJwtPayload;
   }
 
   private async createToken(
@@ -156,12 +175,12 @@ export class SessionService {
     const payload: SessionJwtPayload = { userId, uid: user.id, device, type };
     const expiresIn =
       type === 'access'
-        ? this.getAccessExpiresIn()
+        ? (this.configService.get<string>('JWT_EXPIRES_IN') ?? '1h')
         : (this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ?? '7d');
 
-    const token = await this.jwtToken.sign(payload, { subject: String(user.id), expiresIn });
+    const token = await this.signJwt(payload, { subject: String(user.id), expiresIn });
 
-    const exp = (await this.jwtToken.verify(token)).exp;
+    const exp = (await this.verifyJwt(token)).exp;
     if (!exp) {
       throw oops('Token 無效，沒有exp', ReturnCode.ServerError, 500);
     }
@@ -190,49 +209,8 @@ export class SessionService {
     return encrypted.value;
   }
 
-  private resolveRawUserId(payload: SessionJwtPayload): number | null {
-    if (typeof payload.uid === 'number' && Number.isFinite(payload.uid)) {
-      return payload.uid;
-    }
-    if (typeof payload.userId === 'number' && Number.isFinite(payload.userId)) {
-      return payload.userId;
-    }
-    if (typeof payload.userId === 'string') {
-      const parsed = Number(payload.userId);
-      if (Number.isFinite(parsed)) {
-        return parsed;
-      }
-    }
-    if (typeof payload.sub === 'string') {
-      const parsed = Number(payload.sub);
-      if (Number.isFinite(parsed)) {
-        return parsed;
-      }
-    }
-    return null;
-  }
-
-  private getAccessExpiresIn(): string {
-    return this.configService.get<string>('JWT_EXPIRES_IN') ?? '1h';
-  }
-}
-
-interface JwtAuthPayload extends JWTPayload {
-  sub?: string;
-  userId?: number | string;
-  email?: string;
-}
-
-type JwtSignOptions = {
-  subject?: string;
-  expiresIn?: string;
-};
-
-class JwtToken {
-  constructor(private readonly secret: string) {}
-
-  async sign(payload: JwtAuthPayload, options: JwtSignOptions = {}): Promise<string> {
-    const secret = this.getSecret();
+  private async signJwt(payload: SessionJwtPayload, options: JwtSignOptions = {}): Promise<string> {
+    const secret = this.configService.getOrThrow<string>('JWT_SECRET');
     const jwt = new SignJWT(payload).setProtectedHeader({ alg: 'HS256' }).setIssuedAt();
 
     if (options.subject) {
@@ -246,18 +224,11 @@ class JwtToken {
     return jwt.sign(new TextEncoder().encode(secret));
   }
 
-  async verify(token: string): Promise<JwtAuthPayload> {
-    const secret = this.getSecret();
-    const { payload } = await jwtVerify<JwtAuthPayload>(token, new TextEncoder().encode(secret), {
+  private async verifyJwt(token: string): Promise<SessionJwtPayload> {
+    const secret = this.configService.getOrThrow<string>('JWT_SECRET');
+    const { payload } = await jwtVerify<SessionJwtPayload>(token, new TextEncoder().encode(secret), {
       algorithms: ['HS256'],
     });
-    return payload;
-  }
-
-  private getSecret(): string {
-    if (!this.secret) {
-      throw oops('JWT_SECRET 未設定', ReturnCode.ServerError, 500);
-    }
-    return this.secret;
+    return payload as SessionJwtPayload;
   }
 }

@@ -23,7 +23,7 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     try {
-      const session = await this.sessionFacade.ensureSessionExists(token);
+      const session = await this.sessionFacade.verifyAccessToken(token);
       const tokenUserId = session.userId;
 
       const paramsUserId = request.params?.userId;
