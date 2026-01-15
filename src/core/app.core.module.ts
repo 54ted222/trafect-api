@@ -19,6 +19,7 @@ import { PlatformCoreModule } from '../platform/platform.core.module';
           type: 'postgres' as const,
           autoLoadEntities: true,
           synchronize: configService.get<string>('TYPEORM_SYNC') === 'true',
+          logging: process.env.TYPEORM_SHOW_SQL === 'true',
         };
 
         const databaseUrl = configService.get<string>('DATABASE_URL');

@@ -9,6 +9,7 @@ const allowFakeMigrations = (process.env.MIGRATION_FAKE ?? '').toLowerCase() ===
 const baseConfig = {
   type: 'postgres' as const,
   synchronize: process.env.TYPEORM_SYNC === 'true',
+  logging: process.env.TYPEORM_SHOW_SQL === 'true',
   entities: [__dirname + '/../../**/*.entity.{ts,js}'],
   migrations: [
     __dirname + '/../../migrations/*.{ts,js}',

@@ -25,6 +25,7 @@ import { PlatformRestfulModule } from './platform/platform.restful.module';
           type: 'postgres' as const,
           autoLoadEntities: true,
           synchronize: configService.get<string>('TYPEORM_SYNC') === 'true',
+          logging: process.env.TYPEORM_SHOW_SQL === 'true',
         };
 
         if (databaseUrl) {
