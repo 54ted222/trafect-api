@@ -9,9 +9,9 @@ export type UpdateUserProfileInput = {
   userId: number;
   version: number;
   nickName?: string;
+  avatarUrl?: string;
   profile: {
     phone?: string;
-    avatarUrl?: string;
   };
 };
 
@@ -44,10 +44,9 @@ export class UpdateUserProfileRepo {
       hasUpdate = true;
       hasProfileUpdate = true;
     }
-    if (input.profile.avatarUrl !== undefined) {
-      nextProfile.avatarUrl = input.profile.avatarUrl;
+    if (input.avatarUrl !== undefined) {
+      user.avatarUrl = input.avatarUrl;
       hasUpdate = true;
-      hasProfileUpdate = true;
     }
     if (input.nickName !== undefined) {
       user.nickName = input.nickName;
@@ -63,18 +62,6 @@ export class UpdateUserProfileRepo {
     }
     const saved = await repo.save(user);
 
-    return this.toModel(saved);
-  }
-
-  private toModel(entity: UserEntity): UserModel {
-    return {
-      id: entity.id,
-      email: entity.email,
-      auth: entity.auth,
-      profile: entity.profile,
-      nickName: entity.nickName,
-      status: entity.status,
-      version: entity.version,
-    };
+    return saved.toModel();
   }
 }

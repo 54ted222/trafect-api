@@ -36,10 +36,10 @@ export class UpdatePersonalProfileCommandDto implements BaseType {
 export type UserProfileUpdatedEventPayload = {
   userId: number;
   nickName?: string;
+  avatarUrl?: string;
   version: number;
   profile?: {
     phone?: string;
-    avatarUrl?: string;
   };
 };
 
@@ -65,10 +65,10 @@ export class UserProfileUpdatedEventDto implements BaseType {
 export type UpdatePersonalProfileResultPayload = {
   userId: number;
   nickName?: string;
+  avatarUrl?: string;
   version: number;
   profile?: {
     phone?: string;
-    avatarUrl?: string;
   };
 };
 
@@ -110,9 +110,9 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
             userId: command.payload.userId,
             version,
             nickName,
+            avatarUrl,
             profile: {
               phone,
-              avatarUrl,
             },
           },
           manager,
@@ -138,6 +138,7 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
           payload: {
             userId: user.id,
             nickName: user.nickName,
+            avatarUrl: user.avatarUrl,
             version: user.version,
             profile: user.profile,
           },
@@ -162,6 +163,7 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
         payload: {
           userId: user.id,
           nickName: user.nickName,
+          avatarUrl: user.avatarUrl,
           version: user.version,
           profile: user.profile,
         },

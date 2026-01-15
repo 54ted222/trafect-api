@@ -24,8 +24,14 @@ describe('LoginUserCommand', () => {
       findByEmail: jest.fn().mockResolvedValue({
         id: 1,
         email: 'user@example.com',
-        auth: { password: 'hashed-password' },
+        auth: { provider: { password: { password: 'hashed-password' } }, loginCount: 0, lastLoginAt: null },
         version: 1,
+      }),
+      updateLogin: jest.fn().mockResolvedValue({
+        id: 1,
+        email: 'user@example.com',
+        auth: { provider: { password: { password: 'hashed-password' } }, loginCount: 1, lastLoginAt: new Date() },
+        version: 2,
       }),
       config: { JWT_SECRET: 'test-secret', JWT_EXPIRES_IN: '1h' },
     });
@@ -37,6 +43,8 @@ describe('LoginUserCommand', () => {
       deps.createPlatformEventStoreRepo,
       deps.unitOfWork,
       deps.eventPublisher,
+      deps.jwtToken,
+      deps.updateUserAuthRepo,
     );
     const result = await command.execute(makeLoginCommand());
 
@@ -46,6 +54,7 @@ describe('LoginUserCommand', () => {
     expect(result.payload.token).toEqual(expect.any(String));
     expect(deps.spies.createEventStore).toHaveBeenCalledTimes(1);
     expect(deps.spies.publishOne).toHaveBeenCalledTimes(1);
+    expect(deps.spies.updateLogin).toHaveBeenCalledTimes(1);
   });
 
   it('throws when email not found', async () => {
@@ -60,6 +69,8 @@ describe('LoginUserCommand', () => {
       deps.createPlatformEventStoreRepo,
       deps.unitOfWork,
       deps.eventPublisher,
+      deps.jwtToken,
+      deps.updateUserAuthRepo,
     );
     await expect(command.execute(makeLoginCommand())).rejects.toMatchObject({
       code: ReturnCode.UserInvalidEmail,
@@ -72,7 +83,7 @@ describe('LoginUserCommand', () => {
       findByEmail: jest.fn().mockResolvedValue({
         id: 1,
         email: 'user@example.com',
-        auth: { password: 'hashed-password' },
+        auth: { provider: { password: { password: 'hashed-password' } }, loginCount: 0, lastLoginAt: null },
         version: 1,
       }),
       config: { JWT_SECRET: 'test-secret' },
@@ -85,6 +96,8 @@ describe('LoginUserCommand', () => {
       deps.createPlatformEventStoreRepo,
       deps.unitOfWork,
       deps.eventPublisher,
+      deps.jwtToken,
+      deps.updateUserAuthRepo,
     );
     await expect(command.execute(makeLoginCommand())).rejects.toMatchObject({
       code: ReturnCode.UserInvalidPassword,
@@ -104,6 +117,8 @@ describe('LoginUserCommand', () => {
       deps.createPlatformEventStoreRepo,
       deps.unitOfWork,
       deps.eventPublisher,
+      deps.jwtToken,
+      deps.updateUserAuthRepo,
     );
     const error = await command.execute(makeLoginCommand()).catch((err) => err);
     expect(error).toBeInstanceOf(Exception);

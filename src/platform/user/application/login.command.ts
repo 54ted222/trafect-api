@@ -14,6 +14,7 @@ import { IEventPublisher } from '../../common/application/event-publisher';
 import { UnitOfWork } from '../../common/application/unit-of-work';
 import { UserPassword } from '../domain/password.value';
 import { JwtToken } from '../../common/application/jwt-token';
+import { UpdateUserAuthRepo } from '../infrastructure/update-user-auth.repo';
 
 // Command Payload
 export type LoginCommandPayload = {
@@ -86,6 +87,7 @@ export class LoginUserCommand implements IBaseUseCase {
     private readonly unitOfWork: UnitOfWork,
     private readonly eventPublisher: IEventPublisher,
     private readonly jwtToken: JwtToken,
+    private readonly updateUserAuthRepo: UpdateUserAuthRepo,
   ) {}
 
   async execute(command: LoginCommandDto): Promise<LoginResultDto> {
@@ -97,11 +99,12 @@ export class LoginUserCommand implements IBaseUseCase {
         throw oops('無效的 Email', ReturnCode.UserInvalidEmail, 400);
       }
 
-      if (!user.auth?.password) {
+      const storedPassword = user.auth?.provider?.password?.password;
+      if (!storedPassword) {
         throw oops('無效的密碼', ReturnCode.UserInvalidPassword, 400);
       }
 
-      const isMatch = await UserPassword.verify(command.payload.password, user.auth.password);
+      const isMatch = await UserPassword.verify(command.payload.password, storedPassword);
       if (!isMatch) {
         throw oops('無效的密碼', ReturnCode.UserInvalidPassword, 400);
       }
@@ -116,8 +119,21 @@ export class LoginUserCommand implements IBaseUseCase {
         { subject: String(user.id), expiresIn },
       );
 
-      const event = await this.unitOfWork.execute(async (manager: EntityManager) => {
+      const { event } = await this.unitOfWork.execute(async (manager: EntityManager) => {
         const occurredAt = new Date();
+        const updatedUser = await this.updateUserAuthRepo.updateLogin(
+          {
+            userId: user.id,
+            version: user.version,
+            lastLoginAt: occurredAt,
+          },
+          manager,
+        );
+
+        if (!updatedUser) {
+          throw oops('使用者不存在', ReturnCode.UserNotFound, 404);
+        }
+
         const event: UserLoggedInEventDto = {
           metadata: {
             requestId: command.metadata.requestId,
@@ -125,20 +141,20 @@ export class LoginUserCommand implements IBaseUseCase {
             name: DomainEvent.User_LoggedIn,
             uuid: randomUUID(),
             streamType: 'User',
-            streamId: String(user.id),
-            version: user.version,
+            streamId: String(updatedUser.id),
+            version: updatedUser.version,
             correlationId: command.metadata.requestId,
             occurredAt,
           },
           payload: {
-            userId: user.id,
-            email: user.email,
+            userId: updatedUser.id,
+            email: updatedUser.email,
           },
         };
 
         await this.createPlatformEventStoreRepo.create(event, manager);
 
-        return event;
+        return { event };
       });
 
       await this.eventPublisher.publishOne(event);

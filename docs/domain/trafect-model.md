@@ -50,12 +50,45 @@ UserEntity 要加入最後登入時間
 ```json
 {
   "id": 1, // 自動遞增流水號
+  "sessionToken": "", // 必填 唯一識別 session token jwt
   "userId": 1, // reference to User.id
-  "sessionToken": "", // 必填 唯一識別 session token
+  "type": "access", // access | refresh
+  "device": "", // optional 裝置識別
+  "payload": {}, // jsonb
+  "revokedAt": "2024-01-01T00:00:00Z", // session 被撤銷時間
   "expiresAt": "2024-01-01T00:00:00Z", // 必填 session 過期時間
-  "createdAt": "2024-01-01T00:00:00Z",
-  "updatedAt": "2024-01-01T00:00:00Z"
+  "updatedAt": "2024-01-01T00:00:00Z",
+  "createdAt": "2024-01-01T00:00:00Z"
 }
+```
+
+uk: (sessionToken) // 呼叫API時使用
+idx: (userId, type, device) // 查詢使用者所有 session，用於登出與登入，撤銷所有 session
+idx: (expiresAt) // 批次移除過期 session
+
+```typescript
+// jwt payload data included {userId:ProfileSecurity.create(key).encrypt(userId).value, device, type};
+
+session.revokeAllSessions({
+  userId,
+  type, // optional, default all types
+  device, // optional, default all devices
+}); // private
+const refreshToken = session.createRefreshToken(userId, device);
+
+session.verifyRefreshToken(refreshToken); //private, verify jwt token only
+const accessToken = session.createAccessToken(refreshToken);
+
+// verify jwt token only
+const tf = session.verifyAccessToken(accessToken);
+
+// for cron job
+session.cleanUpExpiredTokens();
+
+// if token not found, then create new session
+// if token is revoked or expired, then throw error
+// if token is refresh token, then throw error
+const session = session.ensureSessionExists(token);
 ```
 
 ## Event Sourcing

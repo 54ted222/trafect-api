@@ -1,10 +1,12 @@
 import { faker } from '@faker-js/faker';
 import { MigrationInterface, QueryRunner } from 'typeorm';
 import { DomainEvent } from '../../common/application/domain-enum';
-import { AuthProvider, UserStatus } from '../../platform/domain/user.model';
-import { PlatformEventStoreEntity } from '../../platform/infrastructure/entity/platform-event-store.entity';
-import { UserEntity } from '../../platform/infrastructure/entity/user.entity';
-import { UserPassword } from '../../platform/domain/password.value';
+
+import { ProfileSecurity } from '../../platform/user/domain/profile-protection.value';
+import { PlatformEventStoreEntity } from '../../platform/user/infrastructure/entity/platform-event-store.entity';
+import { UserEntity } from '../../platform/user/infrastructure/entity/user.entity';
+import { UserPassword } from '../../platform/user/domain/password.value';
+import { UserStatus } from '../../platform/user/domain/user.model';
 
 export class FakeUser1768288378963 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
@@ -22,14 +24,22 @@ export class FakeUser1768288378963 implements MigrationInterface {
       return {
         email,
         auth: {
-          provider: [AuthProvider.Password],
-          password: password.value,
+          provider: {
+            password: {
+              password: password.value,
+            },
+          },
+          loginCount: 0,
+          lastLoginAt: null,
         },
         nickName: `${firstName} ${lastName}`,
+        avatarUrl: faker.image.avatar(),
         profile: {
           phone: faker.phone.number(),
-          avatarUrl: faker.image.avatar(),
         },
+        isParntner: faker.datatype.boolean(),
+        isMember: faker.datatype.boolean(),
+        key: ProfileSecurity.generateKey(),
         status: faker.helpers.arrayElement([UserStatus.Active, UserStatus.Active, UserStatus.Banned]),
       };
     });

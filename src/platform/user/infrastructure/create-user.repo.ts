@@ -3,7 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 
 import { UserEntity } from './entity/user.entity';
-import { UserModel, AuthProvider, UserStatus } from '../domain/user.model';
+import { UserModel, UserStatus } from '../domain/user.model';
+import { ProfileSecurity } from '../domain/profile-protection.value';
 
 export type CreateUserInput = {
   email: string;
@@ -24,31 +25,27 @@ export class CreateUserRepo {
     const repo = manager ? manager.getRepository(UserEntity) : this.userRepo;
     const entity = repo.create({
       email: input.email.toLowerCase(),
+      avatarUrl: input.avatarUrl,
       auth: {
-        provider: [AuthProvider.Password],
-        password: input.password,
+        provider: {
+          password: {
+            password: input.password,
+          },
+        },
+        loginCount: 0,
+        lastLoginAt: null,
       },
       profile: {
         phone: input.phone,
-        avatarUrl: input.avatarUrl,
       },
+      isParntner: false,
+      isMember: false,
+      key: ProfileSecurity.generateKey(),
       nickName: input.nickName,
       status: UserStatus.Active,
     });
 
     const savedEntity = await repo.save(entity);
-    return this.toModel(savedEntity);
-  }
-
-  private toModel(entity: UserEntity): UserModel {
-    return {
-      id: entity.id,
-      email: entity.email,
-      auth: entity.auth,
-      profile: entity.profile,
-      nickName: entity.nickName,
-      status: entity.status,
-      version: entity.version,
-    };
+    return savedEntity.toModel();
   }
 }

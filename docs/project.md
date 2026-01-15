@@ -44,10 +44,7 @@
 test # e2e 測試相關檔案
 src
 ├── some-module
-│   ├── application
-│   ├── domain
-│   ├── entrypoint
-│   └── infrastructure
+│   └── *.module.ts # 模組
 ├── migrations
 |   ├── fake # 假資料遷移檔案
 │   │   └── {timestamp}-fake-{fake-name}.ts # 假資料, 測試用, 需判斷環境 NODE_ENV, MIGRATION_FAkE
@@ -81,14 +78,17 @@ src
 2. `(model-name)` 表示具體的模型名稱，如 `user`、`order` 等。
    1. 遵守 kebab-case 命名規範、單數形式。
    2. 遵守 one file, one model, multiple class 原則，每個檔案只包含一個模型完整定義。
+3. `(group-name)` 表示功能分類群組名稱，如 `user`、`merchant` 等。
+   1. 遵守 kebab-case 命名規範。
+   2. 用於將相關功能模組進行分類與組織，提升專案結構的可讀性與維護性。
 
-3. 模組檔案說明：
+4. 模組檔案說明：
    - `module-name.core.module.ts`：負責組裝本模組，匯出對外接口(Facade)，提供給其他模組使用，引入基礎設施層、領域層、應用層、外部模組等相關依賴
    - `module-name.restful.module.ts`：負責處理 HTTP 請求，引入 entrypoint 的相關 controller 與 module-name.core.module.ts
    - `module-name.consumer.module.ts`：負責處理事件消費，引入 entrypoint 的相關 consumer 與 module-name.core.module.ts
    - `module-name.scheduler.module.ts`：負責處理定時任務，引入 entrypoint 的相關 cronjob 與 module-name.core.module.ts
 
-4. 模組目錄結構範例：
+5. 模組目錄結構範例：
 
 ```
 module-name
@@ -98,29 +98,31 @@ module-name
  ├── module-name.scheduler.module.ts # 排程模組
  |
  ├── shared # 可選，共用模組，提供給本模組內其他模組使用的共用功能
- ├── tests # 測試程式碼
- |   ├── mocks # 模擬物件
- |   └── (unit-group) # 單元測試
- |       └── (test-name).spec.ts
- ├── entrypoint # 入口層
- |   ├── (action-name).facade.ts # 提供給其他模組使用的統一接口
- |   ├── (action-name).cronjob.ts # 排程任務
- |   ├── (action-name).consumer.ts # 事件處理器
- |   └── (action-name).controller.ts # RESTful 控制器
- ├── application # 應用層
- |   ├── (action-name).command.ts # 變更資料的操作
- |   ├── (action-name).query.ts # 僅限讀取資料的操作
- |   └── (action-name).usecase.ts # 共用的業務邏輯
- ├── domain # 可選，領域層
- |   ├── (model-name).event.ts # 領域事件
- |   ├── (model-name).model.ts # 聚合根資料模型
- |   ├── (action-name).action.ts # 聚合根模型的行為
- |   └── *.value.ts # 值物件
- └── infrastructure # 基礎設施層
-     ├── entitys
-	  |   └── *.entitys.ts
-	  ├── (action-name).repository.ts # 資料庫存取庫
-	  └── (action-name).client.ts # 外部 API 客戶端
+ ├── (group-name) # 功能分類群組
+ └── (group-name) # 功能分類群組
+      ├── tests # 測試程式碼
+      |   ├── mocks # 模擬物件
+      |   └── (unit-group) # 單元測試
+      |       └── (test-name).spec.ts
+      ├── entrypoint # 入口層
+      |   ├── (action-name).facade.ts # 提供給其他模組使用的統一接口
+      |   ├── (action-name).cronjob.ts # 排程任務
+      |   ├── (action-name).consumer.ts # 事件處理器
+      |   └── (action-name).controller.ts # RESTful 控制器
+      ├── application # 應用層
+      |   ├── (action-name).command.ts # 變更資料的操作
+      |   ├── (action-name).query.ts # 僅限讀取資料的操作
+      |   └── (action-name).usecase.ts # 共用的業務邏輯
+      ├── domain # 可選，領域層
+      |   ├── (model-name).event.ts # 領域事件
+      |   ├── (model-name).model.ts # 聚合根資料模型
+      |   ├── (action-name).action.ts # 聚合根模型的行為
+      |   └── *.value.ts # 值物件
+      └── infrastructure # 基礎設施層
+          ├── entitys
+          |   └── *.entitys.ts
+          ├── (action-name).repository.ts # 資料庫存取庫
+          └── (action-name).client.ts # 外部 API 客戶端
 ```
 
 1. 檔案職責

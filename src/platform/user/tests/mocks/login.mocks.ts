@@ -6,6 +6,8 @@ import { CreatePlatformEventStoreRepo } from '../../infrastructure/create-platfo
 import { IEventPublisher } from '../../../common/application/event-publisher';
 import { UnitOfWork } from '../../../common/application/unit-of-work';
 import { EntityManager } from 'typeorm';
+import { UpdateUserAuthRepo } from '../../infrastructure/update-user-auth.repo';
+import { JwtToken } from '../../../common/application/jwt-token';
 
 export const makeLoginCommand = (overrides?: Partial<LoginCommandDto>): LoginCommandDto => ({
   metadata: {
@@ -33,11 +35,15 @@ export const makeLoginDeps = (overrides?: {
   findByEmail?: jest.Mock;
   createEventStore?: jest.Mock;
   publishOne?: jest.Mock;
+  updateLogin?: jest.Mock;
+  signToken?: jest.Mock;
   config?: Record<string, string>;
 }) => {
   const findByEmail = overrides?.findByEmail ?? jest.fn().mockResolvedValue(null);
   const createEventStore = overrides?.createEventStore ?? jest.fn();
   const publishOne = overrides?.publishOne ?? jest.fn();
+  const updateLogin = overrides?.updateLogin ?? jest.fn();
+  const signToken = overrides?.signToken ?? jest.fn().mockResolvedValue('mock-token');
   const config = overrides?.config ?? {};
   const get = jest.fn((key: string) => config[key]);
   const unitOfWork = makeUnitOfWork();
@@ -47,7 +53,9 @@ export const makeLoginDeps = (overrides?: {
     configService: { get } as unknown as ConfigService,
     createPlatformEventStoreRepo: { create: createEventStore } as unknown as CreatePlatformEventStoreRepo,
     eventPublisher: { publishOne } as unknown as IEventPublisher,
+    updateUserAuthRepo: { updateLogin } as unknown as UpdateUserAuthRepo,
+    jwtToken: { sign: signToken } as unknown as JwtToken,
     unitOfWork,
-    spies: { findByEmail, createEventStore, publishOne, get },
+    spies: { findByEmail, createEventStore, publishOne, get, updateLogin, signToken },
   };
 };

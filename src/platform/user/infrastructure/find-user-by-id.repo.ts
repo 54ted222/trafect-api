@@ -17,18 +17,6 @@ export class FindUserByIdRepo {
     if (!entity) {
       return null;
     }
-    return this.toModel(entity);
-  }
-
-  private toModel(entity: UserEntity): UserModel {
-    return {
-      id: entity.id,
-      email: entity.email,
-      auth: entity.auth,
-      profile: entity.profile,
-      nickName: entity.nickName,
-      status: entity.status,
-      version: entity.version,
-    };
+    return entity.toModel();
   }
 }

@@ -8,19 +8,20 @@ import { IEventPublisher } from '../common/application/event-publisher';
 import { JwtToken } from '../common/application/jwt-token';
 
 // Infrastructure
-import { UserEntity } from './infrastructure/entity/user.entity';
-import { PlatformEventStoreEntity } from './infrastructure/entity/platform-event-store.entity';
-import { FindUserByEmailRepo } from './infrastructure/find-user-by-email.repo';
-import { CreateUserRepo } from './infrastructure/create-user.repo';
-import { CreatePlatformEventStoreRepo } from './infrastructure/create-platform-event-store.repo';
-import { FindUserByIdRepo } from './infrastructure/find-user-by-id.repo';
-import { UpdateUserProfileRepo } from './infrastructure/update-user-profile.repo';
+import { UserEntity } from './user/infrastructure/entity/user.entity';
+import { PlatformEventStoreEntity } from './user/infrastructure/entity/platform-event-store.entity';
+import { FindUserByEmailRepo } from './user/infrastructure/find-user-by-email.repo';
+import { CreateUserRepo } from './user/infrastructure/create-user.repo';
+import { CreatePlatformEventStoreRepo } from './user/infrastructure/create-platform-event-store.repo';
+import { FindUserByIdRepo } from './user/infrastructure/find-user-by-id.repo';
+import { UpdateUserProfileRepo } from './user/infrastructure/update-user-profile.repo';
+import { UpdateUserAuthRepo } from './user/infrastructure/update-user-auth.repo';
 
 // Application
-import { RegisterUserCommand } from './application/register.command';
-import { LoginUserCommand } from './application/login.command';
-import { GetPersonalProfileQuery } from './application/get-personal-profile.query';
-import { UpdatePersonalProfileCommand } from './application/update-personal-profile.command';
+import { RegisterUserCommand } from './user/application/register.command';
+import { LoginUserCommand } from './user/application/login.command';
+import { GetPersonalProfileQuery } from './user/application/get-personal-profile.query';
+import { UpdatePersonalProfileCommand } from './user/application/update-personal-profile.command';
 
 const platformEntities = [UserEntity, PlatformEventStoreEntity];
 
@@ -30,6 +31,7 @@ const userRepos = [
   CreatePlatformEventStoreRepo,
   FindUserByIdRepo,
   UpdateUserProfileRepo,
+  UpdateUserAuthRepo,
 ];
 
 const userUseCases = [RegisterUserCommand, LoginUserCommand, GetPersonalProfileQuery, UpdatePersonalProfileCommand];
@@ -54,9 +56,6 @@ const userUseCases = [RegisterUserCommand, LoginUserCommand, GetPersonalProfileQ
   exports: [
     // 暴露給其他模組使用的服務
     ...userUseCases,
-    // FindUserByEmailRepo,
-    // FindUserByIdRepo,
-    // IEventPublisher,
     JwtToken,
   ],
 })

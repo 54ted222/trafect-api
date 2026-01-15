@@ -28,12 +28,17 @@ export type GetPersonalProfileResultPayload = {
   userId: number;
   email: string;
   nickName?: string;
+  avatarUrl?: string;
+  isParntner: boolean;
+  isMember: boolean;
   version: number;
   profile?: {
     phone?: string;
-    avatarUrl?: string;
   };
   status: string;
+  updatedAt: Date;
+  createdAt: Date;
+  deletedAt?: Date;
 };
 
 // Result DTO
@@ -76,9 +81,15 @@ export class GetPersonalProfileQuery implements IBaseUseCase {
           userId: user.id,
           email: user.email,
           nickName: user.nickName,
+          avatarUrl: user.avatarUrl,
+          isParntner: user.isParntner,
+          isMember: user.isMember,
           version: user.version,
           profile: user.profile,
           status: user.status,
+          updatedAt: user.updatedAt,
+          createdAt: user.createdAt,
+          deletedAt: user.deletedAt,
         },
       };
     } catch (error) {

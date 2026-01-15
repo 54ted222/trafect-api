@@ -4,6 +4,7 @@ import { ReturnCode } from '../../../common/application/return-code';
 import { Exception } from '../../../common/application/exception';
 import { makeRegisterCommand, makeRegisterDeps } from '../mocks/register.mocks';
 import * as crypto from 'crypto';
+import { UserStatus } from '../../domain/user.model';
 
 jest.mock('bcrypt', () => ({
   hash: jest.fn().mockResolvedValue('hashed-password'),
@@ -23,7 +24,13 @@ describe('RegisterUserCommand', () => {
       createUser: jest.fn().mockResolvedValue({
         id: 1,
         email: 'user@example.com',
+        auth: { provider: { password: { password: 'hashed-password' } }, loginCount: 0, lastLoginAt: null },
+        isParntner: false,
+        isMember: false,
+        status: UserStatus.Active,
         version: 1,
+        updatedAt: new Date('2024-01-01T00:00:00.000Z'),
+        createdAt: new Date('2024-01-01T00:00:00.000Z'),
       }),
       createEventStore: jest.fn().mockResolvedValue(undefined),
       publishOne: jest.fn().mockResolvedValue(undefined),
