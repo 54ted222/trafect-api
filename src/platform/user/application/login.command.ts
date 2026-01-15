@@ -125,7 +125,7 @@ export class LoginUserCommand implements IBaseUseCase {
           throw oops('使用者不存在', ReturnCode.UserNotFound, 404);
         }
 
-        const tokens = await this.sessionService.createLoginTokens(updatedUser, command.payload.device, manager);
+        const tokens = await this.sessionService.createLoginTokens(updatedUser.id, command.payload.device, manager);
 
         const event: UserLoggedInEventDto = {
           metadata: {

@@ -7,32 +7,21 @@ import { EntityManager } from 'typeorm';
 import { oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
 import { SessionModel, SessionType } from '../domain/session.model';
-import { UserModel } from '../domain/user.model';
 import { ValueSecurity } from '../domain/value-protection.value';
 import { CreateSessionRepo } from '../infrastructure/create-session.repo';
 import { DeleteExpiredSessionsRepo } from '../infrastructure/delete-expired-sessions.repo';
 import { FindSessionByTokenRepo } from '../infrastructure/find-session-by-token.repo';
-import { FindUserByIdRepo } from '../infrastructure/find-user-by-id.repo';
 import { RevokeSessionsRepo } from '../infrastructure/revoke-sessions.repo';
 
 type SessionJwtPayload = {
   userId: string;
-  device?: string;
+  device: string;
   type: SessionType;
-  exp?: number;
-  iat?: number;
-  sub?: string;
-  uid: number;
 };
 
 type CreateLoginTokensResult = {
   accessToken: string;
   refreshToken: string;
-};
-
-type JwtSignOptions = {
-  subject?: string;
-  expiresIn?: string;
 };
 
 @Injectable()
@@ -43,177 +32,139 @@ export class SessionService {
     private readonly findSessionByTokenRepo: FindSessionByTokenRepo,
     private readonly revokeSessionsRepo: RevokeSessionsRepo,
     private readonly deleteExpiredSessionsRepo: DeleteExpiredSessionsRepo,
-    private readonly findUserByIdRepo: FindUserByIdRepo,
   ) {}
 
-  async createLoginTokens(user: UserModel, device?: string, manager?: EntityManager): Promise<CreateLoginTokensResult> {
-    await this.revokeSessionsRepo.revoke({ userId: user.id, type: 'refresh', device }, manager);
-    await this.revokeSessionsRepo.revoke({ userId: user.id, type: 'access', device }, manager);
-    const refreshToken = await this.createToken(user, 'refresh', device, manager);
-    const accessToken = await this.createToken(user, 'access', device, manager);
+  async cleanUpExpiredTokens(manager?: EntityManager): Promise<number> {
+    return this.deleteExpiredSessionsRepo.deleteExpired(new Date(), manager);
+  }
+
+  async createLoginTokens(
+    userId: number,
+    device: string = 'web',
+    manager?: EntityManager,
+  ): Promise<CreateLoginTokensResult> {
+    await this.revokeSessionsRepo.revoke({ userId: userId, type: 'refresh', device }, manager);
+    await this.revokeSessionsRepo.revoke({ userId: userId, type: 'access', device }, manager);
+    const refreshToken = await this.createToken(userId, 'refresh', device);
+    const accessToken = await this.createToken(userId, 'access', device);
 
     return { accessToken, refreshToken };
   }
 
-  async createAccessToken(refreshToken: string, manager?: EntityManager): Promise<string> {
-    const payload = await this.verifyToken(refreshToken, 'refresh');
+  async createAccessToken(refreshToken: string, device: string = 'web', manager?: EntityManager): Promise<string> {
+    const payload = await this.verifyToken(refreshToken, 'refresh', device);
     const session = await this.findSessionByTokenRepo.findByToken(refreshToken, manager);
-    if (!session || session.revokedAt || session.expiresAt <= new Date() || session.type !== 'refresh') {
-      throw oops('未授權', ReturnCode.ClientError, 401);
+    if (session) {
+      if (session.userId !== payload.userId) {
+        throw oops('Token 無效', ReturnCode.ClientError, 401).withDebug({ msg: '理論上不可能' });
+      }
+      if (session.revokedAt || dayjs().isAfter(dayjs(session.expiresAt)) || session.type !== 'refresh') {
+        throw oops('未授權', ReturnCode.ClientError, 401);
+      }
+      if (session.device !== device) {
+        throw oops('Token 無效', ReturnCode.ClientError, 401);
+      }
     }
-
-    const userId = payload.uid;
-    if (session.userId !== userId) {
-      throw oops('Token 無效', ReturnCode.ClientError, 401).withDebug({ msg: '理論上不可能' });
-    }
-
-    const user = await this.findUserByIdRepo.findById(userId, manager);
-    if (!user) {
-      throw oops('使用者不存在', ReturnCode.UserNotFound, 404).withDebug({ msg: '理論上不可能' });
-    }
-
-    const device = payload.device ?? session.device ?? undefined;
-    return this.createToken(user, 'access', device, manager);
+    return await this.createToken(payload.userId, 'access', device);
   }
 
   async verifyAccessToken(token: string, device?: string): Promise<{ userId: number }> {
     const info = await this.verifyToken(token, 'access', device);
-    return { userId: info.uid };
+    return { userId: info.userId };
   }
 
   async ensureSessionExists(token: string, manager?: EntityManager): Promise<SessionModel> {
     const payload = await this.verifyToken(token, 'access');
+
     const existing = await this.findSessionByTokenRepo.findByToken(token, manager);
+
+    // 如果 session 已存在，要多做幾項檢查，確保 session 有效且屬於同一使用者
     if (existing) {
       if (existing.revokedAt || existing.expiresAt <= new Date() || existing.type !== 'access') {
         throw oops('未授權', ReturnCode.ClientError, 401);
       }
-      const rawUserId = payload.uid;
-      if (rawUserId && existing.userId !== rawUserId) {
+
+      if (existing.userId !== payload.userId) {
         throw oops('Token 無效', ReturnCode.ClientError, 401);
       }
       return existing.toModel();
     }
 
-    const userId = payload.uid;
-    if (!userId) {
-      throw oops('未授權', ReturnCode.ClientError, 401);
-    }
-
-    if (!payload.exp) {
-      throw oops('Token 無效', ReturnCode.ClientError, 401);
-    }
-
     const created = await this.createSessionRepo.create(
       {
         sessionToken: token,
-        userId,
+        userId: payload.userId,
         type: 'access',
         device: payload.device,
         payload,
-        expiresAt: dayjs.unix(payload.exp).toDate(),
+        expiresAt: payload.expiresAt,
       },
       manager,
     );
     return created.toModel();
   }
 
-  async cleanUpExpiredTokens(manager?: EntityManager): Promise<number> {
-    return this.deleteExpiredSessionsRepo.deleteExpired(new Date(), manager);
+  private async verifyToken(token: string, expectedType: SessionType, device?: string) {
+    const secret = this.configService.getOrThrow<string>('JWT_SECRET');
+
+    // 驗證 JWT 簽名與有效性
+    const { payload } = await jwtVerify<SessionJwtPayload>(token, new TextEncoder().encode(secret), {
+      algorithms: ['HS256'],
+    });
+
+    // 驗證 token 類型
+    if (payload.type !== expectedType) throw oops('Token 無效', ReturnCode.ClientError, 401);
+
+    // 驗證 device 是可選的，共用的 API 不需要驗證 device
+    if (device && payload.device !== device) throw oops('Token 無效', ReturnCode.ClientError, 401);
+
+    // 確認 userId 存在
+    if (!payload.userId) throw oops('Token 無效', ReturnCode.ClientError, 401);
+
+    // 解密 userId
+    const security = ValueSecurity.create({ key: secret });
+    const decrypted = await security.decrypt(payload.userId);
+    const userId = Number(decrypted.value);
+
+    // 確認 userId 是有效的數字
+    if (!Number.isFinite(userId)) throw oops('Token 無效', ReturnCode.ClientError, 401);
+    // 確認 userId 大於 0
+    if (userId > 0) throw oops('Token 無效', ReturnCode.ClientError, 401);
+    // 確認 exp 存在
+    if (!payload.exp) throw oops('Token 無效', ReturnCode.ClientError, 401);
+
+    // 確認 token 未過期
+    const expiresAt = dayjs.unix(payload.exp).toDate();
+    if (dayjs().isAfter(expiresAt)) {
+      throw oops('Token 已過期', ReturnCode.ClientError, 401).withDebug({ msg: '理論上不可能，jwtVerify會檢查' });
+    }
+    return { userId, device: payload.device, type: payload.type, expiresAt };
   }
 
-  private async verifyToken(token: string, expectedType: SessionType, device?: string): Promise<SessionJwtPayload> {
-    const payload = await this.verifyJwt(token);
-    const type = payload.type ?? 'access';
-    const rawUserId =
-      typeof payload.uid === 'number'
-        ? payload.uid
-        : typeof payload.userId === 'number'
-          ? payload.userId
-          : typeof payload.userId === 'string'
-            ? Number(payload.userId)
-            : typeof payload.sub === 'string'
-              ? Number(payload.sub)
-              : undefined;
-    if (type !== expectedType) {
-      throw oops('Token 無效', ReturnCode.ClientError, 401);
-    }
-    if (device && payload.device !== device) {
-      throw oops('Token 無效', ReturnCode.ClientError, 401);
-    }
+  private async createToken(userId: number, type: SessionType, device: string): Promise<string> {
+    const secret = this.configService.getOrThrow<string>('JWT_SECRET');
+    const security = ValueSecurity.create({ key: secret });
+    const encrypted = await security.encrypt(String(userId));
+    const protectedUserId = encrypted.value;
 
-    const uid = Number.isFinite(rawUserId) ? rawUserId : payload.uid;
-    if (!uid) {
-      throw oops('Token 無效', ReturnCode.ClientError, 401);
-    }
-
-    return { ...payload, type, uid: uid } as SessionJwtPayload;
-  }
-
-  private async createToken(
-    user: UserModel,
-    type: SessionType,
-    device: string | undefined,
-    manager?: EntityManager,
-  ): Promise<string> {
-    const userId = await this.encryptUserId(user);
-    const payload: SessionJwtPayload = { userId, uid: user.id, device, type };
     const expiresIn =
       type === 'access'
         ? (this.configService.get<string>('JWT_EXPIRES_IN') ?? '1h')
         : (this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') ?? '7d');
 
-    const token = await this.signJwt(payload, { subject: String(user.id), expiresIn });
+    // 簽發 JWT
+    const jwt = new SignJWT({ userId: protectedUserId, device, type })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setIssuedAt()
+      .setSubject(protectedUserId)
+      .setExpirationTime(expiresIn);
+    const token = await jwt.sign(new TextEncoder().encode(secret));
 
-    const exp = (await this.verifyJwt(token)).exp;
-    if (!exp) {
-      throw oops('Token 無效，沒有exp', ReturnCode.ServerError, 500);
+    // 驗證剛簽發的 token（理論上不可能失敗）
+    const ply = await this.verifyToken(token, type);
+    if (ply.userId !== userId) {
+      throw oops('Token 簽發失敗', ReturnCode.ServerError, 500).withDebug({ msg: '理論上不可能' });
     }
-
-    await this.createSessionRepo.create(
-      {
-        sessionToken: token,
-        userId: user.id,
-        type,
-        device,
-        payload,
-        expiresAt: dayjs.unix(exp).toDate(),
-      },
-      manager,
-    );
-
     return token;
-  }
-
-  private async encryptUserId(user: UserModel): Promise<string> {
-    if (!user.key) {
-      throw oops('使用者資料異常', ReturnCode.ServerError, 500);
-    }
-    const security = ValueSecurity.create({ key: user.key });
-    const encrypted = await security.encrypt(String(user.id));
-    return encrypted.value;
-  }
-
-  private async signJwt(payload: SessionJwtPayload, options: JwtSignOptions = {}): Promise<string> {
-    const secret = this.configService.getOrThrow<string>('JWT_SECRET');
-    const jwt = new SignJWT(payload).setProtectedHeader({ alg: 'HS256' }).setIssuedAt();
-
-    if (options.subject) {
-      jwt.setSubject(options.subject);
-    }
-
-    if (options.expiresIn) {
-      jwt.setExpirationTime(options.expiresIn);
-    }
-
-    return jwt.sign(new TextEncoder().encode(secret));
-  }
-
-  private async verifyJwt(token: string): Promise<SessionJwtPayload> {
-    const secret = this.configService.getOrThrow<string>('JWT_SECRET');
-    const { payload } = await jwtVerify<SessionJwtPayload>(token, new TextEncoder().encode(secret), {
-      algorithms: ['HS256'],
-    });
-    return payload as SessionJwtPayload;
   }
 }
