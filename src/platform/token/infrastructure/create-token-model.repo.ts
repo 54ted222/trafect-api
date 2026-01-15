@@ -25,8 +25,8 @@ export class CreateTokenRepo {
     const existing = await repo.findOne({ where: { userId: input.userId } });
     if (existing) {
       existing.reflashToken = input.sessionToken;
-      existing.payload = input.payload;
       existing.device = input.device;
+      existing.payload = input.payload;
       existing.expiresAt = input.expiresAt;
       existing.revokedAt = input.revokedAt ?? null;
       return repo.save(existing);
