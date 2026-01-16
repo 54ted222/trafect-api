@@ -10,9 +10,8 @@ import {
   ApiProperty,
 } from '@nestjs/swagger';
 import { IsInt, IsNotEmpty, IsOptional, IsString } from 'class-validator';
-import { randomUUID } from 'crypto';
 import { Request } from 'express';
-import dayjs from 'dayjs';
+import { resolveRequestMetadata } from '../../../common/entrypoint/request-metadata.util';
 
 import { DomainCommand } from '../../../common/application/domain-enum';
 import { ReturnCode } from '../../../common/application/return-code';
@@ -54,6 +53,8 @@ export class UpdatePersonalProfileController {
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-request-id', required: false })
   @ApiHeader({ name: 'x-occurred-at', required: false })
+  @ApiHeader({ name: 'x-correlation-id', required: false })
+  @ApiHeader({ name: 'x-causation-id', required: false })
   @ApiBody({ type: UpdatePersonalProfilePayload })
   @ApiResponse({ status: 200, description: 'Personal profile updated successfully' })
   @ApiResponse({ status: 400, description: 'Validation failed' })
@@ -63,10 +64,11 @@ export class UpdatePersonalProfileController {
   async execute(
     @Headers('x-request-id') requestId: string,
     @Headers('x-occurred-at') occurredAt: string,
+    @Headers('x-correlation-id') correlationId: string,
+    @Headers('x-causation-id') causationId: string,
     @Req() request: Request & { userId?: number },
     @Body() body: UpdatePersonalProfilePayload,
   ) {
-    const requestTimestamp = occurredAt ? dayjs(occurredAt).toDate() : new Date();
     const tokenUserId = request.userId;
     if (!tokenUserId) {
       throw oops('Unauthorized', ReturnCode.ClientError, 401);
@@ -74,8 +76,7 @@ export class UpdatePersonalProfileController {
 
     const commandDto: UpdatePersonalProfileCommandDto = {
       metadata: {
-        requestId: requestId ?? randomUUID(),
-        occurredAt: requestTimestamp,
+        ...resolveRequestMetadata({ requestId, occurredAt, correlationId, causationId }),
         type: 'command',
         name: DomainCommand.User_UpdateProfile,
       },

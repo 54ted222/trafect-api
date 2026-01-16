@@ -1,15 +1,14 @@
 import 'dotenv/config';
 import { readFile, writeFile } from 'fs/promises';
 import { resolve } from 'path';
-import { randomUUID } from 'crypto';
 import { NestFactory } from '@nestjs/core';
-import dayjs from 'dayjs';
 
 import { AppCoreModule } from '../core/app.core.module';
 import { RegisterUserCommand, RegisterCommandDto } from '../platform/user/application/register.command';
 import { LoginUserCommand, LoginCommandDto } from '../platform/user/application/login.command';
 import { DomainCommand } from '../common/application/domain-enum';
 import { ReturnCode } from '../common/application/return-code';
+import { resolveRequestMetadata } from '../common/entrypoint/request-metadata.util';
 
 // cli
 // yarn generate:token [email] [password] [device]
@@ -69,8 +68,7 @@ const registerUser = async (
 ) => {
   const commandDto: RegisterCommandDto = {
     metadata: {
-      requestId: randomUUID(),
-      occurredAt: dayjs().toDate(),
+      ...resolveRequestMetadata({}),
       type: 'command',
       name: DomainCommand.User_Register,
     },
@@ -91,8 +89,7 @@ const registerUser = async (
 const loginUser = async (command: LoginUserCommand, payload: { email: string; password: string; device?: string }) => {
   const commandDto: LoginCommandDto = {
     metadata: {
-      requestId: randomUUID(),
-      occurredAt: dayjs().toDate(),
+      ...resolveRequestMetadata({}),
       type: 'command',
       name: DomainCommand.User_Login,
     },

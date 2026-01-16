@@ -29,6 +29,8 @@ export class RegisterCommandDto implements BaseType {
   metadata: {
     requestId: string;
     occurredAt: Date;
+    correlationId?: string;
+    causationId?: string;
     type: 'command';
     name: DomainCommand.User_Register;
   };
@@ -71,6 +73,8 @@ export class RegisterResultDto implements BaseType {
   metadata: {
     requestId: string;
     occurredAt: Date;
+    correlationId?: string;
+    causationId?: string;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -134,7 +138,8 @@ export class RegisterUserCommand implements IBaseUseCase {
             streamType: StreamType.User,
             streamId: String(user.id),
             version: user.version,
-            correlationId: command.metadata.requestId,
+            correlationId: command.metadata.correlationId ?? command.metadata.requestId,
+            causationId: command.metadata.causationId ?? command.metadata.requestId,
             occurredAt,
           },
           payload: {
@@ -158,6 +163,8 @@ export class RegisterUserCommand implements IBaseUseCase {
           code: ReturnCode.Success,
           occurredAt: new Date(),
           requestId: command.metadata.requestId,
+          correlationId: command.metadata.correlationId ?? command.metadata.requestId,
+          causationId: command.metadata.causationId ?? command.metadata.requestId,
           executionTimeMs,
         },
         payload: {

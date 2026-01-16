@@ -27,6 +27,8 @@ export class UpdatePersonalProfileCommandDto implements BaseType {
   metadata: {
     requestId: string;
     occurredAt: Date;
+    correlationId?: string;
+    causationId?: string;
     type: 'command';
     name: DomainCommand.User_UpdateProfile;
   };
@@ -78,6 +80,8 @@ export class UpdatePersonalProfileResultDto implements BaseType {
   metadata: {
     requestId: string;
     occurredAt: Date;
+    correlationId?: string;
+    causationId?: string;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -144,7 +148,8 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
             streamType: StreamType.User,
             streamId: String(user.id),
             version: user.version,
-            correlationId: command.metadata.requestId,
+            correlationId: command.metadata.correlationId ?? command.metadata.requestId,
+            causationId: command.metadata.causationId ?? command.metadata.requestId,
             occurredAt,
           },
           payload: {
@@ -171,6 +176,8 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,
+          correlationId: command.metadata.correlationId ?? command.metadata.requestId,
+          causationId: command.metadata.causationId ?? command.metadata.requestId,
         },
         payload: {
           userId: user.id,

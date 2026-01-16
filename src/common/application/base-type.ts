@@ -15,6 +15,7 @@ export type IBaseMetadata = {
   occurredAt: Date;
   requestId: string;
   correlationId?: string; // 用於關聯同一業務流程中的多個步驟
+  causationId?: string; // 用於標識導致當前事件的前一個事件
 } & IBaseMetadataType;
 
 type IBaseMetadataType =

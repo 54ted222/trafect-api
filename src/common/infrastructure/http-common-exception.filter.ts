@@ -1,12 +1,12 @@
 import { ArgumentsHost, ExceptionFilter, HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { Request } from 'express';
-import dayjs from 'dayjs';
 import { BaseType } from '../application/base-type';
 import { ReturnCode } from '../application/return-code';
 import { Exception } from '../application/exception';
 import { ConfigService } from '@nestjs/config';
 import { HttpArgumentsHost } from '@nestjs/common/interfaces';
+import { resolveRequestMetadata } from '../entrypoint/request-metadata.util';
 
 @Injectable()
 export class HttpCommonExceptionFilter implements ExceptionFilter {
@@ -19,13 +19,17 @@ export class HttpCommonExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost) {
     try {
       const { httpAdapter } = this.httpAdapterHost;
-
       const ctx = host.switchToHttp();
+      const request = ctx.getRequest<Request>();
 
       const responseBody: BaseType = {
         metadata: {
-          requestId: '', // You can extract requestId from context if available
-          occurredAt: dayjs().toDate(),
+          ...resolveRequestMetadata({
+            requestId: this.getHeaderValue(request.headers['x-request-id']),
+            occurredAt: this.getHeaderValue(request.headers['x-occurred-at']),
+            correlationId: this.getHeaderValue(request.headers['x-correlation-id']),
+            causationId: this.getHeaderValue(request.headers['x-causation-id']),
+          }),
           type: 'result',
           executionTimeMs: -1,
           code: this.getReturnCode(exception),
@@ -58,10 +62,16 @@ export class HttpCommonExceptionFilter implements ExceptionFilter {
       Logger.error('Error in HttpCommonExceptionFilter:', err);
       const { httpAdapter } = this.httpAdapterHost;
       const ctx = host.switchToHttp();
+      const request = ctx.getRequest<Request>();
+
       const responseBody: BaseType = {
         metadata: {
-          requestId: '',
-          occurredAt: new Date(),
+          ...resolveRequestMetadata({
+            requestId: this.getHeaderValue(request.headers['x-request-id']),
+            occurredAt: this.getHeaderValue(request.headers['x-occurred-at']),
+            correlationId: this.getHeaderValue(request.headers['x-correlation-id']),
+            causationId: this.getHeaderValue(request.headers['x-causation-id']),
+          }),
           type: 'result',
           executionTimeMs: -1,
           code: ReturnCode.ServerError,
@@ -115,5 +125,10 @@ export class HttpCommonExceptionFilter implements ExceptionFilter {
       return exception.code as ReturnCode;
     }
     return ReturnCode.ServerError;
+  }
+
+  private getHeaderValue(value: string | string[] | undefined): string | undefined {
+    if (!value) return undefined;
+    return Array.isArray(value) ? value[0] : value;
   }
 }

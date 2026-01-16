@@ -16,6 +16,8 @@ export class GetPersonalProfileQueryDto implements BaseType {
   metadata: {
     requestId: string;
     occurredAt: Date;
+    correlationId?: string;
+    causationId?: string;
     type: 'query';
     name: DomainQuery.User_Profile;
   };
@@ -45,6 +47,8 @@ export class GetPersonalProfileResultDto implements BaseType {
   metadata: {
     requestId: string;
     occurredAt: Date;
+    correlationId?: string;
+    causationId?: string;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -72,6 +76,8 @@ export class GetPersonalProfileQuery implements IBaseUseCase {
         metadata: {
           requestId: query.metadata.requestId,
           occurredAt: new Date(),
+          correlationId: query.metadata.correlationId ?? query.metadata.requestId,
+          causationId: query.metadata.causationId ?? query.metadata.requestId,
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,

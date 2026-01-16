@@ -9,8 +9,7 @@ import {
   ApiProperty,
   ApiPropertyOptional,
 } from '@nestjs/swagger';
-import { randomUUID } from 'crypto';
-import dayjs from 'dayjs';
+import { resolveRequestMetadata } from '../../../common/entrypoint/request-metadata.util';
 
 import { DomainCommand } from '../../../common/application/domain-enum';
 
@@ -56,6 +55,8 @@ export class RegisterController {
   @ApiOperation({ summary: 'Register a new user' })
   @ApiHeader({ name: 'x-request-id', required: false })
   @ApiHeader({ name: 'x-occurred-at', required: false })
+  @ApiHeader({ name: 'x-correlation-id', required: false })
+  @ApiHeader({ name: 'x-causation-id', required: false })
   @ApiBody({ type: RegisterRequestPayload })
   @ApiResponse({ status: 201, description: 'User registered successfully' })
   @ApiResponse({ status: 400, description: 'Validation failed' })
@@ -63,15 +64,14 @@ export class RegisterController {
   async execute(
     @Headers('x-request-id') requestId: string, //  從 header 獲取 requestId
     @Headers('x-occurred-at') occurredAt: string, //  從 header 獲取 timestamp
+    @Headers('x-correlation-id') correlationId: string,
+    @Headers('x-causation-id') causationId: string,
     @Body() body: RegisterRequestPayload,
   ) {
-    const requestTimestamp = occurredAt ? dayjs(occurredAt).toDate() : new Date();
-
     // 建立 command
     const commandDto: RegisterCommandDto = {
       metadata: {
-        requestId: requestId ?? randomUUID(),
-        occurredAt: requestTimestamp,
+        ...resolveRequestMetadata({ requestId, occurredAt, correlationId, causationId }),
         type: 'command',
         name: DomainCommand.User_Register,
       },

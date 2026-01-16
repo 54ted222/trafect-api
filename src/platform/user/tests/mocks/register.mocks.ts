@@ -14,6 +14,8 @@ export const makeRegisterCommand = (overrides?: Partial<RegisterCommandDto>): Re
   metadata: {
     requestId: 'request-id',
     occurredAt: new Date('2024-01-01T00:00:00.000Z'),
+    correlationId: 'correlation-id',
+    causationId: 'causation-id',
     type: 'command',
     name: DomainCommand.User_Register,
   },

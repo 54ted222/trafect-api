@@ -26,6 +26,8 @@ export class LoginCommandDto implements BaseType {
   metadata: {
     requestId: string;
     occurredAt: Date;
+    correlationId?: string;
+    causationId?: string;
     type: 'command';
     name: DomainCommand.User_Login;
   };
@@ -69,6 +71,8 @@ export class LoginResultDto implements BaseType {
   metadata: {
     requestId: string;
     occurredAt: Date;
+    correlationId?: string;
+    causationId?: string;
     type: 'result';
     executionTimeMs: number;
     code: ReturnCode;
@@ -140,7 +144,8 @@ export class LoginUserCommand implements IBaseUseCase {
             streamType: StreamType.User,
             streamId: String(updatedUser.id),
             version: updatedUser.version,
-            correlationId: command.metadata.requestId,
+            correlationId: command.metadata.correlationId ?? command.metadata.requestId,
+            causationId: command.metadata.causationId ?? command.metadata.requestId,
             occurredAt,
           },
           payload: {
@@ -163,6 +168,8 @@ export class LoginUserCommand implements IBaseUseCase {
           type: 'result',
           executionTimeMs,
           code: ReturnCode.Success,
+          correlationId: command.metadata.correlationId ?? command.metadata.requestId,
+          causationId: command.metadata.causationId ?? command.metadata.requestId,
         },
         payload: {
           userId: user.id,

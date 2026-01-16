@@ -1,8 +1,7 @@
 import { Controller, Get, Headers, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { randomUUID } from 'crypto';
 import { Request } from 'express';
-import dayjs from 'dayjs';
+import { resolveRequestMetadata } from '../../../common/entrypoint/request-metadata.util';
 
 import { GetPersonalProfileQuery, GetPersonalProfileQueryDto } from '../application/get-personal-profile.query';
 import { JwtAuthGuard } from '../../../common/entrypoint/jwt-auth.guard';
@@ -19,6 +18,8 @@ export class GetPersonalProfileController {
   @ApiBearerAuth()
   @ApiHeader({ name: 'x-request-id', required: false })
   @ApiHeader({ name: 'x-occurred-at', required: false })
+  @ApiHeader({ name: 'x-correlation-id', required: false })
+  @ApiHeader({ name: 'x-causation-id', required: false })
   @ApiResponse({ status: 200, description: 'Personal profile fetched successfully' })
   @ApiResponse({ status: 404, description: 'User not found' })
   @Get('v1/personal/profile')
@@ -26,9 +27,10 @@ export class GetPersonalProfileController {
   async execute(
     @Headers('x-request-id') requestId: string,
     @Headers('x-occurred-at') occurredAt: string,
+    @Headers('x-correlation-id') correlationId: string,
+    @Headers('x-causation-id') causationId: string,
     @Req() request: Request & { userId?: number },
   ) {
-    const requestTimestamp = occurredAt ? dayjs(occurredAt).toDate() : new Date();
     const tokenUserId = request.userId;
     if (!tokenUserId) {
       throw oops('Unauthorized', ReturnCode.ClientError, 401);
@@ -36,8 +38,7 @@ export class GetPersonalProfileController {
 
     const queryDto: GetPersonalProfileQueryDto = {
       metadata: {
-        requestId: requestId ?? randomUUID(),
-        occurredAt: requestTimestamp,
+        ...resolveRequestMetadata({ requestId, occurredAt, correlationId, causationId }),
         type: 'query',
         name: DomainQuery.User_Profile,
       },
