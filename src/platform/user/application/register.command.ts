@@ -4,7 +4,7 @@ import { EntityManager } from 'typeorm';
 
 import { FindUserByEmailRepo } from '../infrastructure/find-user-by-email.repo';
 import { CreateUserRepo } from '../infrastructure/create-user.repo';
-import { CreatePlatformEventStoreRepo } from '../../event-store/infrastructure/create-platform-event-store.repo';
+import { AppendPlatformEventStoreService } from '../../event-store/application/append-platform-event-store.service';
 import { UserPassword } from '../domain/password.value';
 import { ValueSecurity } from '../domain/value-protection.value';
 import { ProfileSecurityService } from './profile-security.service';
@@ -89,7 +89,7 @@ export class RegisterUserCommand implements IBaseUseCase {
   constructor(
     private readonly findUserByEmailRepo: FindUserByEmailRepo,
     private readonly createUserRepo: CreateUserRepo,
-    private readonly createPlatformEventStoreRepo: CreatePlatformEventStoreRepo,
+    private readonly appendPlatformEventStoreService: AppendPlatformEventStoreService,
     private readonly unitOfWork: UnitOfWork,
     private readonly eventPublisher: IEventPublisher,
   ) {}
@@ -147,9 +147,9 @@ export class RegisterUserCommand implements IBaseUseCase {
             email: user.email,
           },
         };
-        await this.createPlatformEventStoreRepo.create(event, manager);
+        const savedEvent = await this.appendPlatformEventStoreService.append(event, manager);
 
-        return { user, event };
+        return { user, event: savedEvent };
       });
 
       // 5. 發佈事件

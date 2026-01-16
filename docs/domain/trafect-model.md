@@ -93,7 +93,7 @@ const session = session.ensureSessionExists(token);
 
 ## Event Sourcing
 
-- PlatformEventStreamHead
+- PlatformStreamHead
 
 ```json
 {
@@ -106,7 +106,7 @@ const session = session.ensureSessionExists(token);
 ```
 
 pk: (streamType, streamId)
-constraint：currentVersion >= 0
+chk：currentVersion >= 0
 
 使用悲觀鎖 (SELECT ... FOR UPDATE)
 
@@ -115,14 +115,13 @@ constraint：currentVersion >= 0
 ```json
 {
   "id": 1, // pk 自動遞增流水號
+  "occurredAt": "2024-01-01T00:00:00Z", // DEFAULT now()
   "uuid": "", // 必填 auto-generated uuid v4
 
   "streamType": "User", //必填 事件所屬的 Aggregate Type， StreamType 使用 ModuleEnum 定義
   "streamId": "", //必填 事件所屬的 Aggregate ID
   "version": 1, //必填 事件所屬的 Aggregate Version 從 1 開始遞增
   "name": "", // 必填 事件名稱
-
-  "occurredAt": "2024-01-01T00:00:00Z", // DEFAULT now()
 
   "metadata": {
     "correlationId": "", // 選填 同一條業務流程（Business Flow / Trace）共用的 uuid
@@ -135,11 +134,11 @@ constraint：currentVersion >= 0
 }
 ```
 
-StreamType 使用 ModuleEnum 定義
-
 pk: (id, occurredAt)
 idx: (occurredAt, streamType)
 uk1: (streamType, streamId, version)
+
+StreamType 使用 ModuleEnum 定義
 
 // 未來規劃 idx: (metadata->correlationId, id, occurredAt) WHERE correlationId IS NOT NULL
 // 未來規劃 partitioned by: range(occurredAt) INTERVAL '1 month' 後 uk1, uk2,只針對當月資料與前一個月建立索引,歷史資料只建立 uk1

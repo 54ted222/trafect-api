@@ -3,7 +3,7 @@ import { randomUUID } from 'crypto';
 import { EntityManager, OptimisticLockVersionMismatchError } from 'typeorm';
 
 import { UpdateUserProfileRepo } from '../infrastructure/update-user-profile.repo';
-import { CreatePlatformEventStoreRepo } from '../../event-store/infrastructure/create-platform-event-store.repo';
+import { AppendPlatformEventStoreService } from '../../event-store/application/append-platform-event-store.service';
 import { BaseType, IBaseUseCase } from '../../../common/application/base-type';
 import { DomainCommand, DomainEvent, StreamType } from '../../../common/application/domain-enum';
 import { IEventPublisher } from '../../../common/application/event-publisher';
@@ -95,7 +95,7 @@ export class UpdatePersonalProfileResultDto implements BaseType {
 export class UpdatePersonalProfileCommand implements IBaseUseCase {
   constructor(
     private readonly updateUserProfileRepo: UpdateUserProfileRepo,
-    private readonly createPlatformEventStoreRepo: CreatePlatformEventStoreRepo,
+    private readonly appendPlatformEventStoreService: AppendPlatformEventStoreService,
     private readonly unitOfWork: UnitOfWork,
     private readonly eventPublisher: IEventPublisher,
     private readonly getUserService: GetUserService,
@@ -161,9 +161,9 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
           },
         };
 
-        await this.createPlatformEventStoreRepo.create(event, manager);
+        const savedEvent = await this.appendPlatformEventStoreService.append(event, manager);
 
-        return { user: { ...user, profile: decryptedProfile }, event };
+        return { user: { ...user, profile: decryptedProfile }, event: savedEvent };
       });
 
       await this.eventPublisher.publishOne(event);

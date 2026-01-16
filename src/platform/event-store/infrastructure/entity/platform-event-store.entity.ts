@@ -1,5 +1,15 @@
-import { Check, Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Check,
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  PrimaryColumn,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 import { DomainEvent } from '../../../../common/application/domain-enum';
+import { PlatformEventStoreModel } from '../../domain/platform-event-store.model';
 
 @Entity({ name: 'platform_event_store' })
 @Check('chk__platform_event_store__version', '"version" >= 1')
@@ -11,14 +21,24 @@ import { DomainEvent } from '../../../../common/application/domain-enum';
   ['streamType', 'streamId', 'idempotencyKey'],
   { unique: true, where: '"idempotency_key" IS NOT NULL' },
 )
-@Index('idx__platform_event_store__created_at', ['createdAt'])
-@Index('idx__platform_event_store__occurred_at', ['occurredAt'])
+@Index('idx__platform_event_store__occurred_at__stream_type', ['occurredAt', 'streamType'])
 @Index('pidx__platform_event_store__correlation_id__id', ['correlationId', 'id'], {
   where: '"correlation_id" IS NOT NULL',
 })
 export class PlatformEventStoreEntity {
-  @PrimaryGeneratedColumn('increment', { name: 'id', primaryKeyConstraintName: 'pk__platform_event_store__id' })
+  @PrimaryGeneratedColumn('increment', {
+    name: 'id',
+    primaryKeyConstraintName: 'pk__platform_event_store__id__occurred_at',
+  })
   id: number;
+
+  @PrimaryColumn({
+    name: 'occurred_at',
+    type: 'timestamptz',
+    default: () => 'now()',
+    primaryKeyConstraintName: 'pk__platform_event_store__id__occurred_at',
+  })
+  occurredAt: Date;
 
   @Column({ name: 'uuid', type: 'uuid', default: () => 'gen_random_uuid()' })
   uuid: string;
@@ -50,9 +70,28 @@ export class PlatformEventStoreEntity {
   @Column({ name: 'payload', type: 'jsonb' })
   payload: unknown;
 
-  @Column({ name: 'occurred_at', type: 'timestamptz' })
-  occurredAt: Date;
-
-  @Column({ name: 'created_at', type: 'timestamptz', default: () => 'now()' })
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
+
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
+  updatedAt: Date;
+
+  toModel(): PlatformEventStoreModel {
+    return {
+      id: this.id,
+      uuid: this.uuid,
+      name: this.name,
+      streamType: this.streamType,
+      streamId: this.streamId,
+      version: this.version,
+      idempotencyKey: this.idempotencyKey ?? null,
+      correlationId: this.correlationId ?? null,
+      causationId: this.causationId ?? null,
+      metadata: this.metadata,
+      payload: this.payload,
+      occurredAt: this.occurredAt,
+      createdAt: this.createdAt,
+      updatedAt: this.updatedAt,
+    };
+  }
 }

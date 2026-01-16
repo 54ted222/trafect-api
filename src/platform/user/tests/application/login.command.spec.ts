@@ -32,7 +32,7 @@ describe('LoginUserCommand', () => {
 
     const command = new LoginUserCommand(
       deps.findUserByEmailRepo,
-      deps.createPlatformEventStoreRepo,
+      deps.appendPlatformEventStoreService,
       deps.unitOfWork,
       deps.eventPublisher,
       deps.updateUserAuthRepo,
@@ -45,7 +45,7 @@ describe('LoginUserCommand', () => {
     expect(result.payload.email).toBe('user@example.com');
     expect(result.payload.accessToken).toBe('mock-access');
     expect(result.payload.refreshToken).toBe('mock-refresh');
-    expect(deps.spies.createEventStore).toHaveBeenCalledTimes(1);
+    expect(deps.spies.appendEventStore).toHaveBeenCalledTimes(1);
     expect(deps.spies.publishOne).toHaveBeenCalledTimes(1);
     expect(deps.spies.updateLogin).toHaveBeenCalledTimes(1);
     expect(deps.spies.createLoginTokens).toHaveBeenCalledTimes(1);
@@ -58,7 +58,7 @@ describe('LoginUserCommand', () => {
 
     const command = new LoginUserCommand(
       deps.findUserByEmailRepo,
-      deps.createPlatformEventStoreRepo,
+      deps.appendPlatformEventStoreService,
       deps.unitOfWork,
       deps.eventPublisher,
       deps.updateUserAuthRepo,
@@ -67,7 +67,7 @@ describe('LoginUserCommand', () => {
     await expect(command.execute(makeLoginCommand())).rejects.toMatchObject({
       code: ReturnCode.UserInvalidEmail,
     });
-    expect(deps.spies.createEventStore).not.toHaveBeenCalled();
+    expect(deps.spies.appendEventStore).not.toHaveBeenCalled();
   });
 
   it('throws when password is invalid', async () => {
@@ -83,7 +83,7 @@ describe('LoginUserCommand', () => {
 
     const command = new LoginUserCommand(
       deps.findUserByEmailRepo,
-      deps.createPlatformEventStoreRepo,
+      deps.appendPlatformEventStoreService,
       deps.unitOfWork,
       deps.eventPublisher,
       deps.updateUserAuthRepo,
@@ -92,7 +92,7 @@ describe('LoginUserCommand', () => {
     await expect(command.execute(makeLoginCommand())).rejects.toMatchObject({
       code: ReturnCode.UserInvalidPassword,
     });
-    expect(deps.spies.createEventStore).not.toHaveBeenCalled();
+    expect(deps.spies.appendEventStore).not.toHaveBeenCalled();
   });
 
   it('wraps unexpected errors', async () => {
@@ -102,7 +102,7 @@ describe('LoginUserCommand', () => {
 
     const command = new LoginUserCommand(
       deps.findUserByEmailRepo,
-      deps.createPlatformEventStoreRepo,
+      deps.appendPlatformEventStoreService,
       deps.unitOfWork,
       deps.eventPublisher,
       deps.updateUserAuthRepo,
@@ -111,6 +111,6 @@ describe('LoginUserCommand', () => {
     const error = await command.execute(makeLoginCommand()).catch((err) => err);
     expect(error).toBeInstanceOf(Exception);
     expect(error).toMatchObject({ code: ReturnCode.ServerError });
-    expect(deps.spies.createEventStore).not.toHaveBeenCalled();
+    expect(deps.spies.appendEventStore).not.toHaveBeenCalled();
   });
 });

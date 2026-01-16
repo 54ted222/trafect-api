@@ -5,6 +5,7 @@ export enum ReturnCode {
   // Common Errors
   ServerError = 'server.error', // 伺服器錯誤
   ClientError = 'client.error', // 客戶端錯誤
+  ServerRetryable = 'server.retryable', // 可重試的伺服器錯誤
 
   // User Module Errors
   UserEmailExists = 'user.email_exists', // Email 已存在

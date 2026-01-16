@@ -10,9 +10,11 @@ import { IEventPublisher } from '../common/application/event-publisher';
 import { UserEntity } from './user/infrastructure/entity/user.entity';
 import { TokenEntity } from './token/infrastructure/entity/token.entity';
 import { PlatformEventStoreEntity } from './event-store/infrastructure/entity/platform-event-store.entity';
+import { PlatformStreamHeadEntity } from './event-store/infrastructure/entity/platform-stream-head.entity';
 import { FindUserByEmailRepo } from './user/infrastructure/find-user-by-email.repo';
 import { CreateUserRepo } from './user/infrastructure/create-user.repo';
 import { CreatePlatformEventStoreRepo } from './event-store/infrastructure/create-platform-event-store.repo';
+import { UpdatePlatformStreamHeadRepo } from './event-store/infrastructure/update-platform-stream-head.repo';
 import { FindUserByIdRepo } from './user/infrastructure/find-user-by-id.repo';
 import { UpdateUserProfileRepo } from './user/infrastructure/update-user-profile.repo';
 import { UpdateUserAuthRepo } from './user/infrastructure/update-user-auth.repo';
@@ -20,6 +22,7 @@ import { CreateTokenRepo } from './token/infrastructure/create-token-model.repo'
 import { FindTokenModelByUserIdRepo } from './token/infrastructure/find-token-model-by-user-id.repo';
 import { RevokeTokenModelsRepo } from './token/infrastructure/revoke-token-models.repo';
 import { DeleteExpiredTokenModelsRepo } from './token/infrastructure/delete-expired-token-models.repo';
+import { AppendPlatformEventStoreService } from './event-store/application/append-platform-event-store.service';
 
 // Application
 import { RegisterUserCommand } from './user/application/register.command';
@@ -30,12 +33,13 @@ import { TokenService } from './token/application/token.service';
 import { TokenFacade } from './token/entrypoint/token.facade';
 import { GetUserService } from './user/application/get-user.service';
 
-const platformEntities = [UserEntity, TokenEntity, PlatformEventStoreEntity];
+const platformEntities = [UserEntity, TokenEntity, PlatformEventStoreEntity, PlatformStreamHeadEntity];
 
 const userRepos = [
   FindUserByEmailRepo,
   CreateUserRepo,
   CreatePlatformEventStoreRepo,
+  UpdatePlatformStreamHeadRepo,
   FindUserByIdRepo,
   UpdateUserProfileRepo,
   UpdateUserAuthRepo,
@@ -59,6 +63,7 @@ const userUseCases = [RegisterUserCommand, LoginUserCommand, GetPersonalProfileQ
     ...userRepos,
     // Application Layer
     ...userUseCases,
+    AppendPlatformEventStoreService,
     GetUserService,
     TokenService,
     TokenFacade,

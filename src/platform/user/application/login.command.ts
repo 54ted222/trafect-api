@@ -3,7 +3,7 @@ import { randomUUID } from 'crypto';
 import { EntityManager } from 'typeorm';
 
 import { FindUserByEmailRepo } from '../infrastructure/find-user-by-email.repo';
-import { CreatePlatformEventStoreRepo } from '../../event-store/infrastructure/create-platform-event-store.repo';
+import { AppendPlatformEventStoreService } from '../../event-store/application/append-platform-event-store.service';
 import { UserPassword } from '../domain/password.value';
 import { UpdateUserAuthRepo } from '../infrastructure/update-user-auth.repo';
 import { TokenService } from '../../token/application/token.service';
@@ -86,7 +86,7 @@ export class LoginResultDto implements BaseType {
 export class LoginUserCommand implements IBaseUseCase {
   constructor(
     private readonly findUserByEmailRepo: FindUserByEmailRepo,
-    private readonly createPlatformEventStoreRepo: CreatePlatformEventStoreRepo,
+    private readonly appendPlatformEventStoreService: AppendPlatformEventStoreService,
     private readonly unitOfWork: UnitOfWork,
     private readonly eventPublisher: IEventPublisher,
     private readonly updateUserAuthRepo: UpdateUserAuthRepo,
@@ -154,9 +154,9 @@ export class LoginUserCommand implements IBaseUseCase {
           },
         };
 
-        await this.createPlatformEventStoreRepo.create(event, manager);
+        const savedEvent = await this.appendPlatformEventStoreService.append(event, manager);
 
-        return { event, tokens };
+        return { event: savedEvent, tokens };
       });
 
       await this.eventPublisher.publishOne(event);

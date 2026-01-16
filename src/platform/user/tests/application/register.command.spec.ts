@@ -32,14 +32,14 @@ describe('RegisterUserCommand', () => {
         updatedAt: new Date('2024-01-01T00:00:00.000Z'),
         createdAt: new Date('2024-01-01T00:00:00.000Z'),
       }),
-      createEventStore: jest.fn().mockResolvedValue(undefined),
+      appendEventStore: jest.fn((event) => event),
       publishOne: jest.fn().mockResolvedValue(undefined),
     });
 
     const command = new RegisterUserCommand(
       deps.findUserByEmailRepo,
       deps.createUserRepo,
-      deps.createPlatformEventStoreRepo,
+      deps.appendPlatformEventStoreService,
       deps.unitOfWork,
       deps.eventPublisher,
     );
@@ -55,7 +55,7 @@ describe('RegisterUserCommand', () => {
       }),
       deps.unitOfWork.session,
     );
-    expect(deps.spies.createEventStore).toHaveBeenCalledWith(
+    expect(deps.spies.appendEventStore).toHaveBeenCalledWith(
       expect.objectContaining({
         metadata: expect.objectContaining({
           name: DomainEvent.User_Registered,
@@ -90,7 +90,7 @@ describe('RegisterUserCommand', () => {
     const command = new RegisterUserCommand(
       deps.findUserByEmailRepo,
       deps.createUserRepo,
-      deps.createPlatformEventStoreRepo,
+      deps.appendPlatformEventStoreService,
       deps.unitOfWork,
       deps.eventPublisher,
     );
@@ -99,7 +99,7 @@ describe('RegisterUserCommand', () => {
       code: ReturnCode.UserEmailExists,
     });
     expect(deps.spies.createUser).not.toHaveBeenCalled();
-    expect(deps.spies.createEventStore).not.toHaveBeenCalled();
+    expect(deps.spies.appendEventStore).not.toHaveBeenCalled();
     expect(deps.spies.publishOne).not.toHaveBeenCalled();
   });
 
@@ -111,7 +111,7 @@ describe('RegisterUserCommand', () => {
     const command = new RegisterUserCommand(
       deps.findUserByEmailRepo,
       deps.createUserRepo,
-      deps.createPlatformEventStoreRepo,
+      deps.appendPlatformEventStoreService,
       deps.unitOfWork,
       deps.eventPublisher,
     );

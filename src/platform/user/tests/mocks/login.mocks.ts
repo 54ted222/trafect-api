@@ -1,6 +1,6 @@
 import { LoginCommandDto } from '../../application/login.command';
 import { FindUserByEmailRepo } from '../../infrastructure/find-user-by-email.repo';
-import { CreatePlatformEventStoreRepo } from '../../../event-store/infrastructure/create-platform-event-store.repo';
+import { AppendPlatformEventStoreService } from '../../../event-store/application/append-platform-event-store.service';
 import { EntityManager } from 'typeorm';
 import { UpdateUserAuthRepo } from '../../infrastructure/update-user-auth.repo';
 import { TokenService } from '../../../token/application/token.service';
@@ -34,13 +34,13 @@ export const makeUnitOfWork = (): UnitOfWork & { session: EntityManager } => {
 
 export const makeLoginDeps = (overrides?: {
   findByEmail?: jest.Mock;
-  createEventStore?: jest.Mock;
+  appendEventStore?: jest.Mock;
   publishOne?: jest.Mock;
   updateLogin?: jest.Mock;
   createLoginTokens?: jest.Mock;
 }) => {
   const findByEmail = overrides?.findByEmail ?? jest.fn().mockResolvedValue(null);
-  const createEventStore = overrides?.createEventStore ?? jest.fn();
+  const appendEventStore = overrides?.appendEventStore ?? jest.fn((event) => event);
   const publishOne = overrides?.publishOne ?? jest.fn();
   const updateLogin = overrides?.updateLogin ?? jest.fn();
   const createLoginTokens =
@@ -50,11 +50,11 @@ export const makeLoginDeps = (overrides?: {
 
   return {
     findUserByEmailRepo: { findByEmail } as unknown as FindUserByEmailRepo,
-    createPlatformEventStoreRepo: { create: createEventStore } as unknown as CreatePlatformEventStoreRepo,
+    appendPlatformEventStoreService: { append: appendEventStore } as unknown as AppendPlatformEventStoreService,
     eventPublisher: { publishOne } as unknown as IEventPublisher,
     updateUserAuthRepo: { updateLogin } as unknown as UpdateUserAuthRepo,
     tokenService: { createLoginTokens } as unknown as TokenService,
     unitOfWork,
-    spies: { findByEmail, createEventStore, publishOne, updateLogin, createLoginTokens },
+    spies: { findByEmail, appendEventStore, publishOne, updateLogin, createLoginTokens },
   };
 };
