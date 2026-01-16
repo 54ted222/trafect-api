@@ -122,10 +122,13 @@ constraint：currentVersion >= 0
   "occurredAt": "2024-01-01T00:00:00Z", // DEFAULT now()
 
   "metadata": {
-    "correlationId": "", //選填 同一條業務流程（Business Flow / Trace）共用的 uuid
-    "causationId": "" //選填 被哪一個前一個事件 / 命令造成的 uuid
+    "correlationId": "", // 選填 同一條業務流程（Business Flow / Trace）共用的 uuid
+    "causationId": "" // 選填 被哪一個前一個事件 / 命令造成的 uuid
   }, // jsonb 不含上面的 metadata
-  "payload": {} // jsonb
+  "payload": {}, // jsonb
+
+  "createdAt": "2024-01-01T00:00:00Z",
+  "updatedAt": "2024-01-01T00:00:00Z"
 }
 ```
 

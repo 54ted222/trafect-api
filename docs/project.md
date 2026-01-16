@@ -185,13 +185,13 @@ module-name
 ## 資料庫規範
 
 1. db 命名規範
-   - Table 命名規範：使用 PascalCase 命名法，單數形式，例如：`User`, `OrderItem`
-   - Column 命名規範：使用 camelCase 命名法，例如： `firstName`, `orderDate`
-   - 其他資源 命名規範：`{type}_{Name}_{field1}_{field2}_...`
-     - type: pk (primary key), uk (unique key), idx (index), chk (check constraint), seq (sequence), trg (trigger), fk (foreign key), fn (function), sp (stored procedure), seq (sequence)
-     - Name: 使用 PascalCase 命名法, 通常為實體名稱或表名稱
-     - field: 使用 camelCase 命名法，若有多個欄位則以底線(\_)分隔，通常為欄位名稱
-     - example: `pk_User_id`, `uk_Order_orderNumber`, `idx_Product_categoryId_price`, `fk_Order_userId_User_id`
+   - Table 命名規範：使用 snake_case 命名法，單數形式，例如：`user`, `order_item`
+   - Column 命名規範：使用 snake_case 命名法，例如： `first_name`, `order_date`
+   - 資源 命名規範：`{type}__{table_name}__{field1}__{field2}__...`
+     - type: pk (primary key), uk (unique key), idx (index), pidx (partial index), gidx (GIN/GiST/SP-GiST/BRIN index), pgidx (partial special index), chk (check constraint), seq (sequence), trg (trigger), fk (foreign key), fn (function), sp (stored procedure)
+     - table_name: 使用 snake_case 命名法，通常為表名稱
+     - field: 使用 snake_case 命名法，若有多個欄位則以底線(\_\_)分隔，通常為欄位名稱
+     - example: `pk__user_id`, `uk__order__order_number`, `idx__product__category_id__price`, `pidx__order__created_at__status`, `gidx__user_tags`, `pgidx__order__created_at__status`, `fk__order__user_id__user_id`
 2. 盡量不要使用 db ENUM 型別，改用 文字 並在程式中做驗證
 3. 文字當有嚴格的長度限制時，使用 VARCHAR(n)，否則直接使用 TEXT 型別
 
