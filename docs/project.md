@@ -192,7 +192,7 @@ module-name
 
 1. 所有 API 必須遵循 RESTful 風格設計，並使用適當的 HTTP 方法 (GET, POST, PUT, DELETE 等)。
 2. API 路徑應使用名詞表示資源，並使用複數形式，例如 `/users`、`/orders`。
-3. 使用 URL 路徑 (path) 方式進行版本控制，例如 `/v1/module-name/resource-name/{resourceId or key-name}/action-name`。
+3. 使用 URL 路徑 (path) 方式進行版本控制，例如 `/v1/module-name/resource-name/{resourceId or key-name or type}/action-name`。
 4. 所有 API 請求與回應必須使用 JSON 格式，並遵循統一的資料結構 BaseType。
 5. API 回應必須包含標準的回應結構，包括狀態碼、訊息與資料。
 6. 所有需要驗證的 API 必須使用適當的身份驗證與授權機制，例如 JWT、OAuth2 等。
