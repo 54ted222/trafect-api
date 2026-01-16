@@ -59,7 +59,7 @@ export class UpdatePersonalProfileController {
   @ApiResponse({ status: 200, description: 'Personal profile updated successfully' })
   @ApiResponse({ status: 400, description: 'Validation failed' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  @Patch('v1/personal/profile')
+  @Patch('v1/user/profiles/me/update')
   @UseGuards(JwtAuthGuard)
   async execute(
     @Headers('x-request-id') requestId: string,

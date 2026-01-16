@@ -22,7 +22,7 @@ export class GetPersonalProfileController {
   @ApiHeader({ name: 'x-causation-id', required: false })
   @ApiResponse({ status: 200, description: 'Personal profile fetched successfully' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  @Get('v1/personal/profile')
+  @Get('v1/user/profiles/me/detail')
   @UseGuards(JwtAuthGuard)
   async execute(
     @Headers('x-request-id') requestId: string,
