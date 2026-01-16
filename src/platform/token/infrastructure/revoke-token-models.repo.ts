@@ -24,8 +24,7 @@ export class RevokeTokenModelsRepo {
       .createQueryBuilder()
       .update(TokenEntity)
       .set({ revokedAt })
-      .where('userId = :userId', { userId: input.userId })
-      .andWhere('revokedAt IS NULL');
+      .where('user_id = :userId', { userId: input.userId });
 
     if (input.device) {
       builder.andWhere('device = :device', { device: input.device });

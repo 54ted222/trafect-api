@@ -10,50 +10,50 @@ import {
 } from 'typeorm';
 import { UserAuth, UserModel, UserProfile, UserStatus } from '../../domain/user.model';
 
-@Entity({ name: 'Users' })
-@Index('uk_User_email', ['email'], { unique: true })
-@Index('idx_User_status', ['status'])
+@Entity({ name: 'user' })
+@Index('uk__user__email', ['email'], { unique: true })
+@Index('idx__user__status', ['status'])
 export class UserEntity {
-  @PrimaryGeneratedColumn('increment')
+  @PrimaryGeneratedColumn('increment', { name: 'id', primaryKeyConstraintName: 'pk__user__id' })
   id: number;
 
-  @Column({ unique: true })
+  @Column({ name: 'email', type: 'text' })
   email: string;
 
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'avatar_url', type: 'text', nullable: true })
   avatarUrl?: string;
 
-  @Column({ type: 'jsonb' })
+  @Column({ name: 'auth', type: 'jsonb' })
   auth: UserAuth;
 
-  @Column({ type: 'jsonb', nullable: true })
+  @Column({ name: 'profile', type: 'jsonb', nullable: true })
   profile?: UserProfile;
 
-  @Column({ type: 'boolean', default: false })
+  @Column({ name: 'is_parntner', type: 'boolean', default: false })
   isParntner: boolean;
 
-  @Column({ type: 'boolean', default: false })
+  @Column({ name: 'is_member', type: 'boolean', default: false })
   isMember: boolean;
 
   @Column({ name: 'key', type: 'text', nullable: false })
   key: string;
 
-  @Column({ name: 'nickName', type: 'text', nullable: true })
+  @Column({ name: 'nick_name', type: 'text', nullable: true })
   nickName?: string;
 
-  @Column({ type: 'text', default: UserStatus.Active })
+  @Column({ name: 'status', type: 'text', default: UserStatus.Active })
   status: UserStatus;
 
   @VersionColumn({ name: 'version', type: 'bigint' })
   version: number;
 
-  @CreateDateColumn({ name: 'createdAt' })
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updatedAt' })
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
-  @DeleteDateColumn({ name: 'deletedAt' })
+  @DeleteDateColumn({ name: 'deleted_at' })
   deletedAt?: Date;
 
   toModel(): UserModel {

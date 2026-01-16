@@ -1,55 +1,58 @@
 import { Check, Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { DomainEvent } from '../../../../common/application/domain-enum';
 
-@Entity({ name: 'PlatformEventStore' })
-@Check('chk_PlatformEventStore_version', '"version" >= 1')
-@Index('uk_PlatformEventStore_streamType_streamId_version', ['streamType', 'streamId', 'version'], { unique: true })
-@Index('uk_PlatformEventStore_streamType_streamId_idempotencyKey', ['streamType', 'streamId', 'idempotencyKey'], {
+@Entity({ name: 'platform_event_store' })
+@Check('chk__platform_event_store__version', '"version" >= 1')
+@Index('uk__platform_event_store__stream_type__stream_id__version', ['streamType', 'streamId', 'version'], {
   unique: true,
-  where: '"idempotencyKey" IS NOT NULL',
 })
-@Index('idx_PlatformEventStore_createdAt', ['createdAt'])
-@Index('idx_PlatformEventStore_occurredAt', ['occurredAt'])
-@Index('idx_PlatformEventStore_correlationId_id', ['correlationId', 'id'], {
-  where: '"correlationId" IS NOT NULL',
+@Index(
+  'pidx__platform_event_store__stream_type__stream_id__idempotency_key',
+  ['streamType', 'streamId', 'idempotencyKey'],
+  { unique: true, where: '"idempotency_key" IS NOT NULL' },
+)
+@Index('idx__platform_event_store__created_at', ['createdAt'])
+@Index('idx__platform_event_store__occurred_at', ['occurredAt'])
+@Index('pidx__platform_event_store__correlation_id__id', ['correlationId', 'id'], {
+  where: '"correlation_id" IS NOT NULL',
 })
 export class PlatformEventStoreEntity {
-  @PrimaryGeneratedColumn('increment')
+  @PrimaryGeneratedColumn('increment', { name: 'id', primaryKeyConstraintName: 'pk__platform_event_store__id' })
   id: number;
 
-  @Column({ type: 'uuid', default: () => 'gen_random_uuid()' })
+  @Column({ name: 'uuid', type: 'uuid', default: () => 'gen_random_uuid()' })
   uuid: string;
 
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'idempotency_key', type: 'text', nullable: true })
   idempotencyKey?: string | null;
 
-  @Column({ type: 'varchar' })
+  @Column({ name: 'name', type: 'varchar' })
   name: DomainEvent;
 
-  @Column({ type: 'varchar' })
+  @Column({ name: 'stream_type', type: 'varchar' })
   streamType: string;
 
-  @Column({ type: 'text' })
+  @Column({ name: 'stream_id', type: 'text' })
   streamId: string;
 
-  @Column({ type: 'bigint' })
+  @Column({ name: 'version', type: 'bigint' })
   version: number;
 
-  @Column({ type: 'uuid', nullable: true })
+  @Column({ name: 'correlation_id', type: 'uuid', nullable: true })
   correlationId?: string | null;
 
-  @Column({ type: 'uuid', nullable: true })
+  @Column({ name: 'causation_id', type: 'uuid', nullable: true })
   causationId?: string | null;
 
-  @Column({ type: 'jsonb' })
+  @Column({ name: 'metadata', type: 'jsonb' })
   metadata: unknown;
 
-  @Column({ type: 'jsonb' })
+  @Column({ name: 'payload', type: 'jsonb' })
   payload: unknown;
 
-  @Column({ name: 'occurredAt', type: 'timestamptz' })
+  @Column({ name: 'occurred_at', type: 'timestamptz' })
   occurredAt: Date;
 
-  @Column({ name: 'createdAt', type: 'timestamptz', default: () => 'now()' })
+  @Column({ name: 'created_at', type: 'timestamptz', default: () => 'now()' })
   createdAt: Date;
 }

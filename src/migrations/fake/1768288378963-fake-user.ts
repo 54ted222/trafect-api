@@ -80,8 +80,8 @@ export class FakeUser1768288378963 implements MigrationInterface {
     // if (!this.shouldRun()) {
     //   return;
     // }
-    await queryRunner.query(`DELETE FROM "PlatformEventStore" WHERE metadata->>'requestId' LIKE 'faker-%'`);
-    await queryRunner.query(`DELETE FROM "Users" WHERE "email" LIKE '%@faker.local'`);
+    await queryRunner.query(`DELETE FROM "platform_event_store" WHERE metadata->>'requestId' LIKE 'faker-%'`);
+    await queryRunner.query(`DELETE FROM "user" WHERE "email" LIKE '%@faker.local'`);
   }
 
   // private shouldRun(): boolean {

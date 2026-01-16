@@ -45,12 +45,15 @@ UserEntity 要加入最後登入時間
 }
 ```
 
-- Session
+## Token
+
+- Token Model
 
 ```json
 {
   "id": 1, // 自動遞增流水號
   "reflashToken": "", // 必填 reflash token jwt
+  "device": "", // 必填 裝置識別
   "userId": 1, // 唯一識別 reference to User.id
   "payload": {}, // jsonb
   "revokedAt": "2024-01-01T00:00:00Z", // session 被撤銷時間
@@ -60,8 +63,8 @@ UserEntity 要加入最後登入時間
 }
 ```
 
-uk: (userId) // 呼叫API時使用
-idx: (expiresAt) // 批次移除過期 session
+uk: (userId, device) // 呼叫API時使用
+idx: (expiresAt) where revokedAt IS NOT NULL
 
 ```typescript
 // jwt payload data included {userId:ProfileSecurity.create(key).encrypt(userId).value, device, type};

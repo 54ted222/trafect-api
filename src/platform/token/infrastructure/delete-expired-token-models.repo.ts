@@ -17,7 +17,7 @@ export class DeleteExpiredTokenModelsRepo {
       .createQueryBuilder()
       .delete()
       .from(TokenEntity)
-      .where('expiresAt <= :now', { now })
+      .where('expires_at <= :now', { now })
       .execute();
 
     return result.affected ?? 0;
