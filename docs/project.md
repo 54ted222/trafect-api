@@ -181,6 +181,12 @@ module-name
 
 16. 每個模組只可以存取自己的 enity，禁止跨模組存取 entity，如果需要存取其他模組的資料，必須透過引入其他模組提供的 facade.ts 來存取
 17. 時間格式程式處理優先使用 Date 物件表達，使用 ISO 8601 字串格式進行傳輸，使用 day.js 進行時間處理
+18. 上下文追蹤欄位 (Context Tracking Fields)：
+    - requestId: 用於追蹤請求的唯一識別碼
+    - occurredAt: 事件發生時間
+    - correlationId: 用於關聯同一業務流程中的多個事件
+    - causationId: 用於標識導致當前事件的前一個事件
+    - 這些欄位應包含在所有 DTO 的 metadata 中，以便於追蹤與調試
 
 ## 資料庫規範
 

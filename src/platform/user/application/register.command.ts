@@ -4,12 +4,12 @@ import { EntityManager } from 'typeorm';
 
 import { FindUserByEmailRepo } from '../infrastructure/find-user-by-email.repo';
 import { CreateUserRepo } from '../infrastructure/create-user.repo';
-import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-event-store.repo';
+import { CreatePlatformEventStoreRepo } from '../../event-store/infrastructure/create-platform-event-store.repo';
 import { UserPassword } from '../domain/password.value';
 import { ValueSecurity } from '../domain/value-protection.value';
 import { ProfileSecurityService } from './profile-security.service';
 import { BaseType, IBaseUseCase } from '../../../common/application/base-type';
-import { DomainCommand, DomainEvent } from '../../../common/application/domain-enum';
+import { DomainCommand, DomainEvent, StreamType } from '../../../common/application/domain-enum';
 import { IEventPublisher } from '../../../common/application/event-publisher';
 import { isException, oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
@@ -50,7 +50,7 @@ export class UserRegisteredEventDto implements BaseType {
     name: DomainEvent.User_Registered;
     uuid: string;
     idempotencyKey?: string;
-    streamType: string;
+    streamType: StreamType;
     streamId: string;
     version: number;
     correlationId?: string;
@@ -131,7 +131,7 @@ export class RegisterUserCommand implements IBaseUseCase {
             type: 'event',
             name: DomainEvent.User_Registered,
             uuid: randomUUID(),
-            streamType: 'User',
+            streamType: StreamType.User,
             streamId: String(user.id),
             version: user.version,
             correlationId: command.metadata.requestId,

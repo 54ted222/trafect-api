@@ -4,7 +4,7 @@ import { RegisterCommandDto } from '../../application/register.command';
 
 import { FindUserByEmailRepo } from '../../infrastructure/find-user-by-email.repo';
 import { CreateUserRepo } from '../../infrastructure/create-user.repo';
-import { CreatePlatformEventStoreRepo } from '../../infrastructure/create-platform-event-store.repo';
+import { CreatePlatformEventStoreRepo } from '../../../event-store/infrastructure/create-platform-event-store.repo';
 
 import { UnitOfWork } from '../../../../common/application/unit-of-work';
 import { DomainCommand } from '../../../../common/application/domain-enum';

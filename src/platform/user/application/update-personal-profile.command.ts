@@ -3,9 +3,9 @@ import { randomUUID } from 'crypto';
 import { EntityManager, OptimisticLockVersionMismatchError } from 'typeorm';
 
 import { UpdateUserProfileRepo } from '../infrastructure/update-user-profile.repo';
-import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-event-store.repo';
+import { CreatePlatformEventStoreRepo } from '../../event-store/infrastructure/create-platform-event-store.repo';
 import { BaseType, IBaseUseCase } from '../../../common/application/base-type';
-import { DomainCommand, DomainEvent } from '../../../common/application/domain-enum';
+import { DomainCommand, DomainEvent, StreamType } from '../../../common/application/domain-enum';
 import { IEventPublisher } from '../../../common/application/event-publisher';
 import { oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
@@ -52,7 +52,7 @@ export class UserProfileUpdatedEventDto implements BaseType {
     name: DomainEvent.User_ProfileUpdated;
     uuid: string;
     idempotencyKey?: string;
-    streamType: string;
+    streamType: StreamType;
     streamId: string;
     version: number;
     correlationId?: string;
@@ -141,7 +141,7 @@ export class UpdatePersonalProfileCommand implements IBaseUseCase {
             type: 'event',
             name: DomainEvent.User_ProfileUpdated,
             uuid: randomUUID(),
-            streamType: 'User',
+            streamType: StreamType.User,
             streamId: String(user.id),
             version: user.version,
             correlationId: command.metadata.requestId,

@@ -22,6 +22,11 @@ export enum DomainEvent {
   Merchant_PartnerLeft = 'event.merchant.partner_left',
 }
 
+export enum StreamType {
+  User = 'stream.user',
+  Merchant = 'stream.merchant',
+}
+
 export enum DomainQuery {
   User_Profile = 'query.user.profile',
   Merchant_List = 'query.merchant.list',

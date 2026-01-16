@@ -3,12 +3,12 @@ import { randomUUID } from 'crypto';
 import { EntityManager } from 'typeorm';
 
 import { FindUserByEmailRepo } from '../infrastructure/find-user-by-email.repo';
-import { CreatePlatformEventStoreRepo } from '../infrastructure/create-platform-event-store.repo';
+import { CreatePlatformEventStoreRepo } from '../../event-store/infrastructure/create-platform-event-store.repo';
 import { UserPassword } from '../domain/password.value';
 import { UpdateUserAuthRepo } from '../infrastructure/update-user-auth.repo';
 import { TokenService } from '../../token/application/token.service';
 import { BaseType, IBaseUseCase } from '../../../common/application/base-type';
-import { DomainCommand, DomainEvent } from '../../../common/application/domain-enum';
+import { DomainCommand, DomainEvent, StreamType } from '../../../common/application/domain-enum';
 import { IEventPublisher } from '../../../common/application/event-publisher';
 import { oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
@@ -54,7 +54,7 @@ export class UserLoggedInEventDto implements BaseType {
     name: DomainEvent.User_LoggedIn;
     uuid: string;
     idempotencyKey?: string;
-    streamType: string;
+    streamType: StreamType;
     streamId: string;
     version: number;
     correlationId?: string;
@@ -137,7 +137,7 @@ export class LoginUserCommand implements IBaseUseCase {
             type: 'event',
             name: DomainEvent.User_LoggedIn,
             uuid: randomUUID(),
-            streamType: 'User',
+            streamType: StreamType.User,
             streamId: String(updatedUser.id),
             version: updatedUser.version,
             correlationId: command.metadata.requestId,

@@ -1,6 +1,6 @@
 import { LoginCommandDto } from '../../application/login.command';
 import { FindUserByEmailRepo } from '../../infrastructure/find-user-by-email.repo';
-import { CreatePlatformEventStoreRepo } from '../../infrastructure/create-platform-event-store.repo';
+import { CreatePlatformEventStoreRepo } from '../../../event-store/infrastructure/create-platform-event-store.repo';
 import { EntityManager } from 'typeorm';
 import { UpdateUserAuthRepo } from '../../infrastructure/update-user-auth.repo';
 import { TokenService } from '../../../token/application/token.service';

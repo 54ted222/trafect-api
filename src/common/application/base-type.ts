@@ -1,5 +1,5 @@
 import { ReturnCode } from './return-code';
-import { DomainCommand, DomainEvent, DomainQuery } from './domain-enum';
+import { DomainCommand, DomainEvent, DomainQuery, StreamType } from './domain-enum';
 
 export abstract class IBaseUseCase {
   abstract execute(command: BaseType): Promise<BaseType>;
@@ -8,11 +8,13 @@ export abstract class IBaseUseCase {
 export class BaseType {
   metadata: IBaseMetadata & Record<string, any>;
   payload: any;
+  debug?: any;
 }
 
 export type IBaseMetadata = {
-  requestId: string;
   occurredAt: Date;
+  requestId: string;
+  correlationId?: string; // 用於關聯同一業務流程中的多個步驟
 } & IBaseMetadataType;
 
 type IBaseMetadataType =
@@ -24,12 +26,10 @@ type IBaseMetadataType =
       name: DomainEvent;
       uuid: string;
       idempotencyKey?: string;
-      streamType: string;
+      streamType: StreamType;
       streamId: string;
       version: number;
-      correlationId?: string;
       causationId?: string;
-      occurredAt: Date;
     }
   | {
       type: 'result';

@@ -117,7 +117,7 @@ constraint：currentVersion >= 0
   "id": 1, // pk 自動遞增流水號
   "uuid": "", // 必填 auto-generated uuid v4
 
-  "streamType": "User", //必填 事件所屬的 Aggregate Type
+  "streamType": "User", //必填 事件所屬的 Aggregate Type， StreamType 使用 ModuleEnum 定義
   "streamId": "", //必填 事件所屬的 Aggregate ID
   "version": 1, //必填 事件所屬的 Aggregate Version 從 1 開始遞增
   "name": "", // 必填 事件名稱

@@ -3,7 +3,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 import { DomainEvent } from '../../common/application/domain-enum';
 
 import { ValueSecurity } from '../../platform/user/domain/value-protection.value';
-import { PlatformEventStoreEntity } from '../../platform/user/infrastructure/entity/platform-event-store.entity';
+import { PlatformEventStoreEntity } from '../../platform/event-store/infrastructure/entity/platform-event-store.entity';
 import { UserEntity } from '../../platform/user/infrastructure/entity/user.entity';
 import { UserPassword } from '../../platform/user/domain/password.value';
 import { UserStatus } from '../../platform/user/domain/user.model';

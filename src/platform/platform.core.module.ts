@@ -9,10 +9,10 @@ import { IEventPublisher } from '../common/application/event-publisher';
 // Infrastructure
 import { UserEntity } from './user/infrastructure/entity/user.entity';
 import { TokenEntity } from './token/infrastructure/entity/token.entity';
-import { PlatformEventStoreEntity } from './user/infrastructure/entity/platform-event-store.entity';
+import { PlatformEventStoreEntity } from './event-store/infrastructure/entity/platform-event-store.entity';
 import { FindUserByEmailRepo } from './user/infrastructure/find-user-by-email.repo';
 import { CreateUserRepo } from './user/infrastructure/create-user.repo';
-import { CreatePlatformEventStoreRepo } from './user/infrastructure/create-platform-event-store.repo';
+import { CreatePlatformEventStoreRepo } from './event-store/infrastructure/create-platform-event-store.repo';
 import { FindUserByIdRepo } from './user/infrastructure/find-user-by-id.repo';
 import { UpdateUserProfileRepo } from './user/infrastructure/update-user-profile.repo';
 import { UpdateUserAuthRepo } from './user/infrastructure/update-user-auth.repo';
