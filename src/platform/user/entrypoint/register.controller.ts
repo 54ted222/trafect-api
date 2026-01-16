@@ -60,7 +60,7 @@ export class RegisterController {
   @ApiBody({ type: RegisterRequestPayload })
   @ApiResponse({ status: 201, description: 'User registered successfully' })
   @ApiResponse({ status: 400, description: 'Validation failed' })
-  @Post('v1/user/users/new/register') //  完整的 endpoint path
+  @Post('v1/user/auth/password/sign-up') //  完整的 endpoint path
   async execute(
     @Headers('x-request-id') requestId: string, //  從 header 獲取 requestId
     @Headers('x-occurred-at') occurredAt: string, //  從 header 獲取 timestamp

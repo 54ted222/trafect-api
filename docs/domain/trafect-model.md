@@ -69,9 +69,8 @@ idx: (expiresAt) where revokedAt IS NOT NULL
 ```typescript
 // jwt payload data included {userId:ProfileSecurity.create(key).encrypt(userId).value, device, type};
 
-session.revokeAllSessions({
+session.revokeAllToken({
   userId,
-  type, // optional, default all types
   device, // optional, default all devices
 }); // private
 const refreshToken = session.createRefreshToken(userId, device);
