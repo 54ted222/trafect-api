@@ -37,7 +37,7 @@ export class LoginController {
   @ApiBody({ type: LoginRequestPayload })
   @ApiResponse({ status: 200, description: 'Login successfully' })
   @ApiResponse({ status: 400, description: 'Validation failed' })
-  @Post('v1/user/auth/password/sign-in')
+  @Post('v1/platform/auth/sign-in')
   async execute(
     @Headers('x-request-id') requestId: string,
     @Headers('x-occurred-at') occurredAt: string,

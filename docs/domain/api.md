@@ -4,8 +4,8 @@
 
 ### User 個人 API 列表
 
-1. POST /v1/platform/auth/sign-up : 註冊
-2. POST /v1/platform/auth/sign-in : 登入（帳密）
+1. v POST /v1/platform/auth/sign-up : 註冊
+2. v POST /v1/platform/auth/sign-in : 登入（帳密）
 3. POST /v1/platform/auth/change-password : 變更密碼（需舊密碼）
 4. POST /v1/platform/auth/forgot : 忘記密碼 => 發送重設密碼郵件
 5. POST /v1/platform/auth/reset : 重設密碼 => 透過郵件連結重設密碼
@@ -14,10 +14,10 @@
 7. POST /v1/platform/auth/refresh : 刷新 token
 8. POST /v1/platform/auth/revoke : 踢除其他裝置登入 => only support revoke all device
 
-9. GET /v1/platform/me/summary : 查詢我的登入使用者資訊（Get Me）
-10. GET /v1/platform/me/detail : 查詢我的個人資料（My Profile）
-11. PUT /v1/platform/me/detail : 更新我的個人資料（name/avatar）
-12. DELETE /v1/platform/me/delete-account : 刪除/停用帳號
+9. GET /v1/platform/self/summary : 查詢我的登入使用者資訊（Get Me）
+10. v GET /v1/platform/self/detail : 查詢我的個人資料（My Profile）
+11. v PUT /v1/platform/self/detail : 更新我的個人資料（name/avatar）
+12. DELETE /v1/platform/self/delete-account : 刪除/停用帳號
 
 ### Admin 管理 User API 列表
 
