@@ -20,6 +20,7 @@ import { JwtAuthGuard } from '../../../common/entrypoint/jwt-auth.guard';
 import {
   UpdatePersonalProfileCommand,
   UpdatePersonalProfileCommandDto,
+  UpdatePersonalProfileResultDto,
 } from '../application/update-personal-profile.command';
 
 class UpdatePersonalProfilePayload {
@@ -56,7 +57,7 @@ export class UpdatePersonalProfileController {
   @ApiHeader({ name: 'x-correlation-id', required: false })
   @ApiHeader({ name: 'x-causation-id', required: false })
   @ApiBody({ type: UpdatePersonalProfilePayload })
-  @ApiResponse({ status: 200, description: 'Personal profile updated successfully' })
+  @ApiResponse({ status: 200, description: 'Personal profile updated successfully', type: UpdatePersonalProfileResultDto })
   @ApiResponse({ status: 400, description: 'Validation failed' })
   @ApiResponse({ status: 404, description: 'User not found' })
   @Put('v1/platform/self/detail')
@@ -68,7 +69,7 @@ export class UpdatePersonalProfileController {
     @Headers('x-causation-id') causationId: string,
     @Req() request: Request & { userId?: number },
     @Body() body: UpdatePersonalProfilePayload,
-  ) {
+  ): Promise<UpdatePersonalProfileResultDto> {
     const tokenUserId = request.userId;
     if (!tokenUserId) {
       throw oops('Unauthorized', ReturnCode.ClientError, 401);

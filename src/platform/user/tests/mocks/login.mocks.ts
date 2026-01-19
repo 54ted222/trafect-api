@@ -1,9 +1,9 @@
-import { LoginCommandDto } from '../../application/login.command';
+import { LoginCommandDto } from '../../../auth/application/login.command';
 import { FindUserByEmailRepo } from '../../infrastructure/find-user-by-email.repo';
 import { AppendPlatformEventStoreService } from '../../../event-store/application/append-platform-event-store.service';
 import { EntityManager } from 'typeorm';
 import { UpdateUserAuthRepo } from '../../infrastructure/update-user-auth.repo';
-import { CreateLoginTokensService } from '../../../token/application/create-login-tokens.service';
+import { CreateLoginTokensService } from '../../../auth/application/create-login-tokens.service';
 import { DomainCommand } from '../../../../common/application/domain-enum';
 import { UnitOfWork } from '../../../../common/application/unit-of-work';
 import { IEventPublisher } from '../../../../common/application/event-publisher';

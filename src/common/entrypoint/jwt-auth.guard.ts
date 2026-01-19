@@ -3,7 +3,7 @@ import { Request } from 'express';
 
 import { oops } from '../application/exception';
 import { ReturnCode } from '../application/return-code';
-import { TokenFacade } from '../../platform/token/entrypoint/token.facade';
+import { TokenFacade } from '../../platform/auth/entrypoint/token.facade';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {

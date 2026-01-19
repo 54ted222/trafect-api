@@ -13,16 +13,16 @@ export class CreateAccessTokenService {
     private readonly findTokenModelByUserIdRepo: FindTokenModelByUserIdRepo,
   ) {}
 
-  async execute(refreshToken: string, device: string = 'web', manager?: EntityManager): Promise<string> {
+  async execute(refreshToken: string, device?: string, manager?: EntityManager): Promise<string> {
     const payload = await this.jwtTokenService.verifyToken(refreshToken, 'refresh', device);
-
-    const session = await this.findTokenModelByUserIdRepo.findByUserId(payload.userId, manager);
+    const sessionDevice = device ?? payload.device;
+    const session = await this.findTokenModelByUserIdRepo.findByUserId(payload.userId, sessionDevice, manager);
 
     if (!session || session.reflashToken !== refreshToken) {
       throw oops('Session 無效', ReturnCode.UserInvalidCredentials, 401);
     }
 
-    if (session.device !== device) {
+    if (session.device !== sessionDevice) {
       throw oops('Session 裝置不符', ReturnCode.UserInvalidCredentials, 401);
     }
 
@@ -30,7 +30,7 @@ export class CreateAccessTokenService {
       throw oops('Session 已過期', ReturnCode.UserInvalidCredentials, 401);
     }
 
-    const access = await this.jwtTokenService.createToken(payload.userId, 'access', device);
+    const access = await this.jwtTokenService.createToken(payload.userId, 'access', sessionDevice);
     return access.token;
   }
 }

@@ -3,7 +3,7 @@ import { IsEmail, IsNotEmpty, IsOptional, IsString, MinLength } from 'class-vali
 import { ApiBody, ApiHeader, ApiOperation, ApiResponse, ApiTags, ApiProperty } from '@nestjs/swagger';
 import { resolveRequestMetadata } from '../../../common/entrypoint/request-metadata.util';
 
-import { LoginUserCommand, LoginCommandDto } from '../application/login.command';
+import { LoginUserCommand, LoginCommandDto, LoginResultDto } from '../application/login.command';
 import { DomainCommand } from '../../../common/application/domain-enum';
 
 class LoginRequestPayload {
@@ -35,7 +35,7 @@ export class LoginController {
   @ApiHeader({ name: 'x-correlation-id', required: false })
   @ApiHeader({ name: 'x-causation-id', required: false })
   @ApiBody({ type: LoginRequestPayload })
-  @ApiResponse({ status: 200, description: 'Login successfully' })
+  @ApiResponse({ status: 200, description: 'Login successfully', type: LoginResultDto })
   @ApiResponse({ status: 400, description: 'Validation failed' })
   @Post('v1/platform/auth/sign-in')
   async execute(
@@ -44,7 +44,7 @@ export class LoginController {
     @Headers('x-correlation-id') correlationId: string,
     @Headers('x-causation-id') causationId: string,
     @Body() body: LoginRequestPayload,
-  ) {
+  ): Promise<LoginResultDto> {
     const commandDto: LoginCommandDto = {
       metadata: {
         ...resolveRequestMetadata({ requestId, occurredAt, correlationId, causationId }),

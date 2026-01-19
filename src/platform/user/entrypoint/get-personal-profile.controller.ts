@@ -3,7 +3,11 @@ import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@n
 import { Request } from 'express';
 import { resolveRequestMetadata } from '../../../common/entrypoint/request-metadata.util';
 
-import { GetPersonalProfileQuery, GetPersonalProfileQueryDto } from '../application/get-personal-profile.query';
+import {
+  GetPersonalProfileQuery,
+  GetPersonalProfileQueryDto,
+  GetPersonalProfileResultDto,
+} from '../application/get-personal-profile.query';
 import { JwtAuthGuard } from '../../../common/entrypoint/jwt-auth.guard';
 import { DomainQuery } from '../../../common/application/domain-enum';
 import { oops } from '../../../common/application/exception';
@@ -20,7 +24,7 @@ export class GetPersonalProfileController {
   @ApiHeader({ name: 'x-occurred-at', required: false })
   @ApiHeader({ name: 'x-correlation-id', required: false })
   @ApiHeader({ name: 'x-causation-id', required: false })
-  @ApiResponse({ status: 200, description: 'Personal profile fetched successfully' })
+  @ApiResponse({ status: 200, description: 'Personal profile fetched successfully', type: GetPersonalProfileResultDto })
   @ApiResponse({ status: 404, description: 'User not found' })
   @Get('v1/platform/self/detail')
   @UseGuards(JwtAuthGuard)
@@ -30,7 +34,7 @@ export class GetPersonalProfileController {
     @Headers('x-correlation-id') correlationId: string,
     @Headers('x-causation-id') causationId: string,
     @Req() request: Request & { userId?: number },
-  ) {
+  ): Promise<GetPersonalProfileResultDto> {
     const tokenUserId = request.userId;
     if (!tokenUserId) {
       throw oops('Unauthorized', ReturnCode.ClientError, 401);

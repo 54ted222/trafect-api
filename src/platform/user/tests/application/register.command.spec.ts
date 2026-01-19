@@ -1,4 +1,4 @@
-import { RegisterUserCommand } from '../../application/register.command';
+import { RegisterUserCommand } from '../../../auth/application/register.command';
 import { DomainEvent } from '../../../common/application/domain-enum';
 import { ReturnCode } from '../../../common/application/return-code';
 import { Exception } from '../../../common/application/exception';

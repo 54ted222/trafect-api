@@ -1,6 +1,6 @@
 import { EntityManager } from 'typeorm';
 
-import { RegisterCommandDto } from '../../application/register.command';
+import { RegisterCommandDto } from '../../../auth/application/register.command';
 
 import { FindUserByEmailRepo } from '../../infrastructure/find-user-by-email.repo';
 import { CreateUserRepo } from '../../infrastructure/create-user.repo';

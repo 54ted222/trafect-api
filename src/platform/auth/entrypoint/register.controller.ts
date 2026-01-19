@@ -13,7 +13,7 @@ import { resolveRequestMetadata } from '../../../common/entrypoint/request-metad
 
 import { DomainCommand } from '../../../common/application/domain-enum';
 
-import { RegisterUserCommand, RegisterCommandDto } from '../application/register.command';
+import { RegisterUserCommand, RegisterCommandDto, RegisterResultDto } from '../application/register.command';
 
 //  定義 {Action}CommandPayload
 class RegisterRequestPayload {
@@ -58,7 +58,7 @@ export class RegisterController {
   @ApiHeader({ name: 'x-correlation-id', required: false })
   @ApiHeader({ name: 'x-causation-id', required: false })
   @ApiBody({ type: RegisterRequestPayload })
-  @ApiResponse({ status: 201, description: 'User registered successfully' })
+  @ApiResponse({ status: 201, description: 'User registered successfully', type: RegisterResultDto })
   @ApiResponse({ status: 400, description: 'Validation failed' })
   @Post('v1/platform/auth/sign-up') //  完整的 endpoint path
   async execute(
@@ -67,7 +67,7 @@ export class RegisterController {
     @Headers('x-correlation-id') correlationId: string,
     @Headers('x-causation-id') causationId: string,
     @Body() body: RegisterRequestPayload,
-  ) {
+  ): Promise<RegisterResultDto> {
     // 建立 command
     const commandDto: RegisterCommandDto = {
       metadata: {

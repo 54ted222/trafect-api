@@ -10,8 +10,8 @@ import { FindTokenModelByUserIdRepo } from '../infrastructure/find-token-model-b
 export class EnsureSessionExistsService {
   constructor(private readonly findTokenModelByUserIdRepo: FindTokenModelByUserIdRepo) {}
 
-  async execute(userId: number, manager?: EntityManager): Promise<TokenModel> {
-    const existing = await this.findTokenModelByUserIdRepo.findByUserId(userId, manager);
+  async execute(userId: number, device?: string, manager?: EntityManager): Promise<TokenModel> {
+    const existing = await this.findTokenModelByUserIdRepo.findByUserId(userId, device, manager);
 
     // 如果 session 已存在，要多做幾項檢查，確保 session 有效且屬於同一使用者
     if (!existing) {

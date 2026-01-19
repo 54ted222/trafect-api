@@ -4,8 +4,8 @@ import { resolve } from 'path';
 import { NestFactory } from '@nestjs/core';
 
 import { AppCoreModule } from '../core/app.core.module';
-import { RegisterUserCommand, RegisterCommandDto } from '../platform/user/application/register.command';
-import { LoginUserCommand, LoginCommandDto } from '../platform/user/application/login.command';
+import { RegisterUserCommand, RegisterCommandDto } from '../platform/auth/application/register.command';
+import { LoginUserCommand, LoginCommandDto } from '../platform/auth/application/login.command';
 import { DomainCommand } from '../common/application/domain-enum';
 import { ReturnCode } from '../common/application/return-code';
 import { resolveRequestMetadata } from '../common/entrypoint/request-metadata.util';

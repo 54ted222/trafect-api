@@ -2,11 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { EntityManager } from 'typeorm';
 
-import { FindUserByEmailRepo } from '../infrastructure/find-user-by-email.repo';
+import { FindUserByEmailRepo } from '../../user/infrastructure/find-user-by-email.repo';
 import { AppendPlatformEventStoreService } from '../../event-store/application/append-platform-event-store.service';
-import { UserPassword } from '../domain/password.value';
-import { UpdateUserAuthRepo } from '../infrastructure/update-user-auth.repo';
-import { CreateLoginTokensService } from '../../token/application/create-login-tokens.service';
+import { UserPassword } from '../../user/domain/password.value';
+import { UpdateUserAuthRepo } from '../../user/infrastructure/update-user-auth.repo';
+import { CreateLoginTokensService } from './create-login-tokens.service';
 import { BaseType, IBaseUseCase } from '../../../common/application/base-type';
 import { DomainCommand, DomainEvent, StreamType } from '../../../common/application/domain-enum';
 import { IEventPublisher } from '../../../common/application/event-publisher';

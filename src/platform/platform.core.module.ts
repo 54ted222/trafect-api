@@ -8,7 +8,7 @@ import { IEventPublisher } from '../common/application/event-publisher';
 
 // Infrastructure
 import { UserEntity } from './user/infrastructure/entity/user.entity';
-import { TokenEntity } from './token/infrastructure/entity/token.entity';
+import { TokenEntity } from './auth/infrastructure/entity/token.entity';
 import { PlatformEventStoreEntity } from './event-store/infrastructure/entity/platform-event-store.entity';
 import { PlatformStreamHeadEntity } from './event-store/infrastructure/entity/platform-stream-head.entity';
 import { FindUserByEmailRepo } from './user/infrastructure/find-user-by-email.repo';
@@ -18,29 +18,35 @@ import { UpdatePlatformStreamHeadRepo } from './event-store/infrastructure/updat
 import { FindUserByIdRepo } from './user/infrastructure/find-user-by-id.repo';
 import { UpdateUserProfileRepo } from './user/infrastructure/update-user-profile.repo';
 import { UpdateUserAuthRepo } from './user/infrastructure/update-user-auth.repo';
-import { CreateTokenRepo } from './token/infrastructure/create-token-model.repo';
-import { FindTokenModelByUserIdRepo } from './token/infrastructure/find-token-model-by-user-id.repo';
-import { RevokeTokenModelsRepo } from './token/infrastructure/revoke-token-models.repo';
-import { DeleteExpiredTokenModelsRepo } from './token/infrastructure/delete-expired-token-models.repo';
+import { UpdateUserPasswordRepo } from './user/infrastructure/update-user-password.repo';
+import { CreateTokenRepo } from './auth/infrastructure/create-token-model.repo';
+import { FindTokenModelByUserIdRepo } from './auth/infrastructure/find-token-model-by-user-id.repo';
+import { RevokeTokenModelsRepo } from './auth/infrastructure/revoke-token-models.repo';
+import { DeleteExpiredTokenModelsRepo } from './auth/infrastructure/delete-expired-token-models.repo';
 import { AppendPlatformEventStoreService } from './event-store/application/append-platform-event-store.service';
 
 // Application
-import { RegisterUserCommand } from './user/application/register.command';
-import { LoginUserCommand } from './user/application/login.command';
+import { RegisterUserCommand } from './auth/application/register.command';
+import { LoginUserCommand } from './auth/application/login.command';
+import { ChangePasswordCommand } from './auth/application/change-password.command';
+import { RefreshTokenCommand } from './auth/application/refresh-token.command';
+import { SignOutCommand } from './auth/application/sign-out.command';
+import { RevokeTokensCommand } from './auth/application/revoke-tokens.command';
 import { GetPersonalProfileQuery } from './user/application/get-personal-profile.query';
 import { UpdatePersonalProfileCommand } from './user/application/update-personal-profile.command';
-import { JwtTokenService } from './token/application/jwt-token.service';
-import { CleanUpExpiredTokensService } from './token/application/clean-up-expired-tokens.service';
-import { CreateLoginTokensService } from './token/application/create-login-tokens.service';
-import { CreateAccessTokenService } from './token/application/create-access-token.service';
-import { VerifyAccessTokenService } from './token/application/verify-access-token.service';
-import { EnsureSessionExistsService } from './token/application/ensure-session-exists.service';
-import { TokenFacade } from './token/entrypoint/token.facade';
+import { GetPersonalSummaryQuery } from './user/application/get-personal-summary.query';
+import { JwtTokenService } from './auth/application/jwt-token.service';
+import { CleanUpExpiredTokensService } from './auth/application/clean-up-expired-tokens.service';
+import { CreateLoginTokensService } from './auth/application/create-login-tokens.service';
+import { CreateAccessTokenService } from './auth/application/create-access-token.service';
+import { VerifyAccessTokenService } from './auth/application/verify-access-token.service';
+import { EnsureSessionExistsService } from './auth/application/ensure-session-exists.service';
+import { TokenFacade } from './auth/entrypoint/token.facade';
 import { GetUserService } from './user/application/get-user.service';
 
 const platformEntities = [UserEntity, TokenEntity, PlatformEventStoreEntity, PlatformStreamHeadEntity];
 
-const userRepos = [
+const platformRepos = [
   FindUserByEmailRepo,
   CreateUserRepo,
   CreatePlatformEventStoreRepo,
@@ -48,13 +54,27 @@ const userRepos = [
   FindUserByIdRepo,
   UpdateUserProfileRepo,
   UpdateUserAuthRepo,
+  UpdateUserPasswordRepo,
   CreateTokenRepo,
   FindTokenModelByUserIdRepo,
   RevokeTokenModelsRepo,
   DeleteExpiredTokenModelsRepo,
 ];
 
-const userUseCases = [RegisterUserCommand, LoginUserCommand, GetPersonalProfileQuery, UpdatePersonalProfileCommand];
+const userUseCases = [
+  GetPersonalSummaryQuery,
+  GetPersonalProfileQuery,
+  UpdatePersonalProfileCommand,
+];
+
+const authUseCases = [
+  RegisterUserCommand,
+  LoginUserCommand,
+  ChangePasswordCommand,
+  SignOutCommand,
+  RefreshTokenCommand,
+  RevokeTokensCommand,
+];
 
 @Module({
   imports: [
@@ -65,9 +85,10 @@ const userUseCases = [RegisterUserCommand, LoginUserCommand, GetPersonalProfileQ
   ],
   providers: [
     // Infrastructure Layer
-    ...userRepos,
+    ...platformRepos,
     // Application Layer
     ...userUseCases,
+    ...authUseCases,
     AppendPlatformEventStoreService,
     GetUserService,
     JwtTokenService,
@@ -84,6 +105,7 @@ const userUseCases = [RegisterUserCommand, LoginUserCommand, GetPersonalProfileQ
   exports: [
     // 暴露給其他模組使用的服務
     ...userUseCases,
+    ...authUseCases,
     TokenFacade,
   ],
 })
