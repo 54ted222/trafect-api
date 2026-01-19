@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
-import { TokenService } from '../application/token.service';
+import { VerifyAccessTokenService } from '../application/verify-access-token.service';
 
 @Injectable()
 export class TokenFacade {
-  constructor(private readonly tokenService: TokenService) {}
+  constructor(private readonly verifyAccessTokenService: VerifyAccessTokenService) {}
 
   verifyAccessToken(token: string, device?: string): Promise<{ userId: number }> {
-    return this.tokenService.verifyAccessToken(token, device);
+    return this.verifyAccessTokenService.execute(token, device);
   }
 }

@@ -3,7 +3,7 @@ import { FindUserByEmailRepo } from '../../infrastructure/find-user-by-email.rep
 import { AppendPlatformEventStoreService } from '../../../event-store/application/append-platform-event-store.service';
 import { EntityManager } from 'typeorm';
 import { UpdateUserAuthRepo } from '../../infrastructure/update-user-auth.repo';
-import { TokenService } from '../../../token/application/token.service';
+import { CreateLoginTokensService } from '../../../token/application/create-login-tokens.service';
 import { DomainCommand } from '../../../../common/application/domain-enum';
 import { UnitOfWork } from '../../../../common/application/unit-of-work';
 import { IEventPublisher } from '../../../../common/application/event-publisher';
@@ -53,7 +53,7 @@ export const makeLoginDeps = (overrides?: {
     appendPlatformEventStoreService: { append: appendEventStore } as unknown as AppendPlatformEventStoreService,
     eventPublisher: { publishOne } as unknown as IEventPublisher,
     updateUserAuthRepo: { updateLogin } as unknown as UpdateUserAuthRepo,
-    tokenService: { createLoginTokens } as unknown as TokenService,
+    createLoginTokensService: { execute: createLoginTokens } as unknown as CreateLoginTokensService,
     unitOfWork,
     spies: { findByEmail, appendEventStore, publishOne, updateLogin, createLoginTokens },
   };

@@ -36,7 +36,7 @@ describe('LoginUserCommand', () => {
       deps.unitOfWork,
       deps.eventPublisher,
       deps.updateUserAuthRepo,
-      deps.tokenService,
+      deps.createLoginTokensService,
     );
     const result = await command.execute(makeLoginCommand());
 
@@ -62,7 +62,7 @@ describe('LoginUserCommand', () => {
       deps.unitOfWork,
       deps.eventPublisher,
       deps.updateUserAuthRepo,
-      deps.tokenService,
+      deps.createLoginTokensService,
     );
     await expect(command.execute(makeLoginCommand())).rejects.toMatchObject({
       code: ReturnCode.UserInvalidEmail,
@@ -87,7 +87,7 @@ describe('LoginUserCommand', () => {
       deps.unitOfWork,
       deps.eventPublisher,
       deps.updateUserAuthRepo,
-      deps.tokenService,
+      deps.createLoginTokensService,
     );
     await expect(command.execute(makeLoginCommand())).rejects.toMatchObject({
       code: ReturnCode.UserInvalidPassword,
@@ -106,7 +106,7 @@ describe('LoginUserCommand', () => {
       deps.unitOfWork,
       deps.eventPublisher,
       deps.updateUserAuthRepo,
-      deps.tokenService,
+      deps.createLoginTokensService,
     );
     const error = await command.execute(makeLoginCommand()).catch((err) => err);
     expect(error).toBeInstanceOf(Exception);

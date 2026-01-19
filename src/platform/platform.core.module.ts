@@ -29,8 +29,12 @@ import { RegisterUserCommand } from './user/application/register.command';
 import { LoginUserCommand } from './user/application/login.command';
 import { GetPersonalProfileQuery } from './user/application/get-personal-profile.query';
 import { UpdatePersonalProfileCommand } from './user/application/update-personal-profile.command';
-import { TokenService } from './token/application/token.service';
 import { JwtTokenService } from './token/application/jwt-token.service';
+import { CleanUpExpiredTokensService } from './token/application/clean-up-expired-tokens.service';
+import { CreateLoginTokensService } from './token/application/create-login-tokens.service';
+import { CreateAccessTokenService } from './token/application/create-access-token.service';
+import { VerifyAccessTokenService } from './token/application/verify-access-token.service';
+import { EnsureSessionExistsService } from './token/application/ensure-session-exists.service';
 import { TokenFacade } from './token/entrypoint/token.facade';
 import { GetUserService } from './user/application/get-user.service';
 
@@ -66,8 +70,12 @@ const userUseCases = [RegisterUserCommand, LoginUserCommand, GetPersonalProfileQ
     ...userUseCases,
     AppendPlatformEventStoreService,
     GetUserService,
-    TokenService,
     JwtTokenService,
+    CleanUpExpiredTokensService,
+    CreateLoginTokensService,
+    CreateAccessTokenService,
+    VerifyAccessTokenService,
+    EnsureSessionExistsService,
     TokenFacade,
     // common services
     { provide: UnitOfWork, useClass: TypeOrmUnitOfWork },
