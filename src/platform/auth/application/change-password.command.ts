@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ApiProperty } from '@nestjs/swagger';
 import { randomUUID } from 'crypto';
 import { EntityManager, OptimisticLockVersionMismatchError } from 'typeorm';
 
@@ -12,6 +13,7 @@ import { IEventPublisher } from '../../../common/application/event-publisher';
 import { oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
 import { UnitOfWork } from '../../../common/application/unit-of-work';
+import { ResultMetadataDto } from '../../../common/entrypoint/result-metadata.dto';
 
 // Command Payload
 export type ChangePasswordCommandPayload = {
@@ -64,20 +66,21 @@ export type ChangePasswordResultPayload = {
   version: number;
 };
 
+export class ChangePasswordResultPayloadDto implements ChangePasswordResultPayload {
+  @ApiProperty({ example: 1 })
+  userId: number;
+
+  @ApiProperty({ example: 1 })
+  version: number;
+}
+
 // Result DTO
 export class ChangePasswordResultDto implements BaseType {
-  metadata: {
-    requestId: string;
-    occurredAt: Date;
-    correlationId?: string;
-    causationId?: string;
-    type: 'result';
-    executionTimeMs: number;
-    code: ReturnCode;
-    message?: string;
-    systemMessage?: string;
-  };
-  payload: ChangePasswordResultPayload;
+  @ApiProperty({ type: ResultMetadataDto })
+  metadata: ResultMetadataDto;
+
+  @ApiProperty({ type: ChangePasswordResultPayloadDto })
+  payload: ChangePasswordResultPayloadDto;
 }
 
 @Injectable()

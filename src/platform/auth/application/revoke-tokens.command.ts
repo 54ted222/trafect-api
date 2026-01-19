@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ApiProperty } from '@nestjs/swagger';
 import { randomUUID } from 'crypto';
 import { EntityManager } from 'typeorm';
 
@@ -9,6 +10,7 @@ import { IEventPublisher } from '../../../common/application/event-publisher';
 import { oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
 import { UnitOfWork } from '../../../common/application/unit-of-work';
+import { ResultMetadataDto } from '../../../common/entrypoint/result-metadata.dto';
 import { RevokeTokenModelsRepo } from '../infrastructure/revoke-token-models.repo';
 
 // Command Payload
@@ -59,20 +61,21 @@ export type RevokeTokensResultPayload = {
   revokedCount: number;
 };
 
+export class RevokeTokensResultPayloadDto implements RevokeTokensResultPayload {
+  @ApiProperty({ example: 1 })
+  userId: number;
+
+  @ApiProperty({ example: 1 })
+  revokedCount: number;
+}
+
 // Result DTO
 export class RevokeTokensResultDto implements BaseType {
-  metadata: {
-    requestId: string;
-    occurredAt: Date;
-    correlationId?: string;
-    causationId?: string;
-    type: 'result';
-    executionTimeMs: number;
-    code: ReturnCode;
-    message?: string;
-    systemMessage?: string;
-  };
-  payload: RevokeTokensResultPayload;
+  @ApiProperty({ type: ResultMetadataDto })
+  metadata: ResultMetadataDto;
+
+  @ApiProperty({ type: RevokeTokensResultPayloadDto })
+  payload: RevokeTokensResultPayloadDto;
 }
 
 @Injectable()

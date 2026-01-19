@@ -55,9 +55,7 @@ export class SimpleLogger implements LoggerService {
 
   private format(level: string, message: unknown, context?: string) {
     const text = this.stringify(message);
-    const contextPart = context
-      ? ` ${this.contextColor}[${context}]${this.colorReset}`
-      : '';
+    const contextPart = context ? ` ${this.contextColor}[${context}]${this.colorReset}` : '';
     const color = this.levelColors[level] ?? '';
     const reset = color ? this.colorReset : '';
     const messageColor = this.messageColors[level] ?? '';

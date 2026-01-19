@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ApiProperty } from '@nestjs/swagger';
 import { randomUUID } from 'crypto';
 import { EntityManager } from 'typeorm';
 
@@ -9,6 +10,7 @@ import { IEventPublisher } from '../../../common/application/event-publisher';
 import { oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
 import { UnitOfWork } from '../../../common/application/unit-of-work';
+import { ResultMetadataDto } from '../../../common/entrypoint/result-metadata.dto';
 import { JwtTokenService } from './jwt-token.service';
 import { FindTokenModelByUserIdRepo } from '../infrastructure/find-token-model-by-user-id.repo';
 import { RevokeTokenModelsRepo } from '../infrastructure/revoke-token-models.repo';
@@ -65,20 +67,24 @@ export type SignOutResultPayload = {
   revokedCount: number;
 };
 
+export class SignOutResultPayloadDto implements SignOutResultPayload {
+  @ApiProperty({ example: 1 })
+  userId: number;
+
+  @ApiProperty({ example: 'web' })
+  device: string;
+
+  @ApiProperty({ example: 1 })
+  revokedCount: number;
+}
+
 // Result DTO
 export class SignOutResultDto implements BaseType {
-  metadata: {
-    requestId: string;
-    occurredAt: Date;
-    correlationId?: string;
-    causationId?: string;
-    type: 'result';
-    executionTimeMs: number;
-    code: ReturnCode;
-    message?: string;
-    systemMessage?: string;
-  };
-  payload: SignOutResultPayload;
+  @ApiProperty({ type: ResultMetadataDto })
+  metadata: ResultMetadataDto;
+
+  @ApiProperty({ type: SignOutResultPayloadDto })
+  payload: SignOutResultPayloadDto;
 }
 
 @Injectable()

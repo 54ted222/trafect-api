@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { GetUserService } from './get-user.service';
 import { BaseType, IBaseUseCase } from '../../../common/application/base-type';
 import { DomainQuery } from '../../../common/application/domain-enum';
 import { oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
+import { ResultMetadataDto } from '../../../common/entrypoint/result-metadata.dto';
 
 // Query Payload
 export type GetPersonalProfileQueryPayload = {
@@ -42,20 +44,56 @@ export type GetPersonalProfileResultPayload = {
   deletedAt?: Date;
 };
 
+export class GetPersonalProfilePayloadProfileDto {
+  @ApiPropertyOptional({ example: '+886912345678' })
+  phone?: string;
+}
+
+export class GetPersonalProfileResultPayloadDto implements GetPersonalProfileResultPayload {
+  @ApiProperty({ example: 1 })
+  userId: number;
+
+  @ApiProperty({ example: 'user@example.com' })
+  email: string;
+
+  @ApiPropertyOptional({ example: 'Ted' })
+  nickName?: string;
+
+  @ApiPropertyOptional({ example: 'https://example.com/avatar.png' })
+  avatarUrl?: string;
+
+  @ApiProperty({ example: false })
+  isParntner: boolean;
+
+  @ApiProperty({ example: true })
+  isMember: boolean;
+
+  @ApiProperty({ example: 1 })
+  version: number;
+
+  @ApiPropertyOptional({ type: GetPersonalProfilePayloadProfileDto })
+  profile?: GetPersonalProfilePayloadProfileDto;
+
+  @ApiProperty({ example: 'active' })
+  status: string;
+
+  @ApiProperty({ example: '2024-01-01T00:00:00.000Z' })
+  updatedAt: Date;
+
+  @ApiProperty({ example: '2024-01-01T00:00:00.000Z' })
+  createdAt: Date;
+
+  @ApiPropertyOptional({ example: '2024-01-01T00:00:00.000Z' })
+  deletedAt?: Date;
+}
+
 // Result DTO
 export class GetPersonalProfileResultDto implements BaseType {
-  metadata: {
-    requestId: string;
-    occurredAt: Date;
-    correlationId?: string;
-    causationId?: string;
-    type: 'result';
-    executionTimeMs: number;
-    code: ReturnCode;
-    message?: string;
-    systemMessage?: string;
-  };
-  payload: GetPersonalProfileResultPayload;
+  @ApiProperty({ type: ResultMetadataDto })
+  metadata: ResultMetadataDto;
+
+  @ApiProperty({ type: GetPersonalProfileResultPayloadDto })
+  payload: GetPersonalProfileResultPayloadDto;
 }
 
 @Injectable()

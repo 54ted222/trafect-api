@@ -10,6 +10,7 @@ import {
   ApiPropertyOptional,
 } from '@nestjs/swagger';
 import { resolveRequestMetadata } from '../../../common/entrypoint/request-metadata.util';
+import { ResultBaseDto } from '../../../common/entrypoint/result-base.dto';
 
 import { DomainCommand } from '../../../common/application/domain-enum';
 
@@ -59,7 +60,7 @@ export class RegisterController {
   @ApiHeader({ name: 'x-causation-id', required: false })
   @ApiBody({ type: RegisterRequestPayload })
   @ApiResponse({ status: 201, description: 'User registered successfully', type: RegisterResultDto })
-  @ApiResponse({ status: 400, description: 'Validation failed' })
+  @ApiResponse({ status: 400, description: 'Validation failed', type: ResultBaseDto })
   @Post('v1/platform/auth/sign-up') //  完整的 endpoint path
   async execute(
     @Headers('x-request-id') requestId: string, //  從 header 獲取 requestId

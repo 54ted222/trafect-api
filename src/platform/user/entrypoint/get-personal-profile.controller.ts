@@ -2,6 +2,7 @@ import { Controller, Get, Headers, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
 import { resolveRequestMetadata } from '../../../common/entrypoint/request-metadata.util';
+import { ResultBaseDto } from '../../../common/entrypoint/result-base.dto';
 
 import {
   GetPersonalProfileQuery,
@@ -25,7 +26,7 @@ export class GetPersonalProfileController {
   @ApiHeader({ name: 'x-correlation-id', required: false })
   @ApiHeader({ name: 'x-causation-id', required: false })
   @ApiResponse({ status: 200, description: 'Personal profile fetched successfully', type: GetPersonalProfileResultDto })
-  @ApiResponse({ status: 404, description: 'User not found' })
+  @ApiResponse({ status: 404, description: 'User not found', type: ResultBaseDto })
   @Get('v1/platform/self/detail')
   @UseGuards(JwtAuthGuard)
   async execute(

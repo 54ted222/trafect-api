@@ -4,6 +4,7 @@ import { IsInt, IsNotEmpty, IsString, MinLength } from 'class-validator';
 import { Request } from 'express';
 
 import { resolveRequestMetadata } from '../../../common/entrypoint/request-metadata.util';
+import { ResultBaseDto } from '../../../common/entrypoint/result-base.dto';
 import { JwtAuthGuard } from '../../../common/entrypoint/jwt-auth.guard';
 import { DomainCommand } from '../../../common/application/domain-enum';
 import { oops } from '../../../common/application/exception';
@@ -46,8 +47,8 @@ export class ChangePasswordController {
   @ApiHeader({ name: 'x-causation-id', required: false })
   @ApiBody({ type: ChangePasswordPayload })
   @ApiResponse({ status: 200, description: 'Password changed successfully', type: ChangePasswordResultDto })
-  @ApiResponse({ status: 400, description: 'Validation failed' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 400, description: 'Validation failed', type: ResultBaseDto })
+  @ApiResponse({ status: 401, description: 'Unauthorized', type: ResultBaseDto })
   @Post('v1/platform/auth/change-password')
   @UseGuards(JwtAuthGuard)
   async execute(

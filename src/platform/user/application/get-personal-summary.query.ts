@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { GetUserService } from './get-user.service';
 import { BaseType, IBaseUseCase } from '../../../common/application/base-type';
 import { DomainQuery } from '../../../common/application/domain-enum';
 import { oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
+import { ResultMetadataDto } from '../../../common/entrypoint/result-metadata.dto';
 
 // Query Payload
 export type GetPersonalSummaryQueryPayload = {
@@ -41,20 +43,54 @@ export type GetPersonalSummaryResultPayload = {
   deletedAt?: Date;
 };
 
+export class GetPersonalSummaryResultPayloadDto implements GetPersonalSummaryResultPayload {
+  @ApiProperty({ example: 1 })
+  userId: number;
+
+  @ApiProperty({ example: 'user@example.com' })
+  email: string;
+
+  @ApiPropertyOptional({ example: 'Ted' })
+  nickName?: string;
+
+  @ApiPropertyOptional({ example: 'https://example.com/avatar.png' })
+  avatarUrl?: string;
+
+  @ApiProperty({ example: false })
+  isParntner: boolean;
+
+  @ApiProperty({ example: true })
+  isMember: boolean;
+
+  @ApiProperty({ example: 'active' })
+  status: string;
+
+  @ApiProperty({ example: 1 })
+  version: number;
+
+  @ApiProperty({ example: 3 })
+  loginCount: number;
+
+  @ApiPropertyOptional({ example: '2024-01-01T00:00:00.000Z', nullable: true })
+  lastLoginAt?: Date | null;
+
+  @ApiProperty({ example: '2024-01-01T00:00:00.000Z' })
+  updatedAt: Date;
+
+  @ApiProperty({ example: '2024-01-01T00:00:00.000Z' })
+  createdAt: Date;
+
+  @ApiPropertyOptional({ example: '2024-01-01T00:00:00.000Z' })
+  deletedAt?: Date;
+}
+
 // Result DTO
 export class GetPersonalSummaryResultDto implements BaseType {
-  metadata: {
-    requestId: string;
-    occurredAt: Date;
-    correlationId?: string;
-    causationId?: string;
-    type: 'result';
-    executionTimeMs: number;
-    code: ReturnCode;
-    message?: string;
-    systemMessage?: string;
-  };
-  payload: GetPersonalSummaryResultPayload;
+  @ApiProperty({ type: ResultMetadataDto })
+  metadata: ResultMetadataDto;
+
+  @ApiProperty({ type: GetPersonalSummaryResultPayloadDto })
+  payload: GetPersonalSummaryResultPayloadDto;
 }
 
 @Injectable()

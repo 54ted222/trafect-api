@@ -15,6 +15,7 @@ import { resolveRequestMetadata } from '../../../common/entrypoint/request-metad
 
 import { DomainCommand } from '../../../common/application/domain-enum';
 import { ReturnCode } from '../../../common/application/return-code';
+import { ResultBaseDto } from '../../../common/entrypoint/result-base.dto';
 import { oops } from '../../../common/application/exception';
 import { JwtAuthGuard } from '../../../common/entrypoint/jwt-auth.guard';
 import {
@@ -57,9 +58,13 @@ export class UpdatePersonalProfileController {
   @ApiHeader({ name: 'x-correlation-id', required: false })
   @ApiHeader({ name: 'x-causation-id', required: false })
   @ApiBody({ type: UpdatePersonalProfilePayload })
-  @ApiResponse({ status: 200, description: 'Personal profile updated successfully', type: UpdatePersonalProfileResultDto })
-  @ApiResponse({ status: 400, description: 'Validation failed' })
-  @ApiResponse({ status: 404, description: 'User not found' })
+  @ApiResponse({
+    status: 200,
+    description: 'Personal profile updated successfully',
+    type: UpdatePersonalProfileResultDto,
+  })
+  @ApiResponse({ status: 400, description: 'Validation failed', type: ResultBaseDto })
+  @ApiResponse({ status: 404, description: 'User not found', type: ResultBaseDto })
   @Put('v1/platform/self/detail')
   @UseGuards(JwtAuthGuard)
   async execute(

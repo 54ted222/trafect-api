@@ -11,8 +11,13 @@ import {
 import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 import { resolveRequestMetadata } from '../../../common/entrypoint/request-metadata.util';
+import { ResultBaseDto } from '../../../common/entrypoint/result-base.dto';
 import { DomainCommand } from '../../../common/application/domain-enum';
-import { RefreshTokenCommand, RefreshTokenCommandDto, RefreshTokenResultDto } from '../application/refresh-token.command';
+import {
+  RefreshTokenCommand,
+  RefreshTokenCommandDto,
+  RefreshTokenResultDto,
+} from '../application/refresh-token.command';
 
 class RefreshTokenPayload {
   @ApiProperty({ example: 'refresh-token' })
@@ -38,7 +43,7 @@ export class RefreshTokenController {
   @ApiHeader({ name: 'x-causation-id', required: false })
   @ApiBody({ type: RefreshTokenPayload })
   @ApiResponse({ status: 200, description: 'Access token refreshed successfully', type: RefreshTokenResultDto })
-  @ApiResponse({ status: 400, description: 'Validation failed' })
+  @ApiResponse({ status: 400, description: 'Validation failed', type: ResultBaseDto })
   @Post('v1/platform/auth/refresh')
   async execute(
     @Headers('x-request-id') requestId: string,

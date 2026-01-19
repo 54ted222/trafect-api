@@ -61,11 +61,7 @@ const platformRepos = [
   DeleteExpiredTokenModelsRepo,
 ];
 
-const userUseCases = [
-  GetPersonalSummaryQuery,
-  GetPersonalProfileQuery,
-  UpdatePersonalProfileCommand,
-];
+const userUseCases = [GetPersonalSummaryQuery, GetPersonalProfileQuery, UpdatePersonalProfileCommand];
 
 const authUseCases = [
   RegisterUserCommand,

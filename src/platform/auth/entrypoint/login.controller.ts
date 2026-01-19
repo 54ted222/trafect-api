@@ -2,6 +2,7 @@ import { Body, Controller, Post, Headers } from '@nestjs/common';
 import { IsEmail, IsNotEmpty, IsOptional, IsString, MinLength } from 'class-validator';
 import { ApiBody, ApiHeader, ApiOperation, ApiResponse, ApiTags, ApiProperty } from '@nestjs/swagger';
 import { resolveRequestMetadata } from '../../../common/entrypoint/request-metadata.util';
+import { ResultBaseDto } from '../../../common/entrypoint/result-base.dto';
 
 import { LoginUserCommand, LoginCommandDto, LoginResultDto } from '../application/login.command';
 import { DomainCommand } from '../../../common/application/domain-enum';
@@ -36,7 +37,7 @@ export class LoginController {
   @ApiHeader({ name: 'x-causation-id', required: false })
   @ApiBody({ type: LoginRequestPayload })
   @ApiResponse({ status: 200, description: 'Login successfully', type: LoginResultDto })
-  @ApiResponse({ status: 400, description: 'Validation failed' })
+  @ApiResponse({ status: 400, description: 'Validation failed', type: ResultBaseDto })
   @Post('v1/platform/auth/sign-in')
   async execute(
     @Headers('x-request-id') requestId: string,

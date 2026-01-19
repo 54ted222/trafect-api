@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { randomUUID } from 'crypto';
 import { EntityManager, OptimisticLockVersionMismatchError } from 'typeorm';
 
@@ -10,6 +11,7 @@ import { IEventPublisher } from '../../../common/application/event-publisher';
 import { oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
 import { UnitOfWork } from '../../../common/application/unit-of-work';
+import { ResultMetadataDto } from '../../../common/entrypoint/result-metadata.dto';
 import { ProfileSecurityService } from './profile-security.service';
 import { GetUserService } from './get-user.service';
 
@@ -75,20 +77,35 @@ export type UpdatePersonalProfileResultPayload = {
   };
 };
 
+export class UpdatePersonalProfilePayloadProfileDto {
+  @ApiPropertyOptional({ example: '+886912345678' })
+  phone?: string;
+}
+
+export class UpdatePersonalProfileResultPayloadDto implements UpdatePersonalProfileResultPayload {
+  @ApiProperty({ example: 1 })
+  userId: number;
+
+  @ApiPropertyOptional({ example: 'Ted' })
+  nickName?: string;
+
+  @ApiPropertyOptional({ example: 'https://example.com/avatar.png' })
+  avatarUrl?: string;
+
+  @ApiProperty({ example: 1 })
+  version: number;
+
+  @ApiPropertyOptional({ type: UpdatePersonalProfilePayloadProfileDto })
+  profile?: UpdatePersonalProfilePayloadProfileDto;
+}
+
 // Result DTO
 export class UpdatePersonalProfileResultDto implements BaseType {
-  metadata: {
-    requestId: string;
-    occurredAt: Date;
-    correlationId?: string;
-    causationId?: string;
-    type: 'result';
-    executionTimeMs: number;
-    code: ReturnCode;
-    message?: string;
-    systemMessage?: string;
-  };
-  payload: UpdatePersonalProfileResultPayload;
+  @ApiProperty({ type: ResultMetadataDto })
+  metadata: ResultMetadataDto;
+
+  @ApiProperty({ type: UpdatePersonalProfileResultPayloadDto })
+  payload: UpdatePersonalProfileResultPayloadDto;
 }
 
 @Injectable()

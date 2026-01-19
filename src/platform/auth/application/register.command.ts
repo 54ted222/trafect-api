@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ApiProperty } from '@nestjs/swagger';
 import { randomUUID } from 'crypto';
 import { EntityManager } from 'typeorm';
 
@@ -14,6 +15,7 @@ import { IEventPublisher } from '../../../common/application/event-publisher';
 import { isException, oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
 import { UnitOfWork } from '../../../common/application/unit-of-work';
+import { ResultMetadataDto } from '../../../common/entrypoint/result-metadata.dto';
 
 // Command Payload
 export type RegisterCommandPayload = {
@@ -68,20 +70,21 @@ export type RegisterResultPayload = {
   email: string;
 };
 
+export class RegisterResultPayloadDto implements RegisterResultPayload {
+  @ApiProperty({ example: 1 })
+  userId: number;
+
+  @ApiProperty({ example: 'user@example.com' })
+  email: string;
+}
+
 // Result DTO
 export class RegisterResultDto implements BaseType {
-  metadata: {
-    requestId: string;
-    occurredAt: Date;
-    correlationId?: string;
-    causationId?: string;
-    type: 'result';
-    executionTimeMs: number;
-    code: ReturnCode;
-    message?: string;
-    systemMessage?: string;
-  };
-  payload: RegisterResultPayload;
+  @ApiProperty({ type: ResultMetadataDto })
+  metadata: ResultMetadataDto;
+
+  @ApiProperty({ type: RegisterResultPayloadDto })
+  payload: RegisterResultPayloadDto;
 }
 
 @Injectable()

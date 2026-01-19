@@ -13,6 +13,7 @@ import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { Request } from 'express';
 
 import { resolveRequestMetadata } from '../../../common/entrypoint/request-metadata.util';
+import { ResultBaseDto } from '../../../common/entrypoint/result-base.dto';
 import { JwtAuthGuard } from '../../../common/entrypoint/jwt-auth.guard';
 import { DomainCommand } from '../../../common/application/domain-enum';
 import { oops } from '../../../common/application/exception';
@@ -44,7 +45,7 @@ export class SignOutController {
   @ApiHeader({ name: 'x-causation-id', required: false })
   @ApiBody({ type: SignOutPayload })
   @ApiResponse({ status: 200, description: 'Signed out successfully', type: SignOutResultDto })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 401, description: 'Unauthorized', type: ResultBaseDto })
   @Post('v1/platform/auth/sign-out')
   @UseGuards(JwtAuthGuard)
   async execute(

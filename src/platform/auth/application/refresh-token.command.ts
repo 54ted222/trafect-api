@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
+import { ApiProperty } from '@nestjs/swagger';
 
 import { CreateAccessTokenService } from './create-access-token.service';
 import { BaseType, IBaseUseCase } from '../../../common/application/base-type';
 import { DomainCommand } from '../../../common/application/domain-enum';
 import { oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
+import { ResultMetadataDto } from '../../../common/entrypoint/result-metadata.dto';
 
 // Command Payload
 export type RefreshTokenCommandPayload = {
@@ -30,20 +32,18 @@ export type RefreshTokenResultPayload = {
   accessToken: string;
 };
 
+export class RefreshTokenResultPayloadDto implements RefreshTokenResultPayload {
+  @ApiProperty({ example: 'access-token' })
+  accessToken: string;
+}
+
 // Result DTO
 export class RefreshTokenResultDto implements BaseType {
-  metadata: {
-    requestId: string;
-    occurredAt: Date;
-    correlationId?: string;
-    causationId?: string;
-    type: 'result';
-    executionTimeMs: number;
-    code: ReturnCode;
-    message?: string;
-    systemMessage?: string;
-  };
-  payload: RefreshTokenResultPayload;
+  @ApiProperty({ type: ResultMetadataDto })
+  metadata: ResultMetadataDto;
+
+  @ApiProperty({ type: RefreshTokenResultPayloadDto })
+  payload: RefreshTokenResultPayloadDto;
 }
 
 @Injectable()

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ApiProperty } from '@nestjs/swagger';
 import { randomUUID } from 'crypto';
 import { EntityManager } from 'typeorm';
 
@@ -13,6 +14,7 @@ import { IEventPublisher } from '../../../common/application/event-publisher';
 import { oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
 import { UnitOfWork } from '../../../common/application/unit-of-work';
+import { ResultMetadataDto } from '../../../common/entrypoint/result-metadata.dto';
 
 // Command Payload
 export type LoginCommandPayload = {
@@ -42,6 +44,20 @@ export type LoginResultPayload = {
   refreshToken: string;
 };
 
+export class LoginResultPayloadDto implements LoginResultPayload {
+  @ApiProperty({ example: 1 })
+  userId: number;
+
+  @ApiProperty({ example: 'user@example.com' })
+  email: string;
+
+  @ApiProperty({ example: 'access-token' })
+  accessToken: string;
+
+  @ApiProperty({ example: 'refresh-token' })
+  refreshToken: string;
+}
+
 // Event Payload
 export type UserLoggedInEventPayload = {
   userId: number;
@@ -68,18 +84,11 @@ export class UserLoggedInEventDto implements BaseType {
 
 // Result DTO
 export class LoginResultDto implements BaseType {
-  metadata: {
-    requestId: string;
-    occurredAt: Date;
-    correlationId?: string;
-    causationId?: string;
-    type: 'result';
-    executionTimeMs: number;
-    code: ReturnCode;
-    message?: string;
-    systemMessage?: string;
-  };
-  payload: LoginResultPayload;
+  @ApiProperty({ type: ResultMetadataDto })
+  metadata: ResultMetadataDto;
+
+  @ApiProperty({ type: LoginResultPayloadDto })
+  payload: LoginResultPayloadDto;
 }
 
 @Injectable()

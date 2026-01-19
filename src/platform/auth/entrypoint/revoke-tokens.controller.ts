@@ -3,11 +3,16 @@ import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@n
 import { Request } from 'express';
 
 import { resolveRequestMetadata } from '../../../common/entrypoint/request-metadata.util';
+import { ResultBaseDto } from '../../../common/entrypoint/result-base.dto';
 import { JwtAuthGuard } from '../../../common/entrypoint/jwt-auth.guard';
 import { DomainCommand } from '../../../common/application/domain-enum';
 import { oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
-import { RevokeTokensCommand, RevokeTokensCommandDto, RevokeTokensResultDto } from '../application/revoke-tokens.command';
+import {
+  RevokeTokensCommand,
+  RevokeTokensCommandDto,
+  RevokeTokensResultDto,
+} from '../application/revoke-tokens.command';
 
 @ApiTags('auth')
 @Controller()
@@ -21,7 +26,7 @@ export class RevokeTokensController {
   @ApiHeader({ name: 'x-correlation-id', required: false })
   @ApiHeader({ name: 'x-causation-id', required: false })
   @ApiResponse({ status: 200, description: 'Tokens revoked successfully', type: RevokeTokensResultDto })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 401, description: 'Unauthorized', type: ResultBaseDto })
   @Post('v1/platform/auth/revoke')
   @UseGuards(JwtAuthGuard)
   async execute(

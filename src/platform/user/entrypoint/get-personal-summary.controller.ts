@@ -3,6 +3,7 @@ import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@n
 import { Request } from 'express';
 
 import { resolveRequestMetadata } from '../../../common/entrypoint/request-metadata.util';
+import { ResultBaseDto } from '../../../common/entrypoint/result-base.dto';
 import { JwtAuthGuard } from '../../../common/entrypoint/jwt-auth.guard';
 import { DomainQuery } from '../../../common/application/domain-enum';
 import { oops } from '../../../common/application/exception';
@@ -25,7 +26,7 @@ export class GetPersonalSummaryController {
   @ApiHeader({ name: 'x-correlation-id', required: false })
   @ApiHeader({ name: 'x-causation-id', required: false })
   @ApiResponse({ status: 200, description: 'Personal summary fetched successfully', type: GetPersonalSummaryResultDto })
-  @ApiResponse({ status: 404, description: 'User not found' })
+  @ApiResponse({ status: 404, description: 'User not found', type: ResultBaseDto })
   @Get('v1/platform/self/summary')
   @UseGuards(JwtAuthGuard)
   async execute(
