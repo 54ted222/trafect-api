@@ -30,6 +30,7 @@ import { LoginUserCommand } from './user/application/login.command';
 import { GetPersonalProfileQuery } from './user/application/get-personal-profile.query';
 import { UpdatePersonalProfileCommand } from './user/application/update-personal-profile.command';
 import { TokenService } from './token/application/token.service';
+import { JwtTokenService } from './token/application/jwt-token.service';
 import { TokenFacade } from './token/entrypoint/token.facade';
 import { GetUserService } from './user/application/get-user.service';
 
@@ -66,6 +67,7 @@ const userUseCases = [RegisterUserCommand, LoginUserCommand, GetPersonalProfileQ
     AppendPlatformEventStoreService,
     GetUserService,
     TokenService,
+    JwtTokenService,
     TokenFacade,
     // common services
     { provide: UnitOfWork, useClass: TypeOrmUnitOfWork },
