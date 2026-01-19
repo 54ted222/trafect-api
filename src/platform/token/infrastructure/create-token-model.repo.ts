@@ -5,7 +5,7 @@ import { EntityManager, Repository } from 'typeorm';
 import { TokenEntity } from './entity/token.entity';
 
 type CreateTokenInput = {
-  sessionToken: string;
+  refreshToken: string;
   device: string;
   userId: number;
   payload: Record<string, unknown>;
@@ -24,7 +24,7 @@ export class CreateTokenRepo {
     const repo = manager ? manager.getRepository(TokenEntity) : this.tokenRepo;
     const existing = await repo.findOne({ where: { userId: input.userId } });
     if (existing) {
-      existing.reflashToken = input.sessionToken;
+      existing.reflashToken = input.refreshToken;
       existing.device = input.device;
       existing.payload = input.payload;
       existing.expiresAt = input.expiresAt;
@@ -33,7 +33,7 @@ export class CreateTokenRepo {
     }
 
     const entity = repo.create({
-      reflashToken: input.sessionToken,
+      reflashToken: input.refreshToken,
       device: input.device,
       userId: input.userId,
       payload: input.payload,

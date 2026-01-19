@@ -5,24 +5,24 @@ import { SignJWT, jwtVerify } from 'jose';
 
 import { oops } from '../../../common/application/exception';
 import { ReturnCode } from '../../../common/application/return-code';
-import { SessionType } from '../domain/token.model';
+import { TokenType } from '../domain/token.model';
 import { ValueSecurity } from '../../user/domain/value-protection.value';
 
-type SessionJwtPayload = {
+type JwtPayload = {
   userId: string;
   device: string;
-  type: SessionType;
+  type: TokenType;
 };
 
 @Injectable()
 export class JwtTokenService {
   constructor(private readonly configService: ConfigService) {}
 
-  async verifyToken(token: string, expectedType: SessionType, device?: string) {
+  async verifyToken(token: string, expectedType: TokenType, device?: string) {
     const secret = this.configService.getOrThrow<string>('JWT_SECRET');
 
     // 驗證 JWT 簽名與有效性
-    const { payload } = await jwtVerify<SessionJwtPayload>(token, new TextEncoder().encode(secret), {
+    const { payload } = await jwtVerify<JwtPayload>(token, new TextEncoder().encode(secret), {
       algorithms: ['HS256'],
     });
 
@@ -57,7 +57,7 @@ export class JwtTokenService {
     return { userId, device: payload.device, type: payload.type, expiresAt };
   }
 
-  async createToken(userId: number, type: SessionType, device: string) {
+  async createToken(userId: number, type: TokenType, device: string) {
     const secret = this.configService.getOrThrow<string>('JWT_SECRET');
     const security = ValueSecurity.create({ key: secret });
     const encrypted = await security.encrypt(String(userId));

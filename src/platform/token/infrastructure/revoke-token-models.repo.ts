@@ -14,11 +14,11 @@ export type RevokeTokensInput = {
 export class RevokeTokenModelsRepo {
   constructor(
     @InjectRepository(TokenEntity)
-    private readonly sessionRepo: Repository<TokenEntity>,
+    private readonly tokenRepo: Repository<TokenEntity>,
   ) {}
 
   async revoke(input: RevokeTokensInput, manager?: EntityManager): Promise<number> {
-    const repo = manager ? manager.getRepository(TokenEntity) : this.sessionRepo;
+    const repo = manager ? manager.getRepository(TokenEntity) : this.tokenRepo;
     const revokedAt = input.revokedAt ?? new Date();
     const builder = repo
       .createQueryBuilder()

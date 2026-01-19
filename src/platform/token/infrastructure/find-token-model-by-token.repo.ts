@@ -8,11 +8,11 @@ import { TokenEntity } from './entity/token.entity';
 export class FindTokenModelByTokenRepo {
   constructor(
     @InjectRepository(TokenEntity)
-    private readonly sessionRepo: Repository<TokenEntity>,
+    private readonly tokenRepo: Repository<TokenEntity>,
   ) {}
 
-  async findByToken(sessionToken: string, manager?: EntityManager): Promise<TokenEntity | null> {
-    const repo = manager ? manager.getRepository(TokenEntity) : this.sessionRepo;
-    return repo.findOne({ where: { reflashToken: sessionToken } });
+  async findByToken(reflashToken: string, manager?: EntityManager): Promise<TokenEntity | null> {
+    const repo = manager ? manager.getRepository(TokenEntity) : this.tokenRepo;
+    return repo.findOne({ where: { reflashToken: reflashToken } });
   }
 }

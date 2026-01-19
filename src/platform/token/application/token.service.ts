@@ -29,9 +29,9 @@ export class TokenService {
     const refresh = await this.jwtTokenService.createToken(userId, 'refresh', device);
     const access = await this.jwtTokenService.createToken(userId, 'access', device);
 
-    const session = await this.createTokenRepo.create(
+    await this.createTokenRepo.create(
       {
-        sessionToken: refresh.token,
+        refreshToken: refresh.token,
         device: device,
         userId: userId,
         payload: {},
@@ -40,24 +40,24 @@ export class TokenService {
       manager,
     );
 
-    return { accessToken: access.token, refreshToken: refresh.token, session };
+    return { accessToken: access.token, refreshToken: refresh.token };
   }
 
   async createAccessToken(refreshToken: string, device: string = 'web', manager?: EntityManager): Promise<string> {
     const payload = await this.jwtTokenService.verifyToken(refreshToken, 'refresh', device);
 
-    const session = await this.findTokenModelByUserIdRepo.findByUserId(payload.userId, manager);
+    const token = await this.findTokenModelByUserIdRepo.findByUserId(payload.userId, manager);
 
-    if (!session || session.reflashToken !== refreshToken) {
-      throw oops('Session 無效', ReturnCode.UserInvalidCredentials, 401);
+    if (!token || token.reflashToken !== refreshToken) {
+      throw oops('ReflashToken 無效', ReturnCode.UserInvalidCredentials, 401);
     }
 
-    if (session.device !== device) {
-      throw oops('Session 裝置不符', ReturnCode.UserInvalidCredentials, 401);
+    if (token.device !== device) {
+      throw oops('ReflashToken 裝置不符', ReturnCode.UserInvalidCredentials, 401);
     }
 
-    if (session.revokedAt || session.expiresAt <= new Date()) {
-      throw oops('Session 已過期', ReturnCode.UserInvalidCredentials, 401);
+    if (token.revokedAt || token.expiresAt <= new Date()) {
+      throw oops('ReflashToken 已過期', ReturnCode.UserInvalidCredentials, 401);
     }
 
     const access = await this.jwtTokenService.createToken(payload.userId, 'access', device);
@@ -69,15 +69,15 @@ export class TokenService {
     return { userId: info.userId };
   }
 
-  async ensureSessionExists(userId: number, manager?: EntityManager): Promise<TokenModel> {
+  async ensureReflashTokenExists(userId: number, manager?: EntityManager): Promise<TokenModel> {
     const existing = await this.findTokenModelByUserIdRepo.findByUserId(userId, manager);
 
-    // 如果 session 已存在，要多做幾項檢查，確保 session 有效且屬於同一使用者
+    // 如果 ReflashToken 已存在，要多做幾項檢查，確保 ReflashToken 有效且屬於同一使用者
     if (!existing) {
-      throw oops('沒有Session', ReturnCode.UserInvalidCredentials, 401);
+      throw oops('沒有ReflashToken', ReturnCode.UserInvalidCredentials, 401);
     }
     if (existing.revokedAt || existing.expiresAt <= new Date()) {
-      throw oops('Session過期', ReturnCode.UserInvalidCredentials, 401);
+      throw oops('ReflashToken過期', ReturnCode.UserInvalidCredentials, 401);
     }
     return existing.toModel();
   }

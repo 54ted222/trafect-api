@@ -1,4 +1,4 @@
-export type SessionType = 'access' | 'refresh';
+export type TokenType = 'access' | 'refresh';
 
 export type TokenModel = {
   id: number;

@@ -8,11 +8,11 @@ import { TokenEntity } from './entity/token.entity';
 export class DeleteExpiredTokenModelsRepo {
   constructor(
     @InjectRepository(TokenEntity)
-    private readonly sessionRepo: Repository<TokenEntity>,
+    private readonly tokenRepo: Repository<TokenEntity>,
   ) {}
 
   async deleteExpired(now: Date = new Date(), manager?: EntityManager): Promise<number> {
-    const repo = manager ? manager.getRepository(TokenEntity) : this.sessionRepo;
+    const repo = manager ? manager.getRepository(TokenEntity) : this.tokenRepo;
     const result = await repo
       .createQueryBuilder()
       .delete()
